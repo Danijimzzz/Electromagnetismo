@@ -11,7 +11,7 @@
 const Oscilaciones = (() => {
   const K = typeof Calculadora !== 'undefined' ? Calculadora : require('../calculadora.js');
   const { lee, f } = K, n = f, RAD = Math.PI / 180;
-  const MODOS = { mas: 'Movimiento armónico simple', amortiguado: 'Oscilador amortiguado', forzado: 'Oscilador forzado y resonancia' };
+  const MODOS = { mas: 'Movimiento armónico simple', amortiguado: 'Oscilador amortiguado', forzado: 'Oscilador forzado y resonancia', pendulo: 'Péndulo con ángulos grandes (plano de fase)' };
   const SISTEMAS = { muelle: 'Masa en un muelle', pendulo: 'Péndulo simple' };
 
   // periodo exacto del péndulo de amplitud θ0 (rad): T = T₀ / AGM(1, cos(θ₀/2))
@@ -115,19 +115,51 @@ const Oscilaciones = (() => {
     return { modo: 'forzado', m, k, b, F0, w, w0, gm, Q, A, delta, hayRes, wr, Amax, est, P, amp, pasos };
   }
 
-  const R = { mas, amortiguado, forzado };
+  const R = { pendulo, mas, amortiguado, forzado };
   const resolver = (sc) => (R[sc.modo] || mas)(sc);
 
   const ejemplos = [
     { clave: 'muelle', nombre: 'Masa de 0,5 kg en un muelle de 200 N/m', sc: { modo: 'mas', sistema: 'muelle', m: '0,5', k: '200', ini: 'af', A: '0,1', fase: '0', t: '0,05' } },
     { clave: 'muelle-xv', nombre: 'Muelle lanzado desde x₀ = 4 cm con v₀ = 0,6 m/s', sc: { modo: 'mas', sistema: 'muelle', m: '0,5', k: '200', ini: 'xv', x0: '0,04', v0: '0,6', t: '0,1' } },
     { clave: 'pendulo', nombre: 'Péndulo de 1 m soltado desde 10°', sc: { modo: 'mas', sistema: 'pendulo', m: '0,2', L: '1', g: '9,8', A: '10', fase: '0', t: '0,5' } },
+    { clave: 'pendulo-grande', nombre: 'Péndulo de 1 m soltado desde 120°: ángulos grandes', sc: { modo: 'pendulo', L: '1', g: '9,8', A: '120', t: '1' } },
     { clave: 'sub', nombre: 'Subamortiguado: m = 1 kg, k = 100 N/m, b = 2 kg/s', sc: { modo: 'amortiguado', m: '1', k: '100', b: '2', x0: '0,2', v0: '0' } },
     { clave: 'critico', nombre: 'Amortiguamiento crítico (b = 20 kg/s)', sc: { modo: 'amortiguado', m: '1', k: '100', b: '20', x0: '0,2', v0: '0' } },
     { clave: 'sobre', nombre: 'Sobreamortiguado (b = 50 kg/s)', sc: { modo: 'amortiguado', m: '1', k: '100', b: '50', x0: '0,2', v0: '0' } },
     { clave: 'resonancia', nombre: 'Oscilador forzado justo en ω = ω₀', sc: { modo: 'forzado', m: '1', k: '100', b: '2', F0: '5', w: '10' } },
     { clave: 'fuera', nombre: 'Oscilador forzado muy por debajo de la resonancia', sc: { modo: 'forzado', m: '1', k: '100', b: '2', F0: '5', w: '5' } },
   ];
+
+  // Péndulo sin aproximar: θ″ = −(g/L) sen θ, con Runge-Kutta de 4.º orden (y = [θ, θ′])
+  const rk4 = (w02, y, h) => {
+    const F = (u) => [u[1], -w02 * Math.sin(u[0])], k1 = F(y), k2 = F([y[0] + (h / 2) * k1[0], y[1] + (h / 2) * k1[1]]), k3 = F([y[0] + (h / 2) * k2[0], y[1] + (h / 2) * k2[1]]), k4 = F([y[0] + h * k3[0], y[1] + h * k3[1]]);
+    return [y[0] + (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), y[1] + (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])];
+  };
+  function pendulo(sc) {
+    const L = lee(sc, 'L', 'la longitud', { min: 0, minEx: true }), g = lee(sc, 'g', 'la gravedad', { min: 0, minEx: true, def: 9.8 }), A = lee(sc, 'A', 'la amplitud angular', { min: 0, minEx: true }), t = lee(sc, 't', 'el instante', { min: 0, def: 0 });
+    if (A >= 180) throw new Error('La amplitud angular tiene que ser menor que 180°');
+    const th0 = A * RAD, w0 = Math.sqrt(g / L), T0 = (2 * Math.PI) / w0, T = T0 * factorPendulo(th0), w02 = w0 * w0, pasos = [];
+    if (t > 100 * T) throw new Error(`Usa un instante menor que 100 periodos (${n(100 * T, 4)} s)`);
+    const h = T / 2000;
+    // recorre un periodo guardando la trayectoria, y mide el cuarto de periodo en el primer cruce por θ = 0
+    let y = [th0, 0], tt = 0, cuarto = null; const fase = [[th0 / RAD, 0]], lin = [];
+    for (let i = 0; i < 2000; i++) {
+      const y2 = rk4(w02, y, h);
+      if (cuarto === null && y2[0] <= 0) cuarto = tt + (h * y[0]) / (y[0] - y2[0]);
+      y = y2; tt += h; if (i % 20 === 19) fase.push([y[0] / RAD, y[1]]);
+    }
+    for (let j = 0; j <= 100; j++) { const q = (2 * Math.PI * j) / 100; lin.push([A * Math.cos(q), -A * RAD * w0 * Math.sin(q)]); }
+    const Tnum = 4 * cuarto;
+    // estado en el instante pedido
+    y = [th0, 0]; const N = Math.max(1, Math.ceil(t / h)), h2 = t / N; if (t > 0) for (let i = 0; i < N; i++) y = rk4(w02, y, h2);
+    const thT = y[0], omT = y[1], pq = th0 * Math.cos(w0 * t), wmax = Math.sqrt(2 * w02 * (1 - Math.cos(th0))), vmax = L * wmax, E = g * L * (1 - Math.cos(th0));
+    pasos.push({ t: 'Frecuencia con ángulos pequeños', html: `$ω_0 = √(g/L) = √({${n(g)}}/{${n(L)}}) = ${n(w0, 5)} "rad/s"$ y $T_0 = 2π/ω_0 = ${n(T0, 5)} "s"$.` });
+    pasos.push({ t: 'Periodo exacto', html: `$T = T_0 / "MAG"(1, cos(θ_0/2)) = ${n(T, 6)} "s"$ (MAG es la media aritmético-geométrica), que con $θ_0 = ${n(A, 4)}°$ es un ${n(100 * (T / T0 - 1), 4)} % mayor que $T_0$. El método de Runge-Kutta da $T = 4 t_{1/4} = ${n(Tnum, 6)} "s"$.` });
+    pasos.push({ t: 'Energía y velocidad en el punto más bajo', html: `La energía por unidad de masa, $ε = g L (1 − cos θ_0) = ${n(E, 5)} "J/kg"$, se conserva; abajo es toda cinética: $ω_{máx} = √(2 (g/L)(1 − cos θ_0)) = ${n(wmax, 5)} "rad/s"$ y $v_{máx} = L ω_{máx} = ${n(vmax, 5)} "m/s"$.` });
+    pasos.push({ t: `Posición en t = ${n(t)} s`, html: `Integrando $θ'' = −(g/L) sen θ$: $θ = ${n(thT / RAD, 5)}°$ y $θ' = ${n(omT, 5)} "rad/s"$. Con la aproximación de ángulos pequeños, $θ_0 cos(ω_0 t) = ${n(pq / RAD, 5)}°$: ${Math.abs(thT - pq) / RAD < 0.05 ? 'prácticamente igual.' : `se equivoca en ${n(Math.abs(thT - pq) / RAD, 4)}°.`}` });
+    pasos.push({ t: 'Plano de fase', html: `Cada punto $(θ, θ')$ es un estado del péndulo y la oscilación recorre una curva cerrada. Con ángulos pequeños sería una elipse; con $θ_0 = ${n(A, 4)}°$ queda ${A > 90 ? 'muy ' : ''}achatada en los extremos. Para $θ_0 → 180°$ la curva se acerca a la separatriz, que pasa por el equilibrio inestable de arriba.` });
+    return { modo: 'pendulo', L, g, th0, A, w0, T0, T, Tnum, thT, omT, pq, wmax, vmax, E, t, fase, lin, pasos };
+  }
 
   // sc al azar para el modo práctica
   const azar = () => {

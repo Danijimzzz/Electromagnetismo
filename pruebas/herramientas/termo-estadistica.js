@@ -32,6 +32,8 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
       cerca(r.F, r.U0 + r.U - 300 * r.S, 1e-25, 'F = U − TS con el punto cero');
     }
     // rotor del CO a 300 K: Z ≈ kT/B + 1/3
+    // H₂ con espín nuclear a 300 K: suma directa de J = 0…40 con pesos (2J+1)·(1 o 3): C_V = 0,9526 k (el rotor sin espín daría 1,0024 k); vibración: x = hν/kT = 3,3934 y 6,3321 → C_V = x²eˣ/(eˣ − 1)² = 0,4142 k y 0,0716 k
+    { const r = ej('rotor-h2'); cerca(r.Cvk, 0.9526, 2e-3, 'C_V del rotor de H₂ con espín nuclear'); cerca(ej('vibracion-n2').Cvk, 0.41421, 1e-4, 'C_V de la vibración del N₂'); cerca(ej('vibracion-h2').Cvk, 0.071555, 1e-4, 'C_V de la vibración del H₂'); }
     { const r = ej('rotor-co'); cerca(r.Z, 300 * k / (0.2394 * mev) + 1 / 3, 0.15, 'Z del rotor ≈ kT/B + 1/3'); cerca(r.p.reduce((a, b) => a + b, 0), 1, 1e-12, 'las probabilidades suman 1'); cerca(r.Cvk, 1, 0.01, 'C_V del rotor → k'); }
     // sólido de Einstein: Ω(3, 4) = binom(6, 4) = 15, Ω(3, 6) = binom(8, 6) = 28 y ln Ω con Stirling para N grande
     {

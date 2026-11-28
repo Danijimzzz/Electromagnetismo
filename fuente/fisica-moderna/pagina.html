@@ -1,5 +1,5 @@
 <title>Calculadora de efecto fotoeléctrico y relatividad · Ciencify</title>
-<meta name="description" content="Calculadora de física moderna en español: efecto fotoeléctrico (energía cinética máxima, potencial de frenado, frecuencia y longitud de onda umbral), longitud de onda de De Broglie, dilatación del tiempo, contracción de longitudes y energía relativista, paso a paso.">
+<meta name="description" content="Calculadora de física moderna en español: efecto fotoeléctrico (energía cinética máxima, potencial de frenado, frecuencia y longitud de onda umbral), longitud de onda de De Broglie, dispersión Compton, niveles de Bohr con series espectrales, desintegración radiactiva, dilatación del tiempo, contracción de longitudes y energía relativista, paso a paso.">
 <style>
 :root {
   --serie-1: #2a5db5; --serie-2: #c2412a; --serie-3: #6b3fa0 }
@@ -17,7 +17,7 @@ textarea.in { font: 13px/1.5 var(--f-mono); resize: vertical; min-height: 120px 
 <header class="top"><a class="logo" href="../../">Cienci<i>fy</i></a><span class="crumb"><a href="../../">Inicio</a> / <a href="../">Física general</a> / Física moderna</span></header>
 <div class="wrap">
 <h1>Física moderna: fotoeléctrico y relatividad</h1>
-<p class="lead">Calcula el efecto fotoeléctrico en un metal, la longitud de onda de De Broglie de una partícula o lo que pasa con el tiempo, las longitudes y la energía cerca de la velocidad de la luz.</p>
+<p class="lead">Calcula el efecto fotoeléctrico en un metal, la longitud de onda de De Broglie de una partícula, la dispersión de un fotón en un electrón (Compton), los saltos entre niveles del átomo de Bohr, la desintegración de una muestra radiactiva o lo que pasa con el tiempo, las longitudes y la energía cerca de la velocidad de la luz.</p>
 <div class="layout">
   <div class="card">
     <h2>Datos</h2>
@@ -29,7 +29,7 @@ textarea.in { font: 13px/1.5 var(--f-mono); resize: vertical; min-height: 120px 
   <div>
     <div class="card destacado"><h2>Resultados</h2><div class="resumen" id="resumen"></div></div>
     <div class="card"><h2>Gráfica</h2>
-      <canvas id="grafica" aria-label="La recta de Einstein del efecto fotoeléctrico, la longitud de onda de De Broglie frente a la velocidad, o el factor de Lorentz frente a v/c"></canvas>
+      <canvas id="grafica" aria-label="La recta de Einstein del efecto fotoeléctrico, la longitud de onda de la dispersión Compton, los niveles de Bohr, la desintegración radiactiva, la longitud de onda de De Broglie frente a la velocidad, o el factor de Lorentz frente a v/c"></canvas>
       <p class="leyenda" id="leyenda"></p>
     </div>
     <div class="card pasos"><h2>Desarrollo</h2><ol id="pasos"></ol></div>
@@ -40,6 +40,12 @@ textarea.in { font: 13px/1.5 var(--f-mono); resize: vertical; min-height: 120px 
 <p class="m">La luz llega en paquetes, los fotones, de energía $E = h f$. Un fotón arranca un electrón del metal solo si su energía supera el trabajo de extracción $W_0$, y lo que sobra es energía cinética: $E_{c,máx} = h f − W_0$ (Einstein, 1905). Por debajo de la frecuencia umbral $f_0 = W_0/h$ no sale ningún electrón aunque la luz sea muy intensa; más intensidad da más electrones, no más rápidos. El potencial de frenado cumple $e V_0 = E_{c,máx}$.</p>
 <h2>Ondas de materia</h2>
 <p class="m">De Broglie propuso en 1924 que toda partícula tiene una onda asociada, de longitud $λ = h/p$. Para un electrón acelerado con unos cientos de voltios es del tamaño de los átomos, y se difracta en los cristales; para una pelota es tan pequeña que no se nota nada.</p>
+<h2>Dispersión Compton</h2>
+<p class="m">Un fotón que choca con un electrón en reposo sale desviado un ángulo $θ$ y con menos energía, es decir, con más longitud de onda: $Δλ = λ' − λ = (h/m_e c)(1 − cos θ)$. La cantidad $λ_C = h/(m_e c) = 2,42$ pm es la longitud de onda de Compton del electrón, y el aumento máximo, a $θ = 180°$, es $2 λ_C$. Es la prueba de que los fotones llevan momento lineal $p = h/λ$ y chocan como partículas.</p>
+<h2>Átomo de Bohr y series espectrales</h2>
+<p class="m">En el modelo de Bohr del hidrógeno, el electrón solo puede estar en órbitas de energía $E_n = −13,6/n^2$ eV. Al saltar de un nivel $n_i$ a otro $n_f$ más bajo emite un fotón de energía $ΔE = E_{n_i} − E_{n_f}$, de longitud de onda $1/λ = R (1/n_f^2 − 1/n_i^2)$ con $R = 1,097·10^7$ m⁻¹. Todos los saltos que acaban en el mismo nivel forman una serie: Lyman ($n_f = 1$, ultravioleta), Balmer (2, visible), Paschen (3), Brackett (4) y Pfund (5), las cuatro últimas en el infrarrojo.</p>
+<h2>Desintegración radiactiva</h2>
+<p class="m">Cada núcleo inestable tiene la misma probabilidad por segundo $λ$ de desintegrarse, así que $N = N_0 e^{−λ t}$. El periodo de semidesintegración $T_{1/2} = ln 2/λ$ es el tiempo en que se reduce a la mitad, y la vida media $τ = 1/λ$ es el tiempo medio que vive un núcleo. La actividad $A = λ N$ se mide en becquerel (desintegraciones por segundo).</p>
 <h2>Relatividad especial</h2>
 <p class="m">Si la velocidad de la luz es la misma para todos, el tiempo y el espacio dependen del observador. Con $γ = 1/√(1 − v^2/c^2)$, un reloj en movimiento va más despacio, $Δt = γ Δt_0$, y un objeto en movimiento se acorta en la dirección en que se mueve, $L = L_0/γ$. La energía total es $E = γ m c^2$, con $m c^2$ la energía en reposo, y la cinética, $(γ − 1) m c^2$. Los muones creados en la alta atmósfera llegan al suelo gracias a la dilatación del tiempo.</p>
 </section>

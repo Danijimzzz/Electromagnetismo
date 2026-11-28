@@ -19,6 +19,15 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     const gps = C.resolver({ modo: 'dilatacion', uv: 'ms', v: '3874', t0: '86400' }); cerca(gps.dif * 1e6, 7.2038, 1e-3, 'diferencia del satélite GPS (µs)');
     // protón a 0,9c: γ = 2,2942; E0 = 1,673·10⁻²⁷ · 9·10¹⁶ = 1,5057·10⁻¹⁰ J; Ec = 1,2942 · E0
     const p = ej('proton'); cerca(p.E0, 1.5057e-10, 1e-15, 'E0'); cerca(p.Ec, (1 / Math.sqrt(1 - 0.81) - 1) * 1.5057e-10, 1e-15, 'Ec del protón');
+    // Compton, 3 pm a 90°: Δλ = 2,4247 pm, λ' = 5,4247 pm, E = 6,626·10⁻¹⁴ J, Ec = E(1 − 3/5,4247) = 2,9617·10⁻¹⁴ J
+    const co = ej('compton'); cerca(co.dl * 1e12, 2.4247, 1e-4, 'Δλ de Compton'); cerca(co.lam2 * 1e12, 5.4247, 1e-4, "λ' de Compton"); cerca(co.Ee, 2.9617e-14, 1e-17, 'energía del electrón Compton');
+    cerca(C.resolver({ modo: 'compton', lambda: '3', theta: '180' }).dl * 1e12, 4.8494, 1e-3, 'Δλ a 180° = 2λ_C'); cerca(C.resolver({ modo: 'compton', lambda: '3', theta: '0' }).Ee, 0, 1e-30, 'a 0° no cede energía');
+    // Bohr, 3 → 2: ΔE = 13,6 (1/4 − 1/9) = 1,8889 eV; λ = h c/ΔE = 6,569·10⁻⁷ m (656,9 nm); Lyman 2 → 1: 10,2 eV, 121,6 nm
+    const bo = ej('balmer'); cerca(bo.dE, 1.88889, 1e-5, 'ΔE de H-alfa'); cerca(bo.lam * 1e9, 656.91, 0.01, 'λ de H-alfa (nm)'); cerca(C.resolver({ modo: 'bohr', ni: '2', nf: '1' }).dE, 10.2, 1e-9, 'ΔE de Lyman-alfa');
+    // C-14: n = 10000/5730 = 1,7452 periodos, N = 10¹²·2^(−1,7452) = 2,9829·10¹¹; t para N = N₀/4 son 2 periodos
+    const ca = ej('carbono'); cerca(ca.nT, 1.74520, 1e-4, 'periodos del C-14'); cerca(ca.N / 1e11, 2.9829, 1e-3, 'núcleos que quedan del C-14');
+    cerca(C.resolver({ modo: 'desintegracion', ut: 'a', T: '5730', N0: '100', dato: 'N', valor: '25' }).nT, 2, 1e-9, 'un cuarto son 2 periodos');
+    error({ modo: 'bohr', ni: '2', nf: '3' }, 'Bohr: emitir hacia un nivel más alto'); error({ modo: 'desintegracion', ut: 's', T: '10', N0: '5', dato: 'N', valor: '8' }, 'quedar más núcleos que al principio'); error({ modo: 'compton', lambda: '3', theta: '200' }, 'Compton: ángulo mayor de 180°');
     error({ modo: 'dilatacion', uv: 'c', v: '1', t0: '1' }, 'v = c'); error({ modo: 'contraccion', uv: 'ms', v: '4e8', L0: '1' }, 'más rápido que la luz');
     error({ modo: 'debroglie', particula: 'neutron', dato: 'V', valor: '100' }, 'neutrón acelerado con tensión');
     if (fallos === antes) console.log(`  ✓ ${N}: ${C.ejemplos.length} ejemplos calculados a mano, fotoeléctrico con y sin emisión, De Broglie, dilatación, contracción, energía y errores`);

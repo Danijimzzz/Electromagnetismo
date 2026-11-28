@@ -21,6 +21,11 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     cerca(h.rp * h.vp, h.ra * h.va, 1e-3 * h.rp * h.vp, 'r_p v_p = r_a v_a'); cerca(h.v, Math.sqrt(h.mu * (2 / h.r - 1 / h.a)), 1e-6, 'vis-viva'); cerca(h.areal * h.T, Math.PI * h.a * h.b, 1e-4 * Math.PI * h.a * h.b, 'área de la elipse');
     // Tierra: a = 1,496e8 km, e = 0,029/1,496e... = (1,521 − 1,471)/(1,521 + 1,471) = 0,016711; T = 365,2 días
     const t = ej('tierra-sol'); cerca(t.e, 0.016711, 1e-6, 'excentricidad de la Tierra'); cerca(t.T / 86400, 365.22, 0.01, 'año de la Tierra'); cerca(t.vp / 1e3, 30.291, 1e-3, 'v en el perihelio');
+    // Hohmann 300 km → 35 786 km: r₁ = 6671 km, r₂ = 42 157 km, a_t = 24 414 km, μ = 3,98586·10¹⁴; v₁ = 7729,7 m/s; v_t1 = 10 157,3 m/s → Δv₁ = 2427,6; Δv₂ = 1467,6; Δv = 3895,2 m/s; t = π√(a³/μ) = 5,2728 h
+    const ho = ej('leo-geo'); cerca(ho.v1, 7729.7, 0.5, 'v₁ de Hohmann'); cerca(ho.d1, 2427.6, 0.5, 'Δv₁ de Hohmann'); cerca(ho.d2, 1467.6, 0.5, 'Δv₂ de Hohmann'); cerca(ho.dv, 3895.2, 1, 'Δv total'); cerca(ho.T / 3600, 5.2728, 1e-3, 'tiempo de Hohmann (h)');
+    // al bajar los impulsos son los mismos con signo contrario
+    const hb = C.resolver({ modo: 'hohmann', cuerpo: 'tierra', h1: '35786', h2: '300' }); cerca(hb.dv, ho.dv, 1e-6, 'Hohmann a la inversa'); if (!(hb.d1 < 0 && hb.d2 < 0)) mal(`${N}: al bajar los dos impulsos tienen que frenar`);
+    error({ modo: 'hohmann', cuerpo: 'tierra', h1: '400', h2: '400' }, 'las dos órbitas iguales');
     error({ modo: 'fuerza', m1: '0', m2: '1', r: '1' }, 'masa cero'); error({ modo: 'satelite', cuerpo: 'tierra', h: '-5', m: '1' }, 'altura negativa'); error({ modo: 'kepler', cuerpo: 'sol', datos: 'ae', a: '1e8', e: '1' }, 'excentricidad 1');
     error({ modo: 'kepler', cuerpo: 'sol', datos: 'pa', rp: '2e8', ra: '1e8' }, 'apoastro menor que periastro'); error({ modo: 'periodo', cuerpo: 'otro', T: '5' }, 'cuerpo sin masa');
     if (fallos === antes) console.log(`  ✓ ${N}: ${C.ejemplos.length} ejemplos calculados a mano (Newton, satélite, escape, geoestacionaria y Kepler) y errores`);
