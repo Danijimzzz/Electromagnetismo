@@ -11,7 +11,7 @@
 :root[data-theme="dark"] {
   --z1: #74a2f2; --z2: #f0915a; --z3: #b892ec; --peso: #ef7a62; --normal: #5fcf8a; --roz: #e6a640; --fuerza: #b892ec; --tension: #74a2f2; --cuerpo: #3a4656; --suelo: #6b7784 }
 #grafica { height: clamp(280px, 40vw, 420px) }
-#espectro { height: 150px }
+#espectro, #fase { height: 150px }
 .tramo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 64px auto 64px auto; gap: 5px; align-items: center; margin-bottom: 7px; font-size: 13px }
 .tramo .tn { font-family: var(--f-math); font-size: 15px } .tramo .quita { padding: 3px 8px }
 @media (max-width: 420px) { .tramo { grid-template-columns: auto minmax(0, 1fr) auto } .tramo .te { width: 100% } }
@@ -45,7 +45,9 @@
       <div class="masc"><label for="armonicos">Armónicos sumados: <b id="vk">1</b></label><input type="range" id="armonicos" min="1" max="10" step="1" value="10"><button class="btn" id="animar" type="button">▶ Sumar armónicos</button></div>
       <p class="nota" id="leyenda"></p>
       <canvas id="espectro" aria-label="Espectro: amplitud de cada armónico"></canvas>
-      <p class="nota">Espectro: la amplitud de cada armónico, √(aₙ² + bₙ²); la barra 0 es el valor medio a₀/2.</p></div>
+      <p class="nota">Espectro: la amplitud de cada armónico, √(aₙ² + bₙ²); la barra 0 es el valor medio a₀/2.</p>
+      <canvas id="fase" aria-label="Espectro de fase: ángulo de cada armónico"></canvas>
+      <p class="nota">Fase: el ángulo φₙ de cada armónico, con f ∼ a₀/2 + Σ Aₙ cos(n ω₀ x + φₙ); es el argumento de cₙ en la forma compleja. Solo se dibujan los armónicos con amplitud no nula.</p></div>
     <div class="card pasos"><h2>Desarrollo</h2><ol id="pasos"></ol></div>
   </div>
 </div>
