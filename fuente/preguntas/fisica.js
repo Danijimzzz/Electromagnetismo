@@ -47,6 +47,8 @@ module.exports = {
   choques: [
     ['¿Cómo se calculan las velocidades tras un choque elástico?', 'Se conservan el momento y la energía cinética. En 1D, v₁′ = ((m₁ − m₂)v₁ + 2m₂v₂)/(m₁ + m₂). Con m₁ = 2 kg a 3 m/s contra m₂ = 1 kg en reposo, v₁′ = 1 m/s y v₂′ = 4 m/s (el momento, 6 kg·m/s, se conserva).'],
     ['¿Y en un choque perfectamente inelástico?', 'Los cuerpos quedan unidos: v′ = (m₁v₁ + m₂v₂)/(m₁ + m₂). En el mismo ejemplo, v′ = 6/3 = 2 m/s, y la energía cinética baja de 9 J a 6 J, de modo que se pierden 3 J.'],
+    ['¿Cómo se calcula la velocidad de una bala con un péndulo balístico?', 'Se conserva el momento en el choque, m·v = (m + M)·V, y la energía en la subida, V² = 2gh. Con una bala de 10 g y un bloque de 2 kg que sube 20,2 cm: V = √(2·9,8·0,202) ≈ 1,99 m/s y v = 2,01·1,99/0,01 ≈ 400 m/s.'],
+    ['¿Cómo se reparten las velocidades en una explosión?', 'El momento total se conserva: m₁w₁ + m₂w₂ = m·v. Un cuerpo de 6 kg en reposo que se parte en 2 kg y 4 kg, con el pequeño a 12 m/s, lanza el grande a 6 m/s en sentido contrario y libera ½·2·12² + ½·4·6² = 216 J.'],
   ],
   oscilaciones: [
     ['¿Cómo se calculan la frecuencia y el periodo de un oscilador?', 'Muelle: ω = √(k/m) y T = 2π√(m/k); péndulo simple: T = 2π√(L/g). Con k = 100 N/m y m = 1 kg, ω = 10 rad/s y T ≈ 0,63 s; un péndulo de 1 m tiene T ≈ 2,0 s.'],
@@ -68,6 +70,9 @@ module.exports = {
   optica: [
     ['¿Cómo se calcula la imagen de una lente delgada?', 'Con la ecuación 1/s′ − 1/s = 1/f′ (convenio DIN) y aumento m = s′/s. Con f′ = 10 cm y objeto a s = −30 cm: 1/s′ = 1/10 − 1/30, luego s′ = 15 cm y m = −0,5, imagen real, invertida y a la mitad de tamaño.'],
     ['¿Y la de un espejo esférico?', 'Con la distancia focal f = R/2 y, tomando las distancias reales como positivas, 1/s + 1/s′ = 1/f. Un espejo cóncavo con R = 40 cm (f = 20 cm) y un objeto a 30 cm forman la imagen a s′ = 60 cm.'],
+    ['¿Cómo se calcula el ángulo crítico y cuándo hay reflexión total?', 'Con n₁ sen θ₁ = n₂ sen θ₂ y θ₂ = 90°: θc = arcsen(n₂/n₁), solo si n₁ > n₂. Del vidrio (1,5) al aire, θc = arcsen(1/1,5) ≈ 41,8°; con 50° no sale rayo refractado y la luz se refleja entera.'],
+    ['¿Cuánto se desvía un rayo en un prisma?', 'δ = θ₁ + θ₄ − A, con sen r₁ = sen θ₁/n, r₂ = A − r₁ y sen θ₄ = n sen r₂. Un prisma de 60° e índice 1,5 con 40° de incidencia: r₁ ≈ 25,4°, r₂ ≈ 34,6°, θ₄ ≈ 58,5° y δ ≈ 38,5° (la mínima es 37,2°).'],
+    ['¿Qué aumento da una lupa o un telescopio?', 'La lupa, M = D/f con el ojo relajado (D ≈ 25 cm): una de f = 8 cm da 3,1×. El telescopio afocal, M = −fₒ/fₑ: con fₒ = 100 cm y fₑ = 2,5 cm da −40× (imagen invertida) y un tubo de 102,5 cm.'],
   ],
   'fisica-moderna': [
     ['¿Cómo se resuelve el efecto fotoeléctrico?', 'E_c = hf − W₀, y solo hay emisión si f supera la frecuencia umbral f₀ = W₀/h. Con luz de 200 nm (6,2 eV) sobre un metal de W₀ = 2,3 eV, E_c = 3,9 eV.'],

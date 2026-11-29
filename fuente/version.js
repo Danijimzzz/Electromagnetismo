@@ -973,6 +973,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: elige un filtro RC, RL o RLC (paso bajo, paso alto, paso banda o rechazo de banda), escribe R, L y C (admite 4k7, 100n, 10 µF) y obtén su diagrama de Bode de magnitud y fase con las asíntotas, la frecuencia de corte, el factor de calidad Q, el ancho de banda, el pico de resonancia y el desarrollo paso a paso.'] },
     ],
     optica: [
+      { v: '0.3', fecha: '2026-11-29', cambios: ['Nuevo modo «Refracción: Snell y prisma»: ángulo refractado, ángulo crítico con reflexión total, ángulo de Brewster y reflexión a incidencia normal; y el rayo en un prisma con la desviación, la desviación mínima y la incidencia mínima para que salga luz, dibujado.', 'Nuevo modo «Instrumentos: lupa y telescopio»: aumento angular de una lupa (ojo relajado o en el punto próximo) y de un telescopio de Kepler o de Galileo, con la longitud del tubo, la pupila de salida, la resolución y los aumentos útiles.'] },
       { v: '0.2', fecha: '2026-11-08', cambios: ['Sistemas de varias lentes: imagen intermedia que hace de objeto (también virtual), lente equivalente y microscopio, comprobados con matrices de rayos.'] },
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: elige una lente (convergente o divergente) o un espejo (cóncavo o convexo), la distancia focal y el objeto, y mira el diagrama de rayos con la imagen, su posición, el aumento, si es real o virtual y derecha o invertida, la potencia en dioptrías o el radio del espejo, paso a paso. Con seis ejemplos y modo práctica.'] },
     ],
@@ -1003,6 +1004,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: curvas IS y LM, renta y tipo de interés de equilibrio, y el efecto de subir el gasto, bajar impuestos o aumentar el dinero (multiplicadores y efecto expulsión), con la gráfica y el desarrollo paso a paso.'] },
     ],
     choques: [
+      { v: '0.2', fecha: '2026-11-29', cambios: ['Nuevo modo «Péndulo balístico»: la velocidad de la bala a partir de lo que sube el bloque (altura o ángulo) o hasta dónde sube con una velocidad dada, con la energía que se pierde al incrustarse.', 'Nuevo modo «Explosión en dos fragmentos»: la velocidad del otro fragmento y la energía liberada, dando la velocidad de uno o la energía y una dirección.'] },
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: choques elásticos, inelásticos (con coeficiente de restitución) y perfectamente inelásticos de dos cuerpos, en una dimensión o en dos con la normal del choque.', 'Velocidades finales, momento lineal total y energía cinética perdida, con el desarrollo paso a paso.', 'Dibujo de los dos cuerpos antes y después, con sus velocidades.', 'Ejemplos de choque elástico, coches pegados, inelástico y billar, y modo práctica con enunciado escrito.'] },
     ],
     termoquimica: [

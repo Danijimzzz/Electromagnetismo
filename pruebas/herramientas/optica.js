@@ -18,6 +18,21 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     v('afeitado', -24, 1.6);        // 1/40 − 1/15 = −1/24
     v('maquillaje', 100 / 3, -2 / 3); // 1/20 − 1/50 = 3/100
     v('retrovisor', -600 / 23, 3 / 23); // −1/30 − 1/200 = −23/600
+    // Snell: sen θ₂ = 1·sen 40°/1,33 → 28,901°; vidrio→aire: θc = arcsen(1/1,5) = 41,810° y a 50° hay reflexión total
+    const sa = r('snell-agua'); cerca(sa.t2, 28.9011, 1e-3, 'Snell aire-agua θ₂'); cerca(sa.brew, 53.0612, 1e-3, 'Brewster aire-agua'); cerca(sa.R0 * 100, 2.0059, 1e-3, 'reflexión normal aire-agua (%)'); if (isFinite(sa.crit)) mal('Optica · aire→agua no tiene ángulo crítico');
+    const st = r('snell-total'); cerca(st.crit, 41.8103, 1e-3, 'ángulo crítico vidrio-aire'); if (!st.tir) mal('Optica · 50° vidrio→aire tiene que dar reflexión total');
+    cerca(C.resolver({ modo: 'refraccion', sub: 'snell', n1: '1,5', n2: '1', t1: '41' }).t2, Math.asin(1.5 * Math.sin(41 * Math.PI / 180)) * 180 / Math.PI, 1e-9, 'justo por debajo del crítico se refracta');
+    cerca(C.resolver({ modo: 'refraccion', sub: 'snell', n1: '1', n2: '1,5', t1: '0' }).t2, 0, 1e-9, 'incidencia normal no se desvía');
+    // prisma de 60°, n = 1,5, 40°: r₁ = 25,374°, r₂ = 34,626°, θ₄ = 58,466°, δ = 38,466°; δmín = 2·arcsen(1,5·sen 30°) − 60° = 37,181°
+    const pr = r('prisma-60'); cerca(pr.r1, 25.3740, 1e-3, 'prisma r₁'); cerca(pr.t4, 58.4656, 1e-3, 'prisma θ₄'); cerca(pr.desv, 38.4656, 1e-3, 'prisma δ'); cerca(pr.dmin, 37.1808, 1e-3, 'prisma δ mínima'); cerca(pr.th1lim, 27.9205, 1e-3, 'prisma incidencia mínima');
+    if (!r('prisma-no-sale').tir) mal('Optica · prisma de 60° con 10° tiene que dar reflexión total en la segunda cara');
+    // el de desviación mínima: con θ₁ = θ₁mín el rayo sale simétrico y δ = δmín
+    cerca(C.resolver({ modo: 'refraccion', sub: 'prisma', A: '60', n: '1,5', n0: '1', t1: String(pr.t1min) }).desv, pr.dmin, 1e-6, 'prisma: con la incidencia simétrica δ = δmín');
+    // lupa: M = D/f = 25/8 con el ojo relajado; M = 1 + 25/5 = 6 en el punto próximo, con s = fD/(f + D)
+    const lu = r('lupa-aumento'); cerca(lu.M, 3.125, 1e-12, 'lupa M relajado'); cerca(lu.P, 12.5, 1e-12, 'lupa potencia'); const lc = r('lupa-cercano'); cerca(lc.M, 6, 1e-12, 'lupa M cercano'); cerca(lc.s, 125 / 30, 1e-12, 'lupa s cercano');
+    // telescopio: Kepler M = 100/2,5 = 40, L = 102,5 cm, pupila 10 cm/40 = 2,5 mm, Rayleigh 1,22·550e-9/0,1 = 6,71e-6 rad; Galileo M = 5, L = 24 cm
+    const ke = r('kepler'); cerca(ke.M, 40, 1e-12, 'Kepler M'); cerca(ke.L, 102.5, 1e-12, 'Kepler L'); cerca(ke.pupila * 10, 2.5, 1e-12, 'Kepler pupila (mm)'); cerca(ke.res, 6.71e-6, 1e-9, 'Kepler resolución'); cerca(ke.mmin, 100 / 7, 1e-9, 'Kepler aumento mínimo útil'); cerca(ke.mmax, 200, 1e-9, 'Kepler aumento máximo útil');
+    const ga = r('galileo'); cerca(ga.M, 5, 1e-12, 'Galileo M'); cerca(ga.L, 24, 1e-12, 'Galileo L');
     cerca(r('proyector').hp, -1, 1e-9, 'altura de la imagen del proyector');
     cerca(r('lupa').potencia, 10, 1e-9, 'potencia de la lupa (f = 10 cm → 10 D)');
     cerca(r('afeitado').radio, 80, 1e-9, 'radio del espejo de afeitar');
@@ -56,7 +71,7 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
       cerca(C.resolver({ modo: 'sistema', s: '30', h: '2', datos: 'convergente 10\nconvergente 5 25' }).sp, 10, 1e-9, 'sistema con tipos');
       cerca(C.resolver({ modo: 'sistema', s: '10', h: '1', datos: 'convergente 10\nconvergente 5 20' }).filas[1].sp, 5, 1e-9, 'rayos paralelos a la segunda lente: imagen en el plano focal');
     }
-    for (const [sc, q] of [[{ tipo: 'convergente', f: '', s: '1', h: '1' }, 'falta la focal'], [{ tipo: 'convergente', f: '1', s: '0', h: '1' }, 'objeto en 0'], [{ tipo: '', f: '1', s: '1', h: '1' }, 'sin tipo']]) {
+    for (const [sc, q] of [[{ tipo: 'convergente', f: '', s: '1', h: '1' }, 'falta la focal'], [{ tipo: 'convergente', f: '1', s: '0', h: '1' }, 'objeto en 0'], [{ tipo: '', f: '1', s: '1', h: '1' }, 'sin tipo'], [{ modo: 'refraccion', sub: 'snell', n1: '1', n2: '1,5', t1: '95' }, 'incidencia de más de 90°'], [{ modo: 'refraccion', sub: 'prisma', A: '60', n: '0,9', n0: '1', t1: '10' }, 'prisma menos denso que el medio'], [{ modo: 'instrumento', sub: 'telescopio', tipo: 'galileo', fo: '5', fe: '10', Do: '3', lam: '550' }, 'Galileo con ocular más largo'], [{ modo: 'instrumento', sub: 'lupa', f: '0', D: '25', imagen: 'infinito' }, 'lupa de focal 0']]) {
       let ok = false; try { C.resolver(sc); } catch (e) { ok = true; }
       if (!ok) mal(`Optica: ${q} no da error`);
     }
