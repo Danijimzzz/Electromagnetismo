@@ -53,11 +53,26 @@
   ];
   const BASE = { v0: '', ang: '', y0: '0', yf: '0', g: '9.81', modelo: 'ninguno', b: '0.1', c: '0.005', familia: 'no', tq: '', xb: '', yb: '' };
   const BASE_R = { x0: '0', v0: '', a: '', tq: '', xq: '', x0b: '', v0b: '', ab: '' };
+  const CAMPOS_P = [
+    { sep: 'Qué estudias' },
+    { k: 'caso', nom: 'Caso', sel: [['plano', 'Lanzamiento sobre un plano inclinado'], ['rebote', 'Rebotes con restitución']] },
+    { sep: 'Datos' },
+    { k: 'v0', nom: 'Velocidad inicial v<sub>0</sub>', u: 'm/s', si: 'plano', sik: 'caso' },
+    { k: 'ang', nom: 'Ángulo α sobre la horizontal', u: '°', si: 'plano', sik: 'caso' },
+    { k: 'beta', nom: 'Inclinación del plano β (+ sube, − baja)', u: '°', si: 'plano', sik: 'caso' },
+    { k: 'h', nom: 'Altura inicial h', u: 'm', si: 'rebote', sik: 'caso' },
+    { k: 'vy0', nom: 'Velocidad vertical inicial (+ hacia arriba)', u: 'm/s', si: 'rebote', sik: 'caso' },
+    { k: 'vx', nom: 'Velocidad horizontal', u: 'm/s', si: 'rebote', sik: 'caso' },
+    { k: 'e', nom: 'Coeficiente de restitución e (de 0 a menos de 1)', u: '', si: 'rebote', sik: 'caso' },
+    { k: 'nb', nom: '¿Impacto número…? (opcional)', u: '', si: 'rebote', sik: 'caso' },
+    { k: 'g', nom: 'Gravedad g', u: 'm/s²' },
+  ];
+  const BASE_P = { caso: 'plano', v0: '', ang: '', beta: '', h: '', vy0: '0', vx: '0', e: '', nb: '', g: '9.81' };
   const BASE_C = { R: '', dato: 'w', val: '', alfa: '0', tq: '', nv: '' };
-  const TABS = ['tiro', 'recta', 'circ'];
+  const TABS = ['tiro', 'recta', 'circ', 'plano'];
 
-  let st = { tab: 'tiro', sc: { ...BASE, ...C.ejemplos[0].sc }, r: { ...BASE_R, ...C.ejemplosRecta[0].sc }, c: { ...BASE_C, ...C.ejemplosCirculo[0].sc } };
-  try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g && g.sc && g.r) st = { tab: TABS.includes(g.tab) ? g.tab : 'tiro', sc: { ...BASE, ...g.sc }, r: { ...BASE_R, ...g.r }, c: { ...BASE_C, ...C.ejemplosCirculo[0].sc, ...g.c } }; } catch (e) {}
+  let st = { tab: 'tiro', sc: { ...BASE, ...C.ejemplos[0].sc }, r: { ...BASE_R, ...C.ejemplosRecta[0].sc }, c: { ...BASE_C, ...C.ejemplosCirculo[0].sc }, p: { ...BASE_P, ...C.ejemplosPlano[0].sc } };
+  try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g && g.sc && g.r) st = { tab: TABS.includes(g.tab) ? g.tab : 'tiro', sc: { ...BASE, ...g.sc }, r: { ...BASE_R, ...g.r }, c: { ...BASE_C, ...C.ejemplosCirculo[0].sc, ...g.c }, p: { ...BASE_P, ...C.ejemplosPlano[0].sc, ...(g.p || {}) } }; } catch (e) {}
   const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(st)); } catch (e) {} };
   const col = {};
   function colores() {
@@ -102,8 +117,8 @@
   function pestana(t) {
     st.tab = t; guarda();
     for (const k of TABS) { $('#tab-' + k).setAttribute('aria-selected', t === k); $('#panel-' + k).hidden = t !== k; }
-    paraT(); paraR(); paraC();
-    if (t === 'tiro') dibujaT(); else if (t === 'recta') dibujaR(); else dibujaC();
+    paraT(); paraR(); paraC(); paraP();
+    if (t === 'tiro') dibujaT(); else if (t === 'recta') dibujaR(); else if (t === 'plano') dibujaP(); else dibujaC();
   }
   for (const k of TABS) $('#tab-' + k).addEventListener('click', () => pestana(k));
 
@@ -120,7 +135,7 @@
       for (const c of campos) if (c.k) {
         const el = document.getElementById(cont.id + '-' + c.k);
         el.value = c.sel ? d[c.k] : String(d[c.k] ?? '').replace('.', ',');
-        if (c.si) { const ver = d.modelo === c.si; el.hidden = !ver; cont.querySelector(`[data-fila="${c.k}"]`).hidden = !ver; }
+        if (c.si) { const ver = d[c.sik || 'modelo'] === c.si; el.hidden = !ver; cont.querySelector(`[data-fila="${c.k}"]`).hidden = !ver; }
       }
     };
   }
@@ -422,7 +437,84 @@
   $('#reinicio-c').addEventListener('click', () => { paraC(); tc_ = 0; dibujaC(); });
   $('#tiempo-c').addEventListener('input', (e) => { if (!cir) return; paraC(); tc_ = (+e.target.value / 1000) * cir.T; dibujaC(); });
 
-  /* ---------- Modo práctica: un ejercicio con enunciado en una de las tres pestañas ---------- */
+  /* =================== Plano inclinado y rebotes =================== */
+  let pl = null, tp = 0, jugandoP = false, ultimoP = 0;
+  const rellenaP = formulario($('#campos-p'), CAMPOS_P, () => st.p, (k) => { $('#ejemplos-p').value = ''; if (k === 'caso') rellenaP(); calculaP(true); });
+  const selP = $('#ejemplos-p');
+  selP.innerHTML = '<option value="">Ejemplos…</option>' + C.ejemplosPlano.map((e) => `<option value="${e.clave}">${e.nombre}</option>`).join('');
+  selP.addEventListener('change', () => { if (selP.value) abrirEjemploP(selP.value); });
+  function abrirEjemploP(clave) {
+    const e = C.ejemplosPlano.find((x) => x.clave === clave); if (!e) return;
+    st.p = { ...BASE_P, ...e.sc }; rellenaP(); selP.value = clave; pestana('plano'); calculaP(true); paraP(); tp = 0; dibujaP();
+  }
+  function calculaP(guardar) {
+    const err = $('#error-p');
+    try { pl = C.plano(st.p); } catch (e) { err.textContent = e.message; err.hidden = false; pl = null; dibujaP(); return; }
+    err.hidden = true;
+    if (guardar) guarda();
+    tp = Math.min(tp, pl.T);
+    const r = pl.res;
+    const filas = pl.caso === 'plano'
+      ? [['Alcance sobre el plano', f(r.R) + ' m'], ['Tiempo de vuelo', f(r.tv) + ' s'], ['Cae en', `x = ${f(r.x)} m, y = ${f(r.y)} m`], ['Altura máxima sobre el plano', f(r.hz) + ' m'], ['Velocidad al caer', `${f(r.vf)} m/s a ${f(Math.abs(r.angf))}° bajo la horizontal`], [`Alcance máximo (α = ${f(r.angOpt)}°)`, f(r.Rmax) + ' m']]
+      : [['Primer impacto', `t = ${f(r.t0)} s, v = ${f(r.v1)} m/s`], ['Energía que se pierde en cada rebote', `${f(r.perdida * 100)} %`], ['Tiempo total hasta quedar quieta', f(r.tTotal) + ' s'], ['Distancia horizontal total', f(r.xTotal) + ' m']];
+    if (r.nb !== undefined) filas.splice(1, 0, [`Impacto número ${f(r.nb)}`, `t = ${f(r.tn)} s, x = ${f(r.xn)} m`], [`Altura del rebote ${f(r.nb)}`, f(r.hn) + ' m']);
+    $('#resumen-p').innerHTML = filas.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
+    $('#pasos-p').innerHTML = pl.pasos.map((p) => `<li><strong>${Mates.html(p.t)}</strong>${Mates.html(p.html, true)}</li>`).join('');
+    dibujaP();
+  }
+  function dibujaP() {
+    if (!pl) { lienzo($('#escena-p')); $('#lectura-p').textContent = ''; return; }
+    if ($('#panel-plano').hidden) return;
+    const c = $('#escena-p'), { g, w, h: H } = lienzo(c), pts = Array.from({ length: 401 }, (_, i) => pl.estado((pl.T * i) / 400));
+    let x0 = 0, x1 = Math.max(...pts.map((q) => q.x)), y0 = Math.min(0, ...pts.map((q) => q.y)), y1 = Math.max(0, ...pts.map((q) => q.y));
+    const tgB = pl.caso === 'plano' ? Math.tan(pl.p.beta * Math.PI / 180) : 0;
+    if (pl.caso === 'plano') { y0 = Math.min(y0, tgB * x1); y1 = Math.max(y1, tgB * x1); }
+    if (x1 - x0 < 1e-6) x1 = x0 + 1;
+    const pad = 20, izq = 40, abajo = 24, ancho = (x1 - x0) * 1.06, alto = (y1 - y0) * 1.14 || 1, s = Math.min((w - izq - pad) / ancho, (H - pad - abajo) / alto);
+    const ox = izq + ((w - izq - pad) - (x1 - x0) * s) / 2, oy = H - abajo - ((H - pad - abajo) - (y1 - y0) * 1.06 * s) / 2 + y0 * s;
+    const X = (x) => ox + x * s, Y = (y) => oy - y * s;
+    g.font = '11px "IBM Plex Mono", monospace'; g.fillStyle = col['--muted']; g.strokeStyle = col['--line']; g.lineWidth = 1;
+    const sp = paso(Math.max(x1 - x0, y1 - y0), 6);
+    g.textAlign = 'center'; g.textBaseline = 'top';
+    for (let x = Math.ceil(x0 / sp) * sp; x <= x1 * 1.04; x += sp) { g.beginPath(); g.moveTo(X(x), Y(y0)); g.lineTo(X(x), Y(y0) + 4); g.stroke(); g.fillText(txt(f(x, 2)), X(x), Y(y0) + 6); }
+    g.textAlign = 'right'; g.textBaseline = 'middle';
+    for (let y = Math.ceil(y0 / sp) * sp; y <= y1 * 1.04 + 1e-9; y += sp) { g.beginPath(); g.moveTo(X(x0) - 6, Y(y)); g.lineTo(X(x0), Y(y)); g.stroke(); g.fillText(txt(f(y, 2)), izq - 8, Y(y)); }
+    g.textAlign = 'left'; g.fillText('m', 4, 12);
+    // suelo o plano
+    g.fillStyle = col['--suelo']; g.globalAlpha = 0.55; g.beginPath();
+    if (pl.caso === 'plano') { g.moveTo(X(x0), Y(0)); g.lineTo(X(x1 * 1.04), Y(tgB * x1 * 1.04)); g.lineTo(X(x1 * 1.04), Y(Math.min(y0, tgB * x1 * 1.04) - 0.3)); g.lineTo(X(x0), Y(Math.min(y0, tgB * x1 * 1.04) - 0.3)); } else { g.moveTo(X(x0) - 8, Y(0)); g.lineTo(w - pad / 2, Y(0)); g.lineTo(w - pad / 2, Y(0) + 8); g.lineTo(X(x0) - 8, Y(0) + 8); }
+    g.closePath(); g.fill(); g.globalAlpha = 1; g.strokeStyle = col['--suelo']; g.lineWidth = 2.5; g.beginPath();
+    if (pl.caso === 'plano') { g.moveTo(X(x0), Y(0)); g.lineTo(X(x1 * 1.04), Y(tgB * x1 * 1.04)); } else { g.moveTo(X(x0) - 8, Y(0)); g.lineTo(w - pad / 2, Y(0)); } g.stroke();
+    // trayectoria completa (tenue) y recorrida (acento)
+    g.strokeStyle = col['--line']; g.lineWidth = 1.5; g.beginPath(); pts.forEach((q, i) => (i ? g.lineTo(X(q.x), Y(q.y)) : g.moveTo(X(q.x), Y(q.y)))); g.stroke();
+    const e = pl.estado(Math.min(tp, pl.T));
+    g.strokeStyle = col['--accent']; g.lineWidth = 2.4; g.beginPath(); pts.filter((q) => q.t <= tp).forEach((q, i) => (i ? g.lineTo(X(q.x), Y(q.y)) : g.moveTo(X(q.x), Y(q.y)))); g.lineTo(X(e.x), Y(e.y)); g.stroke();
+    if (pl.caso === 'rebote') { // marca cada impacto
+      g.fillStyle = col['--blanco']; for (let k = 0; k < 40; k++) { const tk = k === 0 ? pl.res.t0 : pl.res.t0 + (2 * pl.res.v1 * (pl.p.e - pl.p.e ** (k + 1))) / (pl.p.g * (1 - pl.p.e)); if (tk >= pl.T - 1e-9 || pl.p.e === 0 && k > 0) break; g.beginPath(); g.arc(X(pl.p.vx * tk), Y(0), 3, 0, 2 * Math.PI); g.fill(); }
+    } else { const r = pl.res; g.strokeStyle = col['--ink']; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(r.x), Y(r.y) - 6); g.lineTo(X(r.x), Y(r.y) + 6); g.stroke(); g.font = '12px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = col['--ink']; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText(`R = ${txt(f(r.R))} m`, X(r.x), Y(r.y) - 9); }
+    const vmax = Math.max(...pts.map((q) => Math.hypot(q.vx, q.vy)), 1e-9), esc = Math.min(60, 0.2 * Math.min(w, H)) / vmax;
+    flecha(g, X(e.x), Y(e.y), X(e.x) + e.vx * esc, Y(e.y) - e.vy * esc, col['--c-v']);
+    g.fillStyle = col['--bola']; g.strokeStyle = col['--ink']; g.lineWidth = 1.2; g.beginPath(); g.arc(X(e.x), Y(e.y), 6.5, 0, 2 * Math.PI); g.fill(); g.stroke();
+    lee($('#lectura-p'), `t = ${fijo(e.t, 2, 5)} s · x = ${fijo(e.x, 2, 6)} m · y = ${fijo(e.y, 2, 6)} m · v = ${fijo(Math.hypot(e.vx, e.vy), 2, 5)} m/s`);
+    $('#tiempo-p').value = String(Math.round((tp / Math.max(pl.T, 1e-9)) * 1000));
+  }
+  function paraP() { jugandoP = false; $('#play-p').textContent = '▶ Lanzar'; }
+  function bucleP(ahora) {
+    if (!jugandoP || !pl) return;
+    tp += Math.min(0.05, (ahora - ultimoP) / 1000) * (pl.T > 8 ? pl.T / 8 : 1); ultimoP = ahora;
+    if (tp >= pl.T) { tp = pl.T; dibujaP(); paraP(); return; }
+    dibujaP(); requestAnimationFrame(bucleP);
+  }
+  $('#play-p').addEventListener('click', () => {
+    if (jugandoP) { paraP(); return; }
+    if (!pl) return;
+    if (tp >= pl.T) tp = 0;
+    jugandoP = true; $('#play-p').textContent = '❚❚ Pausa'; ultimoP = performance.now(); requestAnimationFrame(bucleP);
+  });
+  $('#reinicio-p').addEventListener('click', () => { paraP(); tp = 0; dibujaP(); });
+  $('#tiempo-p').addEventListener('input', (e) => { if (!pl) return; paraP(); tp = (+e.target.value / 1000) * pl.T; dibujaP(); });
+
+  /* ---------- Modo práctica: un ejercicio con enunciado en una de las pestañas ---------- */
   function azar() {
     const ent = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), de = (l) => l[ent(0, l.length - 1)];
     const tipos = [
@@ -433,21 +525,27 @@
       () => ['recta', { ...BASE_R, x0: '0', v0: String(ent(15, 30)), a: '-' + ent(2, 6) }],
       () => ['recta', { ...BASE_R, x0: '0', v0: String(ent(10, 25)), a: '0', x0b: '0', v0b: '0', ab: String(ent(2, 5)) }],
       () => ['recta', { ...BASE_R, x0: '0', v0: String(ent(10, 25)), a: '0', x0b: String(ent(3, 10) * 100), v0b: '-' + ent(10, 30), ab: '0' }],
+      () => ['plano', { ...BASE_P, caso: 'plano', v0: String(ent(10, 25)), ang: String(de([40, 45, 50, 60])), beta: String(de([15, 20, 30, -20, -30])), g: '9.8' }],
+      () => ['plano', { ...BASE_P, caso: 'rebote', h: String(ent(1, 5)), vy0: '0', vx: String(de([0, 1, 2])), e: String(de(['0,5', '0,6', '0,8'])), nb: String(ent(2, 4)), g: '9.8' }],
       () => ['circ', { ...BASE_C, R: String(de([0.2, 0.5, 2, 5])).replace('.', ','), dato: 'rpm', val: String(de([30, 60, 120, 300, 600])), alfa: '0' }],
       () => ['circ', { ...BASE_C, R: String(de([0.2, 0.3, 0.5])).replace('.', ','), dato: 'w', val: String(ent(10, 40)), alfa: '-' + ent(1, 5), tq: String(ent(1, 4)) }],
     ];
     const [tab, d] = de(tipos)();
     if (tab === 'tiro') { st.sc = d; rellena(); sel.value = ''; pestana('tiro'); calculaT(true); }
+    else if (tab === 'plano') { st.p = d; rellenaP(); selP.value = ''; pestana('plano'); calculaP(true); }
     else if (tab === 'recta') { st.r = d; rellenaR(); selR.value = ''; pestana('recta'); calculaR(true); }
     else { st.c = d; rellenaC(); selC.value = ''; pestana('circ'); calculaC(true); }
   }
   const enunciado = () => {
-    const e = (x) => Herramienta.esc(String(x).replace('.', ',')), d = st.tab === 'tiro' ? st.sc : st.tab === 'recta' ? st.r : st.c;
+    const e = (x) => Herramienta.esc(String(x).replace('.', ',')), d = st.tab === 'tiro' ? st.sc : st.tab === 'recta' ? st.r : st.tab === 'plano' ? st.p : st.c;
     if (st.tab === 'tiro') {
       const desde = +d.y0 ? `desde ${e(d.y0)} m de altura` : 'desde el suelo';
       const como = +d.ang ? `con una velocidad de ${e(d.v0)} m/s a ${e(d.ang)}° sobre la horizontal` : `horizontalmente a ${e(d.v0)} m/s`;
       return `Se lanza un proyectil ${desde} ${como}, sin rozamiento (g = ${e(d.g)} m/s²). Calcula el tiempo de vuelo, la altura máxima, el alcance, la velocidad al llegar al suelo y el alcance máximo que se lograría con la misma velocidad${d.xb ? `. Hay un blanco en (${e(d.xb)}, ${e(d.yb || 0)}) m: ¿con qué ángulos se acierta y qué velocidad haría falta con el ángulo dado?` : ''}.`;
     }
+    if (st.tab === 'plano') return d.caso === 'rebote'
+      ? `Una pelota se suelta desde ${e(d.h)} m de altura${+String(d.vx).replace(',', '.') ? ` con una velocidad horizontal de ${e(d.vx)} m/s` : ''} y rebota en el suelo liso con un coeficiente de restitución e = ${e(d.e)} (g = ${e(d.g)} m/s²). Calcula la velocidad del primer impacto, ${d.nb ? `cuándo y dónde ocurre el impacto número ${e(d.nb)} y hasta dónde sube después, ` : ''}el tiempo total hasta que se queda quieta y la distancia horizontal que recorre.`
+      : `Desde un punto de un plano inclinado ${e(Math.abs(+String(d.beta).replace(',', '.')))}° que ${+String(d.beta).replace(',', '.') < 0 ? 'baja' : 'sube'} se lanza un proyectil a ${e(d.v0)} m/s con un ángulo de ${e(d.ang)}° sobre la horizontal (g = ${e(d.g)} m/s²). Calcula el tiempo de vuelo, el alcance medido sobre el plano, la altura máxima sobre el plano y el ángulo con el que el alcance sería máximo.`;
     if (st.tab === 'recta') {
       if (d.x0b !== '') return +d.x0b ? `Dos trenes van por la misma vía, uno hacia el otro: A sale de x = 0 a ${e(d.v0)} m/s y B de x = ${e(d.x0b)} m a ${e(String(d.v0b).replace('-', ''))} m/s. ¿Cuándo y dónde se cruzan?`
         : `Un coche pasa a ${e(d.v0)} m/s junto a una moto parada, que en ese instante arranca con una aceleración de ${e(d.ab)} m/s². ¿Cuándo y dónde lo alcanza?`;
@@ -457,15 +555,15 @@
     return `Un punto a ${e(d.R)} m del eje gira a ${e(d.val)} rpm. Calcula su velocidad angular y lineal, el periodo, la frecuencia y la aceleración centrípeta.`;
   };
 
-  addEventListener('resize', () => { dibujaT(); dibujaR(); dibujaC(); });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { colores(); dibujaT(); dibujaR(); dibujaC(); });
+  addEventListener('resize', () => { dibujaT(); dibujaR(); dibujaC(); dibujaP(); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { colores(); dibujaT(); dibujaR(); dibujaC(); dibujaP(); });
 
   const ver = $('#ver'); if (ver) ver.textContent = Version.de('tiro-parabolico').current;
-  colores(); rellena(); rellenaR(); rellenaC(); calculaT(false); calculaR(false); calculaC(false); pestana(st.tab);
+  colores(); rellena(); rellenaR(); rellenaC(); rellenaP(); calculaT(false); calculaR(false); calculaC(false); calculaP(false); pestana(st.tab);
   // FIS.FG-1: gravedad común a las herramientas de Física (fisica/constantes.js)
   Constantes.monta(document.querySelector('.layout .card'));
   window.TiroApp = {
-    abrirEjemplo, abrirEjemploR, abrirEjemploC, pestana, azar, enunciado, sol: () => sol, rec: () => rec, cir: () => cir,
+    abrirEjemplo, abrirEjemploR, abrirEjemploC, abrirEjemploP, pestana, azar, enunciado, sol: () => sol, rec: () => rec, cir: () => cir, pla: () => pl,
     ir: (tt) => { paraT(); if (tray) t = Math.max(0, Math.min(tray.tv, tt)); dibujaT(); }, fin: () => (tray ? tray.tv : 0),
   };
 })();

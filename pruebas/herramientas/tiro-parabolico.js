@@ -69,6 +69,35 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     if (!fam.familia || fam.familia.length !== 6) mal('Tiro · familia: deberían salir 6 trayectorias');
     else for (const u of fam.familia) for (const q of u.puntos) if (q.y > env(q.x) + 1e-6) mal(`Tiro · familia: el tiro a ${u.ang}° pasa por encima de la parábola de seguridad`);
     if (fam.envolvente && !cerca(fam.envolvente[fam.envolvente.length - 1].x, ra.Rmax)) mal('Tiro · familia: la parábola de seguridad debería llegar al suelo en el alcance máximo');
+    // TP-1: plano inclinado y rebotes (fórmulas cerradas contrastadas con una integración directa)
+    {
+      const cz = (a, b, tol, q) => { if (!(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)))) mal(`Tiro · ${q}: ${a} en vez de ${b}`); }, g = 9.81;
+      for (const e of Cinematica.ejemplosPlano.filter((x) => x.sc.caso === 'plano')) {
+        const r = Cinematica.plano(e.sc), { v0, ang, beta } = e.sc, A = ang * Math.PI / 180, B = beta * Math.PI / 180;
+        // alcance sobre el plano: se busca t con y = x tg β en la trayectoria libre y se mide la distancia al origen
+        const t = (2 * v0 * (Math.sin(A) - Math.cos(A) * Math.tan(B))) / g, x = v0 * Math.cos(A) * t, y = v0 * Math.sin(A) * t - 0.5 * g * t * t;
+        cz(r.res.tv, t, 1e-9, `${e.clave}: tiempo de vuelo`); cz(r.res.R, Math.hypot(x, y), 1e-9, `${e.clave}: alcance sobre el plano`); cz(r.res.R, 2 * v0 * v0 * Math.sin(A - B) * Math.cos(A) / (g * Math.cos(B) ** 2), 1e-9, `${e.clave}: R = 2v₀² sen(α−β) cos α / (g cos²β)`);
+        let zmax = 0; for (let i = 0; i <= 2000; i++) { const tt = t * i / 2000, xx = v0 * Math.cos(A) * tt, yy = v0 * Math.sin(A) * tt - 0.5 * g * tt * tt; zmax = Math.max(zmax, (yy - xx * Math.tan(B)) * Math.cos(B)); }
+        cz(r.res.hz, zmax, 1e-5, `${e.clave}: altura máxima sobre el plano`);
+        // el ángulo óptimo 45° + β/2 da el mayor alcance (se contrasta con un barrido)
+        let mejor = 0, am = 0; for (let a = beta + 0.5; a < 89; a += 0.5) { const R = Cinematica.plano({ ...e.sc, ang: a }).res.R; if (R > mejor) { mejor = R; am = a; } }
+        cz(am, 45 + beta / 2, 0.011, `${e.clave}: ángulo de alcance máximo`); cz(r.res.Rmax, mejor, 1e-3, `${e.clave}: R máximo = v₀²/(g(1+sen β))`);
+      }
+      // con β = 0 coincide con el tiro desde el suelo
+      cz(Cinematica.plano({ caso: 'plano', v0: 20, ang: 45, beta: 0, g }).res.R, Cinematica.resolver({ v0: 20, ang: 45, y0: 0, yf: 0, g, modelo: 'ninguno' }).res.alcance, 1e-9, 'plano con β = 0 = tiro al mismo nivel');
+      for (const e of Cinematica.ejemplosPlano.filter((x) => x.sc.caso === 'rebote')) {
+        const r = Cinematica.plano(e.sc), { h, vy0, vx, e: ee } = e.sc;
+        // integración directa de los rebotes (paso pequeño) hasta el tiempo pedido
+        let y = h, v = vy0, t = 0, imp = [], dt = 2e-6; const cuando = [0.5, 1.2, 2.0].filter((q) => q < r.T);
+        const lect = {}; let i = 0; while (t < Math.max(cuando[cuando.length - 1], r.res.tn || 0) + 1e-3) { v -= g * dt; y += v * dt; t += dt; if (y < 0 && v < 0) { y = 0; v = -v * ee; imp.push(t); } if (i < cuando.length && t >= cuando[i]) { lect[cuando[i]] = y; i++; } }
+        for (const q of cuando) cz(r.estado(q).y, lect[q], 2e-3, `${e.clave}: altura en t = ${q} s`);
+        cz(r.res.t0, imp[0], 1e-4, `${e.clave}: primer impacto`); if (r.res.nb) cz(r.res.tn, imp[r.res.nb - 1], 1e-4, `${e.clave}: impacto n.º ${r.res.nb}`);
+        // serie geométrica: el tiempo total es la suma de los vuelos
+        let suma = r.res.t0; for (let k = 1; k < 400; k++) suma += 2 * ee ** k * r.res.v1 / g; cz(r.res.tTotal, suma, 1e-9, `${e.clave}: tiempo total = suma de la serie`); cz(r.res.xTotal, vx * suma, 1e-9, `${e.clave}: distancia total`);
+        cz(r.estado(r.T).y, 0, 1e-9, `${e.clave}: al final está en el suelo`);
+      }
+      for (const [sc, q] of [[{ caso: 'plano', v0: 10, ang: 10, beta: 20, g }, 'lanzamiento hacia dentro del plano'], [{ caso: 'plano', v0: 10, ang: 30, beta: 88, g }, 'plano casi vertical'], [{ caso: 'rebote', h: 2, vy0: 0, vx: 1, e: 1, g }, 'e = 1'], [{ caso: 'rebote', h: 2, vy0: 0, vx: 1, e: 0.5, g, nb: 2.5 }, 'impacto no entero'], [{ caso: 'rebote', h: 0, vy0: 0, vx: 1, e: 0.5, g }, 'altura cero']]) { let ok = false; try { Cinematica.plano(sc); } catch (e) { ok = true; } if (!ok) mal(`Tiro: ${q} no da error`); }
+    }
     if (fallos === antes) console.log(`  ✓ Tiro parabólico: ${Cinematica.ejemplos.length} tiros con los resultados de las fórmulas, el blanco, el rozamiento, el alcance máximo y la parábola de seguridad`);
   }
 
@@ -99,13 +128,20 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
         if ((await page.locator('#pasos-c li').count()) < 2 || (await page.locator('#panel-circ').isHidden()) || !(await page.locator('#error-c').isHidden())) mal(`Movimiento circular · ${e.clave}: no aparece el desarrollo`);
       }
       await page.click('#play-c'); await page.waitForTimeout(200); await page.click('#play-c');
+      for (const e of Cinematica.ejemplosPlano) {
+        await page.evaluate((c) => TiroApp.abrirEjemploP(c), e.clave);
+        if ((await page.locator('#pasos-p li').count()) < 3 || (await page.locator('#panel-plano').isHidden()) || !(await page.locator('#error-p').isHidden())) mal(`Plano y rebotes · ${e.clave}: no aparece el desarrollo`);
+      }
+      await page.click('#play-p'); await page.waitForTimeout(200); await page.click('#play-p');
+      await page.selectOption('#campos-p-caso', 'plano'); await page.fill('#campos-p-ang', '5'); await page.fill('#campos-p-beta', '30');
+      if (await page.locator('#error-p').isHidden()) mal('Plano y rebotes: lanzar hacia dentro del plano no muestra el error');
       await page.evaluate(() => TiroApp.abrirEjemplo('acantilado'));
       await page.selectOption('#campos-familia', 'si');
       if (!(await page.locator('#leyenda').textContent()).includes('parábola de seguridad')) mal('Tiro parabólico: al pedir varios ángulos no se dibuja la parábola de seguridad');
       for (let i = 0; i < 12; i++) {
         await page.evaluate(() => TiroApp.azar());
         const tab = await page.evaluate(() => document.querySelector('[role=tab][aria-selected=true]').id.slice(4));
-        const err = await page.locator(tab === 'tiro' ? '#error' : tab === 'recta' ? '#error-r' : '#error-c').isHidden();
+        const err = await page.locator(tab === 'tiro' ? '#error' : tab === 'recta' ? '#error-r' : tab === 'plano' ? '#error-p' : '#error-c').isHidden();
         const en = await page.evaluate(() => TiroApp.enunciado());
         if (!err || !en || /undefined|NaN/.test(en)) mal(`Tiro parabólico · práctica (${tab}): ejercicio al azar sin resolver o sin enunciado: ${en}`);
       }

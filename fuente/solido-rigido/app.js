@@ -7,7 +7,7 @@
   const { $, esc, copia } = Herramienta;
   const S = Solido, f = S.f, CLAVE = 'solido-rigido-v1';
   const txt = (h) => String(h).replace(/<[^>]+>/g, '');
-  const MODOS = [['inercia', 'Momento de inercia (Steiner)'], ['compuesto', 'Momento de inercia de un cuerpo compuesto'], ['rodadura', 'Rodadura por un plano inclinado'], ['polea', 'Polea con masa'], ['momento', 'Conservación del momento angular'], ['choque', 'Choque que hace girar'], ['pendulo', 'Péndulo físico y varilla que cae'], ['equilibrio', 'Equilibrio estático (escalera, viga)']];
+  const MODOS = [['inercia', 'Momento de inercia (Steiner)'], ['compuesto', 'Momento de inercia de un cuerpo compuesto'], ['ejes', 'Momento de inercia respecto a un eje girado'], ['rodadura', 'Rodadura por un plano inclinado'], ['polea', 'Polea con masa'], ['momento', 'Conservación del momento angular'], ['choque', 'Choque que hace girar'], ['pendulo', 'Péndulo físico y varilla que cae'], ['equilibrio', 'Equilibrio estático (escalera, viga)']];
 
   let sc = copia(S.ejemplos[0].sc);
   try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g && MODOS.some(([k]) => k === g.modo)) sc = g; } catch (e) {}
@@ -21,13 +21,20 @@
   const opciones = (k, lista) => lista.map(([v, t]) => `<option value="${v}"${sc[k] === v ? ' selected' : ''}>${t}</option>`).join('');
   function formulario() {
     let h = `<label for="f-modo">Qué calcular</label><select id="f-modo" class="in" data-k="modo">${opciones('modo', MODOS)}</select>`;
-    const cuerpos = Object.entries(S.CUERPOS).filter(([, c]) => sc.modo === 'inercia' || sc.modo === 'pendulo' || c.rueda).map(([k, c]) => [k, c.nombre]);
+    const cuerpos = Object.entries(S.CUERPOS).filter(([, c]) => sc.modo === 'inercia' || (sc.modo === 'pendulo' && !c.soloInercia) || c.rueda).map(([k, c]) => [k, c.nombre]);
     if (['inercia', 'rodadura', 'polea', 'pendulo'].includes(sc.modo) && !cuerpos.some(([k]) => k === sc.cuerpo)) sc.cuerpo = cuerpos[0][0];
+    if (sc.modo === 'ejes' && !S.EJES[sc.cuerpo]) sc.cuerpo = 'placa';
     const C = S.CUERPOS[sc.cuerpo];
     if (sc.modo === 'inercia') {
       h += `<label for="f-cuerpo">Cuerpo</label><select id="f-cuerpo" class="in" data-k="cuerpo">${opciones('cuerpo', cuerpos)}</select>`;
-      h += fila('M', 'Masa M', 'kg') + fila('L', C.medNom, 'm') + (C.placa ? fila('b', 'Lado b', 'm') : '') + fila('d', 'Distancia del eje al centro d', 'm');
-      $('#nota').textContent = 'Deja d vacío (o 0) para el eje por el centro de masas. Para una varilla por un extremo, d = L/2.';
+      h += fila('M', 'Masa M', 'kg') + fila('L', C.medNom, 'm') + (C.placa ? fila('b', C.bNom || 'Lado b', 'm') : '') + (C.agujero ? fila('r', 'Radio del agujero r', 'm') + fila('e', 'Distancia del agujero al centro e', 'm') : '') + fila('d', 'Distancia del eje al centro d', 'm');
+      $('#nota').textContent = C.agujero ? 'La masa M es la de la placa entera, sin agujero. El agujero se resta; el eje es perpendicular a la placa. Deja d vacío para el eje por el centro de masas.' : 'Deja d vacío (o 0) para el eje por el centro de masas. Para una varilla por un extremo, d = L/2.';
+    } else if (sc.modo === 'ejes') {
+      const E = S.EJES[sc.cuerpo] || S.EJES.placa;
+      h += `<label for="f-cuerpo">Cuerpo</label><select id="f-cuerpo" class="in" data-k="cuerpo">${opciones('cuerpo', Object.entries(S.EJES).map(([k, q]) => [k, q.nombre]))}</select>` + fila('M', 'Masa M', 'kg');
+      E.dims.forEach((nom, i) => { h += fila(['L', 'b', 'c'][i], nom, 'm'); });
+      h += fila('th', 'Ángulo del eje con z (θ)', '°') + fila('ph', 'Ángulo de su proyección con x (φ)', '°') + fila('d', 'Distancia entre ejes paralelos d (opcional)', 'm');
+      $('#nota').textContent = 'El eje pasa por el centro de masas, con los ejes x, y, z principales del cuerpo. θ = 0° es el eje z; θ = 90° y φ = 0° es el eje x. Con d se desplaza el eje (Steiner).';
     } else if (sc.modo === 'rodadura') {
       h += `<label for="f-cuerpo">Cuerpo que rueda</label><select id="f-cuerpo" class="in" data-k="cuerpo">${opciones('cuerpo', cuerpos)}</select>`;
       h += fila('M', 'Masa M', 'kg') + fila('L', 'Radio R', 'm') + fila('theta', 'Ángulo del plano θ', '°') + fila('d', 'Distancia que recorre', 'm') + fila('mu', 'Rozamiento estático μ<sub>e</sub>', '') + fila('g', 'Gravedad g', 'm/s²');
@@ -38,7 +45,7 @@
       $('#nota').textContent = 'La cuerda está enrollada en la polea, que gira sin rozamiento en su eje. Parte del reposo.';
     } else if (sc.modo === 'compuesto') {
       h += area('piezas', 'Piezas, una por línea: <small>tipo masa medida distancia</small>');
-      $('#nota').innerHTML = `Tipos: ${Object.keys(S.CUERPOS).map((k) => `<code>${k}</code>`).join(', ')} y <code>punto</code> (masa puntual: «punto masa distancia»). La medida es el radio o la longitud, la distancia va del eje al centro de la pieza y la placa lleva el lado b al final. Ejes paralelos al de la pieza.`;
+      $('#nota').innerHTML = `Tipos: ${Object.keys(S.CUERPOS).filter((k) => !S.CUERPOS[k].agujero).map((k) => `<code>${k}</code>`).join(', ')} y <code>punto</code> (masa puntual: «punto masa distancia»). La medida es el radio o la longitud, la distancia va del eje al centro de la pieza y la placa lleva el lado b al final. Ejes paralelos al de la pieza.`;
     } else if (sc.modo === 'choque') {
       h += lista('tipo', 'Situación', [['bala', 'Bala que se incrusta en una varilla'], ['plataforma', 'Persona que salta a una plataforma']]);
       if (sc.tipo === 'plataforma') {
@@ -74,6 +81,7 @@
     const t = e.target;
     if (t.tagName !== 'SELECT') return;
     sc[t.dataset.k] = t.value;
+    if (t.dataset.k === 'cuerpo') { const D = { 'placa-agujero': { b: '0,4', r: '0,1', e: '0,15' }, elipsoide: { b: '0,2' }, placa: { b: '0,3', L: '0,4', c: '' }, paralelepipedo: { L: '0,4', b: '0,3', c: '0,2' }, cilindro: { L: '0,1', b: '0,5' }, varilla: { L: '1' }, cono: { L: '0,3', b: '0,5' } }[t.value]; if (D) for (const k of Object.keys(D)) if (sc.modo === 'ejes' ? true : !String(sc[k] ?? '').trim()) sc[k] = D[k]; }
     if (t.dataset.k === 'modo' || t.dataset.k === 'tipo') { const ej = S.ejemplos.find((x) => x.sc.modo === sc.modo && (t.dataset.k === 'modo' || x.sc.tipo === t.value)); if (ej) sc = copia(ej.sc); }
     $('#ejemplos').value = ''; formulario(); calcula();
   });
@@ -97,8 +105,12 @@
     err.hidden = true; guarda();
     let h = '', ley = '';
     if (sol.modo === 'inercia') {
-      h = dato('Momento de inercia', `I = <b>${f(sol.I)} kg·m<sup>2</sup></b>`) + (sol.d ? dato('Respecto al centro de masas', `I<sub>cm</sub> = ${f(sol.Icm)} kg·m<sup>2</sup>`) : '');
-      ley = 'El eje de giro es la línea discontinua; el punto es el centro de masas.';
+      h = dato('Momento de inercia', `I = <b>${f(sol.I)} kg·m<sup>2</sup></b>`) + (sol.d ? dato('Respecto al centro de masas', `I<sub>cm</sub> = ${f(sol.Icm)} kg·m<sup>2</sup>`) : '')
+        + (sol.agujero ? dato('Masa que queda', `M = ${f(sol.M)} kg (el agujero quita ${f(sol.agujero.mh)} kg)`) + dato('Centro de masas', `${f(Math.abs(sol.agujero.xcm))} m al lado contrario del agujero`) : '');
+      ley = sol.agujero ? 'La placa con el agujero; la cruz es el centro geométrico y el punto el centro de masas, desplazado al lado opuesto al agujero.' : 'El eje de giro es la línea discontinua; el punto es el centro de masas.';
+    } else if (sol.modo === 'ejes') {
+      h = dato('Respecto al eje pedido', `I = <b>${f(sol.I)} kg·m<sup>2</sup></b>`) + dato('Momentos principales', `I<sub>x</sub> = ${f(sol.Ix)}, I<sub>y</sub> = ${f(sol.Iy)}, I<sub>z</sub> = ${f(sol.Iz)} kg·m<sup>2</sup>`) + dato('Cosenos directores', `l = ${f(sol.l, 3)}, m = ${f(sol.m, 3)}, n = ${f(sol.n, 3)}`) + dato('Ángulo entre L y ω', `${f(sol.gam)}°`);
+      ley = 'El momento de inercia según la inclinación θ del eje (con el φ elegido): vale I_z en θ = 0° y llega a I_x o I_y a 90°. El punto es el eje que has pedido.';
     } else if (sol.modo === 'rodadura') {
       const r = sol.desliza;
       h = dato(r ? 'Rueda y desliza' : 'Rueda sin deslizar', `a = <b>${f(r ? r.a : sol.a)} m/s<sup>2</sup></b>`) + dato('Al final del plano', `v = <b>${f(r ? r.v : sol.v)} m/s</b>, t = ${f(r ? r.t : sol.t)} s`) + dato('Rozamiento', r ? `μN = ${f(sol.mu * sol.N)} N (dinámico)` : `F<sub>r</sub> = ${f(sol.Fr)} N; hace falta μ<sub>e</sub> ≥ ${f(sol.muMin)}`);
@@ -170,13 +182,16 @@
     const k = esc / Math.max(med, 2 * sol.d, 1e-9) * 0.8;
     g.fillStyle = col['--cuerpo']; g.strokeStyle = col['--muted']; g.lineWidth = 1.4;
     if (sc.cuerpo === 'varilla') { g.fillRect(cx - (sol.L * k) / 2, cy - 5, sol.L * k, 10); g.strokeRect(cx - (sol.L * k) / 2, cy - 5, sol.L * k, 10); }
+    else if (sc.cuerpo === 'elipsoide') { g.beginPath(); g.ellipse(cx, cy, sol.L * k, (+String(sc.b).replace(',', '.') || 0) * k, 0, 0, 2 * Math.PI); g.fill(); g.stroke(); }
+    else if (sc.cuerpo === 'cono') { g.beginPath(); g.moveTo(cx, cy - sol.L * k * 1.6); g.lineTo(cx + sol.L * k, cy + sol.L * k * 0.8); g.lineTo(cx - sol.L * k, cy + sol.L * k * 0.8); g.closePath(); g.fill(); g.stroke(); }
     else if (C.placa) { const b = (+String(sc.b).replace(',', '.') || 0) * k; g.fillRect(cx - (sol.L * k) / 2, cy - b / 2, sol.L * k, b); g.strokeRect(cx - (sol.L * k) / 2, cy - b / 2, sol.L * k, b); }
     else if (sc.cuerpo === 'disco-diametro') { g.beginPath(); g.ellipse(cx, cy, sol.L * k, sol.L * k * 0.35, 0, 0, 2 * Math.PI); g.fill(); g.stroke(); }
     else rueda(g, cx, cy, sol.L * k, sc.cuerpo);
-    g.fillStyle = col['--ink']; g.beginPath(); g.arc(cx, cy, 3, 0, 2 * Math.PI); g.fill();
-    texto(g, cx + 8, cy + 14, 'cm', col['--muted'], 'left');
+    if (sol.agujero) { const q = sol.agujero; g.fillStyle = col['--bg']; g.beginPath(); g.arc(cx + q.e * k, cy, q.r * k, 0, 2 * Math.PI); g.fill(); g.stroke(); g.strokeStyle = col['--muted']; g.beginPath(); g.moveTo(cx - 5, cy); g.lineTo(cx + 5, cy); g.moveTo(cx, cy - 5); g.lineTo(cx, cy + 5); g.stroke(); }
+    g.fillStyle = col['--ink']; g.beginPath(); g.arc(sol.agujero ? cx - sol.agujero.xcm * k : cx, cy, 3, 0, 2 * Math.PI); g.fill();
+    texto(g, (sol.agujero ? cx - sol.agujero.xcm * k : cx) + 8, cy + 14, 'cm', col['--muted'], 'left');
     // eje: perpendicular al dibujo (punto con cruz) o en el plano (línea)
-    const ex = cx + sol.d * k, enPlano = C.eje === 'un diámetro';
+    const ex = (sol.agujero ? cx - sol.agujero.xcm * k : cx) + sol.d * k, enPlano = C.eje === 'un diámetro';
     g.strokeStyle = col['--accent']; g.lineWidth = 1.6; g.setLineDash([6, 4]);
     if (enPlano) { g.beginPath(); g.moveTo(ex, 10); g.lineTo(ex, h - 10); g.stroke(); }
     g.setLineDash([]);
@@ -184,6 +199,20 @@
     giro(g, ex, enPlano ? 28 : cy, enPlano ? 16 : 22, col['--accent']);
     if (sol.d) { g.strokeStyle = col['--muted']; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, cy + 30); g.lineTo(ex, cy + 30); g.stroke(); texto(g, (cx + ex) / 2, cy + 42, `d = ${txt(f(sol.d))} m`, col['--muted']); }
     texto(g, 12, 16, `I = ${txt(f(sol.I))} kg·m²`, col['--accent'], 'left', '600 ');
+  }
+
+  function dibujaEjes(g, w, h) {
+    const l = 56, r = 16, top = 24, b = 34, Imax = Math.max(sol.Ix, sol.Iy, sol.Iz, 1e-12) * 1.1, ph = sol.ph * Math.PI / 180;
+    const Icurva = (thd) => { const t = thd * Math.PI / 180, ll = Math.sin(t) * Math.cos(ph), mm = Math.sin(t) * Math.sin(ph), nn = Math.cos(t); return sol.Ix * ll * ll + sol.Iy * mm * mm + sol.Iz * nn * nn; };
+    const X = (t) => l + (t / 180) * (w - l - r), Y = (v) => h - b - (v / Imax) * (h - top - b);
+    g.font = '11px "IBM Plex Mono", monospace'; g.fillStyle = col['--muted']; g.strokeStyle = col['--line']; g.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) { const v = (Imax * i) / 4; g.beginPath(); g.moveTo(l, Y(v)); g.lineTo(w - r, Y(v)); g.stroke(); g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(txt(f(v, 2)), l - 4, Y(v)); }
+    for (const t of [0, 45, 90, 135, 180]) { g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(`${t}°`, X(t), h - b + 6); }
+    g.strokeStyle = col['--accent']; g.lineWidth = 2.4; g.beginPath(); for (let t = 0; t <= 180; t += 1) (t ? g.lineTo(X(t), Y(Icurva(t))) : g.moveTo(X(t), Y(Icurva(t)))); g.stroke();
+    g.fillStyle = col['--ink']; g.beginPath(); g.arc(X(sol.th), Y(sol.Icm), 6, 0, 2 * Math.PI); g.fill();
+    texto(g, X(sol.th), Y(sol.Icm) - 12, `I = ${txt(f(sol.Icm))} kg·m²`, col['--ink'], sol.th > 120 ? 'right' : 'left');
+    texto(g, w / 2, 12, `Momento de inercia según el ángulo θ del eje con z (φ = ${txt(f(sol.ph))}°)`, col['--muted']);
+    texto(g, w - r, h - b - 10, 'θ', col['--muted'], 'right');
   }
 
   function dibujaRodadura(g, w, h) {
@@ -348,7 +377,7 @@
     if (!sol) return;
     colores();
     const fn = sol.modo === 'choque' ? (sol.tipo === 'bala' ? dibujaBala : dibujaPlataforma) : sol.modo === 'equilibrio' ? (sol.tipo === 'viga' ? dibujaViga : dibujaEscalera)
-      : { inercia: dibujaInercia, compuesto: dibujaCompuesto, rodadura: dibujaRodadura, polea: dibujaPolea, momento: dibujaMomento, pendulo: dibujaPendulo }[sol.modo];
+      : { inercia: dibujaInercia, ejes: dibujaEjes, compuesto: dibujaCompuesto, rodadura: dibujaRodadura, polea: dibujaPolea, momento: dibujaMomento, pendulo: dibujaPendulo }[sol.modo];
     fn(g, w, h);
   }
   window.addEventListener('resize', dibuja);
@@ -360,6 +389,9 @@
     const ent = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), de = (l) => l[ent(0, l.length - 1)], c = (x) => String(x).replace('.', ',');
     const tipos = [
       () => ({ modo: 'inercia', cuerpo: de(['varilla', 'cilindro', 'esfera', 'aro']), M: String(ent(1, 10)), L: c(de([0.2, 0.3, 0.5, 1, 1.2])), d: c(de([0, 0.1, 0.2, 0.5])) }),
+      () => ({ modo: 'inercia', cuerpo: de(['cono', 'elipsoide']), M: String(ent(1, 6)), L: c(de([0.2, 0.3, 0.4])), b: c(de([0.1, 0.2])), d: c(de([0, 0.1, 0.2])) }),
+      () => ({ modo: 'inercia', cuerpo: 'placa-agujero', M: String(ent(2, 8)), L: c(de([0.5, 0.6, 0.8])), b: c(de([0.3, 0.4])), r: c(de([0.05, 0.08, 0.1])), e: c(de([0.1, 0.15, 0.2])), d: '' }),
+      () => ({ modo: 'ejes', cuerpo: de(['placa', 'cilindro', 'varilla', 'paralelepipedo']), M: String(ent(1, 6)), L: c(de([0.2, 0.3, 0.4])), b: c(de([0.1, 0.2, 0.3])), c: c(de([0.05, 0.1])), th: String(de([30, 40, 45, 60])), ph: String(de([0, 30, 45])), d: '' }),
       () => ({ modo: 'rodadura', cuerpo: de(['esfera', 'cilindro', 'aro', 'esfera-hueca']), g: '9,8', M: String(ent(1, 5)), L: c(de([0.05, 0.1, 0.2])), theta: String(de([20, 25, 30, 37])), d: String(ent(2, 6)), mu: '' }),
       () => ({ modo: 'polea', cuerpo: de(['cilindro', 'aro']), g: '9,8', M: String(ent(1, 6)), L: c(de([0.1, 0.15, 0.2])), m: String(ent(1, 5)), d: String(ent(1, 3)) }),
       () => ({ modo: 'momento', I1: c(de([2, 3, 4.5, 6])), w1: String(de([30, 45, 60, 90])), I2: c(de([1, 1.5, 2])), unidad: 'rpm' }),
@@ -373,7 +405,9 @@
   }
   const enunciado = () => {
     const e = (x) => esc(String(x ?? '').replace('.', ',')), C = S.CUERPOS[sc.cuerpo], g = `(g = ${e(sc.g)} m/s²)`;
-    if (sc.modo === 'inercia') return `Calcula el momento de inercia de una ${e(C.nombre.toLowerCase())} de ${e(sc.M)} kg y ${C.med === 'L' ? 'longitud' : 'radio'} ${e(sc.L)} m respecto a un eje paralelo al que pasa por su centro${+String(sc.d).replace(',', '.') ? ` y a ${e(sc.d)} m de él` : ' (por el centro)'}.`;
+    if (sc.modo === 'ejes') { const E = S.EJES[sc.cuerpo]; return `Un cuerpo (${e(E.nombre.split(' (')[0].toLowerCase())}) de ${e(sc.M)} kg con medidas ${E.dims.map((nom, i) => `${e(nom.split(' (')[0].toLowerCase())} = ${e(sc[['L', 'b', 'c'][i]])} m`).join(', ')} gira alrededor de un eje por su centro de masas que forma ${e(sc.th)}° con el eje z y cuya proyección forma ${e(sc.ph)}° con x. Calcula los momentos de inercia principales, el momento de inercia respecto a ese eje y el ángulo entre el momento angular y la velocidad angular.`; }
+    if (sc.modo === 'inercia' && C.agujero) return `A una placa rectangular de ${e(sc.M)} kg (sin agujero) de ${e(sc.L)} m × ${e(sc.b)} m se le hace un agujero circular de ${e(sc.r)} m de radio con el centro a ${e(sc.e)} m del centro de la placa. Calcula la masa que queda, el desplazamiento del centro de masas y el momento de inercia respecto a un eje perpendicular a la placa por el centro de masas.`;
+    if (sc.modo === 'inercia') return `Calcula el momento de inercia de una ${e(C.nombre.toLowerCase())} de ${e(sc.M)} kg y ${C.med === 'L' ? 'longitud' : C.med === 'a' ? 'medida a =' : 'radio'} ${e(sc.L)} m${C.placa ? ` y ${e((C.bNom || 'lado b').toLowerCase())} ${e(sc.b)} m` : ''} respecto a un eje paralelo al que pasa por su centro${+String(sc.d).replace(',', '.') ? ` y a ${e(sc.d)} m de él` : ' (por el centro)'}.`;
     if (sc.modo === 'rodadura') return `Una ${e(C.nombre.split(' (')[0].toLowerCase())} de ${e(sc.M)} kg y ${e(sc.L)} m de radio baja rodando sin deslizar desde el reposo por un plano de ${e(sc.theta)}° ${g}. Calcula su aceleración, la fuerza de rozamiento, el μ mínimo y la velocidad tras recorrer ${e(sc.d)} m.`;
     if (sc.modo === 'polea') return `De una polea (${e(C.nombre.toLowerCase())}) de ${e(sc.M)} kg y ${e(sc.L)} m de radio cuelga un cuerpo de ${e(sc.m)} kg con la cuerda enrollada ${g}. Calcula la aceleración, la tensión y la velocidad tras bajar ${e(sc.d)} m.`;
     if (sc.modo === 'momento') return `Una patinadora con un momento de inercia de ${e(sc.I1)} kg·m² gira a ${e(sc.w1)} rpm y encoge los brazos hasta ${e(sc.I2)} kg·m². Calcula su nueva velocidad angular, el momento angular y la energía cinética antes y después.`;

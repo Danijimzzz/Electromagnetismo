@@ -8,7 +8,8 @@
    Modelo: la normal (línea de choque) forma el ángulo «th» con el eje x. Por la
    normal vale la restitución (u2n' − u1n' = e·(u1n − u2n)) y se conserva el
    momento; por la tangente no hay fuerza y cada velocidad se queda como estaba.
-   Con th = 0 es el choque en una dimensión. «Pegados» (perfectamente inelástico):
+   Con th = 0 es el choque en una dimensión. En vez del ángulo se pueden dar los radios y el parámetro
+   de impacto b (sc.normal = 'radios'): sen α = b/(r₁ + r₂) y θ = (ángulo de v⃗₁ − v⃗₂) + α. «Pegados» (perfectamente inelástico):
    los dos cuerpos acaban con la misma velocidad V = (m₁v₁ + m₂v₂)/(m₁ + m₂).
    Otros dos modos (sc.modo): «balistico» (péndulo balístico: la bala se queda dentro del bloque,
    V = m·v/(m+M), y el conjunto sube h = V²/2g; también al revés, de la altura o el ángulo a la
@@ -43,7 +44,15 @@ const Choques = (() => {
     const m1 = lee(sc, 'm1', 'la masa 1', { pos: true }), m2 = lee(sc, 'm2', 'la masa 2', { pos: true });
     const v1x = lee(sc, 'v1x', 'la velocidad 1', { def: 0 }), v1y = lee(sc, 'v1y', 'la velocidad 1 en y', { def: 0 });
     const v2x = lee(sc, 'v2x', 'la velocidad 2', { def: 0 }), v2y = lee(sc, 'v2y', 'la velocidad 2 en y', { def: 0 });
-    const th = lee(sc, 'th', 'el ángulo de la normal', { def: 0 });
+    const radios = sc.normal === 'radios', r1 = radios ? lee(sc, 'r1', 'el radio 1', { pos: true }) : 0, r2 = radios ? lee(sc, 'r2', 'el radio 2', { pos: true }) : 0, b = radios ? lee(sc, 'b', 'el parámetro de impacto', { def: 0 }) : 0;
+    let th = radios ? 0 : lee(sc, 'th', 'el ángulo de la normal', { def: 0 }), alfa = 0;
+    if (radios) {
+      // normal = dirección de la velocidad relativa girada α, con sen α = b/(r₁ + r₂); b > 0: el centro 2 pasa a la izquierda de la trayectoria del 1
+      const rx = v1x - v2x, ry = v1y - v2y, R = r1 + r2;
+      if (mod(rx, ry) < 1e-12) throw new Error('Con la misma velocidad los cuerpos no se acercan: no hay choque');
+      if (Math.abs(b) >= R - 1e-12) throw new Error('Los cuerpos no llegan a tocarse: el parámetro de impacto debe ser menor que r₁ + r₂');
+      alfa = (Math.asin(b / R) * 180) / Math.PI; th = ang(rx, ry) + alfa;
+    }
     const e = tipo === 'elastico' ? 1 : tipo === 'pegados' ? 0 : lee(sc, 'e', 'el coeficiente de restitución');
     if (e < 0 || e > 1) throw new Error('El coeficiente de restitución e debe estar entre 0 y 1');
     const M = m1 + m2, nx = Math.cos((th * Math.PI) / 180), ny = Math.sin((th * Math.PI) / 180), tx = -ny, ty = nx;
@@ -51,6 +60,7 @@ const Choques = (() => {
     const dim2 = Math.abs(v1y) > 1e-12 || Math.abs(v2y) > 1e-12 || Math.abs(Math.sin((th * Math.PI) / 180)) > 1e-12;
     const pasos = [];
     pasos.push({ t: 'Datos', html: `$m_1 = ${f(m1)} "kg"$, $m_2 = ${f(m2)} "kg"$; $v⃗_1 = ${vec(v1x, v1y)} "m/s"$, $v⃗_2 = ${vec(v2x, v2y)} "m/s"$` });
+    if (radios) pasos.push({ t: 'Ángulo de la normal a partir de los radios', html: `Al chocar, los centros están a $r_1 + r_2 = ${f(r1)} + ${f(r2)} = ${f(r1 + r2)} "m"$; con el parámetro de impacto $b = ${f(b)} "m"$ (distancia entre la trayectoria del centro 1 y el centro 2, vistas desde el cuerpo 2): $sin α = b/(r_1 + r_2) = ${f(b / (r1 + r2))}$, luego $α = ${f(alfa)}°$. La velocidad relativa $v⃗_1 − v⃗_2$ apunta a ${f(ang(v1x - v2x, v1y - v2y))}°, así que la normal está a $θ = ${f(ang(v1x - v2x, v1y - v2y))}° + ${f(alfa)}° = ${f(th)}°$` });
     let w1x, w1y, w2x, w2y;
     if (tipo === 'pegados') {
       const Vx = (m1 * v1x + m2 * v2x) / M, Vy = (m1 * v1y + m2 * v2y) / M;
@@ -70,7 +80,7 @@ const Choques = (() => {
     pasos.push({ t: 'Velocidades finales', html: `$w⃗_1 = ${vec(w1x, w1y)} "m/s"$, $|w⃗_1| = ${f(mod(w1x, w1y))} "m/s"$; $w⃗_2 = ${vec(w2x, w2y)} "m/s"$, $|w⃗_2| = ${f(mod(w2x, w2y))} "m/s"$` });
     pasos.push({ t: 'Momento lineal total', html: `Antes $p⃗ = ${vec(p0x, p0y)} "kg·m/s"$; después $p⃗ = ${vec(p1x, p1y)} "kg·m/s"$ (se conserva)` });
     pasos.push({ t: 'Energía cinética', html: `Antes $K = ${f(k0)} "J"$; después $K = ${f(k1)} "J"$; se pierde $ΔK = ${f(k0 - k1)} "J"$ (${f(k0 > 0 ? ((k0 - k1) / k0) * 100 : 0)} %)` });
-    return { tipo, dim2, m1, m2, v1: [v1x, v1y], v2: [v2x, v2y], w1: [w1x, w1y], w2: [w2x, w2y], th, e, p0: [p0x, p0y], p1: [p1x, p1y], k0, k1, perdida: k0 - k1, pasos };
+    return { tipo, dim2, radios, r1, r2, b, alfa, m1, m2, v1: [v1x, v1y], v2: [v2x, v2y], w1: [w1x, w1y], w2: [w2x, w2y], th, e, p0: [p0x, p0y], p1: [p1x, p1y], k0, k1, perdida: k0 - k1, pasos };
   }
 
   /* ---------- Péndulo balístico ---------- */
@@ -134,6 +144,8 @@ const Choques = (() => {
     { clave: 'balistico-medida', nombre: 'Péndulo balístico al revés: el bloque sube 20 cm', sc: { modo: 'balistico', inc: 'v', medida: 'h', m: '0,008', M: '1,5', L: '1', g: '9,8', h: '0,2' } },
     { clave: 'explosion-vel', nombre: 'Explosión: 6 kg que se rompen en 2 kg y 4 kg (el pequeño sale a 12 m/s)', sc: { modo: 'explosion', dato: 'w', m1: '2', m2: '4', vx: '0', vy: '0', w1x: '12', w1y: '0' } },
     { clave: 'explosion-energia', nombre: 'Explosión que libera 600 J en un cuerpo en movimiento', sc: { modo: 'explosion', dato: 'E', m1: '1', m2: '3', vx: '5', vy: '0', E: '600', ang: '90' } },
+    { clave: 'billar-radios', nombre: 'Billar con radios: dos bolas de 3 cm que chocan con parámetro de impacto 3 cm', sc: { tipo: 'elastico', normal: 'radios', m1: '0,17', v1x: '2', v1y: '0', m2: '0,17', v2x: '0', v2y: '0', r1: '0,03', r2: '0,03', b: '0,03', th: '0', e: '1' } },
+    { clave: 'billar-radios-desiguales', nombre: 'Bola grande contra pequeña, rozando por el otro lado (b negativo)', sc: { tipo: 'inelastico', normal: 'radios', m1: '0,3', v1x: '3', v1y: '0', m2: '0,1', v2x: '0', v2y: '0', r1: '0,04', r2: '0,02', b: '-0,03', th: '0', e: '0,8' } },
     { clave: 'billar', nombre: 'Billar: bola contra otra parada, normal a 30°', sc: { tipo: 'elastico', m1: '0,17', v1x: '2', v1y: '0', m2: '0,17', v2x: '0', v2y: '0', th: '30', e: '1' } },
   ];
 

@@ -3,7 +3,9 @@
    (de un cuerpo o de un cuerpo compuesto), rodadura por un plano inclinado,
    polea con masa, conservación del momento angular, choques que hacen
    girar (bala en una varilla, persona que salta a una plataforma), péndulo
-   físico y varilla que cae, y equilibrio estático (escalera y viga).
+   físico y varilla que cae, y equilibrio estático (escalera y viga). También cono, elipsoide y placa con
+   un agujero circular (que sube el centro de masas del lado opuesto al agujero), y el momento de inercia
+   respecto a un eje girado (modo «ejes»: I = I_x l² + I_y m² + I_z n² con los cosenos directores del eje).
    Las animaciones salen de mov(t) en cada resultado.
    Masas en kg, longitudes en m, ángulos en grados, ω en rad/s o rpm.
    ===================================================================== */
@@ -38,11 +40,14 @@ const Solido = (() => {
     'varilla': { nombre: 'Varilla delgada', k: 1 / 12, kTxt: '1/12', formula: '1/12 M L^2', med: 'L', medNom: 'Longitud L', rueda: false, eje: 'perpendicular por el centro' },
     'placa': { nombre: 'Placa rectangular (a × b)', placa: true, formula: '1/12 M(a^2 + b^2)', med: 'a', medNom: 'Lado a', rueda: false, eje: 'perpendicular por el centro' },
     'disco-diametro': { nombre: 'Disco (eje por un diámetro)', k: 1 / 4, kTxt: '1/4', formula: '1/4 M R^2', med: 'R', medNom: 'Radio R', rueda: false, eje: 'un diámetro' },
+    'cono': { nombre: 'Cono macizo (eje de simetría)', k: 3 / 10, kTxt: '3/10', formula: '3/10 M R^2', med: 'R', medNom: 'Radio de la base R', rueda: false, eje: 'su eje de simetría', soloInercia: true },
+    'elipsoide': { nombre: 'Elipsoide macizo (a × b)', placa: true, kk: 1 / 5, kkTxt: '1/5', formula: '1/5 M(a^2 + b^2)', med: 'a', medNom: 'Semieje a', bNom: 'Semieje b', rueda: false, eje: 'el tercer semieje (perpendicular a a y b)', soloInercia: true },
+    'placa-agujero': { nombre: 'Placa rectangular con un agujero circular', placa: true, agujero: true, formula: '1/12 M(a^2 + b^2) − I_agujero', med: 'a', medNom: 'Lado a', bNom: 'Lado b', rueda: false, eje: 'perpendicular por el centro de masas', soloInercia: true },
   };
   const kPor = (C) => (C.kTxt === '1' ? '' : `${C.kTxt} · `);
   // I_cm y su cuenta; b solo para la placa
   function Icm(C, M, L, b) {
-    if (C.placa) return { I: (M * (L * L + b * b)) / 12, html: `$I_cm = 1/12 M(a^2 + b^2) = 1/12 · ${f(M)} · (${f(L)}^2 + ${f(b)}^2)$` };
+    if (C.placa) return { I: (C.kk ?? 1 / 12) * M * (L * L + b * b), html: `$I_cm = ${C.kkTxt ?? '1/12'} M(a^2 + b^2) = ${C.kkTxt ?? '1/12'} · ${f(M)} · (${f(L)}^2 + ${f(b)}^2)$` };
     return { I: C.k * M * L * L, html: `$I_cm = ${C.formula} = ${kPor(C)}${f(M)} · ${f(L)}^2$` };
   }
   const kgm2 = (x) => `<b>${f(x)} kg·m²</b>`;
@@ -50,12 +55,32 @@ const Solido = (() => {
   function inercia(sc) {
     const C = CUERPOS[sc.cuerpo] || CUERPOS.esfera;
     const M = lee(sc, 'M', 'la masa'), L = lee(sc, 'L', C.medNom.toLowerCase()), d = lee(sc, 'd', 'la distancia del eje al centro de masas', { opcional: true, cero: true }) ?? 0;
-    const b = C.placa ? lee(sc, 'b', 'el lado b') : null, ic = Icm(C, M, L, b);
+    const b = C.placa ? lee(sc, 'b', `el ${(C.bNom || 'lado b').toLowerCase()}`) : null;
+    if (C.agujero) return placaAgujero(sc, C, M, L, b, d);
+    const ic = Icm(C, M, L, b);
     const pasos = [{ t: `Momento de inercia respecto a un eje por el centro de masas (${C.eje})`, html: `${ic.html} = ${kgm2(ic.I)}` }];
     const I = ic.I + M * d * d;
     if (d) pasos.push({ t: 'Teorema de Steiner (ejes paralelos)', html: `$I = I_cm + M d^2 = ${f(ic.I)} + ${f(M)} · ${f(d)}^2$ = ${kgm2(I)}${sc.cuerpo === 'varilla' && Math.abs(d - L / 2) < 1e-12 ? ' (por un extremo: $1/3 M L^2$)' : ''}` });
     pasos.push({ t: 'Radio de giro', html: `$k = √(I/M) = √(${f(I)}/${f(M)})$ = <b>${f(Math.sqrt(I / M))} m</b>: es la distancia a la que habría que concentrar toda la masa para tener el mismo I.` });
     return { modo: 'inercia', C, M, L, b, d, Icm: ic.I, I, pasos };
+  }
+
+  /* ---------- Placa con un agujero circular ---------- */
+  // M = masa de la placa entera (sin agujero), a × b, agujero de radio r con el centro a una distancia e del centro de la placa (a lo largo de a).
+  // Se resta el agujero (masa m_h = M π r²/(a b), disco de radio r): I_O = M(a² + b²)/12 − (1/2 m_h r² + m_h e²) por el centro geométrico.
+  function placaAgujero(sc, C, M0, a, b, d) {
+    const r = lee(sc, 'r', 'el radio del agujero'), e = lee(sc, 'e', 'la distancia del agujero al centro de la placa', { cero: true });
+    if (2 * r > Math.min(a, b) + 1e-12 || e + r > a / 2 + 1e-12) throw new Error('El agujero no cabe dentro de la placa: su radio y su distancia al centro deben dejarlo dentro (e + r ≤ a/2 y 2r ≤ el lado menor)');
+    const mh = (M0 * Math.PI * r * r) / (a * b), M = M0 - mh, Ip = (M0 * (a * a + b * b)) / 12, Ih = 0.5 * mh * r * r + mh * e * e, IO = Ip - Ih, xcm = (mh * e) / M, Icm = IO - M * xcm * xcm, I = Icm + M * d * d;
+    const pasos = [
+      { t: 'Idea: placa entera menos el agujero', html: `La placa con agujero es la placa entera (masa $M_0 = ${f(M0)} "kg"$) a la que se le resta un disco de radio $r = ${f(r)} "m"$. Con densidad uniforme, la masa que falta es $m_h = M_0 π r^2/(a b) = ${f(M0)} · π · ${f(r)}^2/(${f(a)} · ${f(b)})$ = <b>${f(mh)} kg</b>, y queda $M = M_0 − m_h$ = <b>${f(M)} kg</b>.` },
+      { t: 'Momento de inercia respecto al centro de la placa', html: `Placa entera: $I_p = 1/12 M_0 (a^2 + b^2) = ${f(Ip)} "kg·m"^2$. Agujero (Steiner, centro a $e = ${f(e)} "m"$): $I_h = 1/2 m_h r^2 + m_h e^2 = ${f(Ih)} "kg·m"^2$.<br>$I_O = I_p − I_h$ = ${kgm2(IO)} por el centro geométrico.` },
+      { t: 'Centro de masas', html: `Al faltar masa de un lado, el centro de masas se desplaza al lado opuesto: $x_{cm} = −m_h e/M$ = <b>${f(-xcm)} m</b> (${xcm > 0 ? 'del lado contrario al agujero' : 'en el centro'}) respecto al centro de la placa.` },
+      { t: 'Respecto al centro de masas', html: `$I_O = I_{cm} + M x_{cm}^2 ⇒ I_{cm} = ${f(IO)} − ${f(M)} · ${f(xcm)}^2$ = ${kgm2(Icm)}` },
+    ];
+    if (d) pasos.push({ t: 'Teorema de Steiner (ejes paralelos)', html: `$I = I_{cm} + M d^2 = ${f(Icm)} + ${f(M)} · ${f(d)}^2$ = ${kgm2(I)}` });
+    pasos.push({ t: 'Radio de giro', html: `$k = √(I/M) = √(${f(I)}/${f(M)})$ = <b>${f(Math.sqrt(I / M))} m</b>` });
+    return { modo: 'inercia', C, M, L: a, b, d, Icm, I, agujero: { M0, r, e, mh, IO, xcm }, pasos };
   }
 
   /* ---------- Cuerpo compuesto: Σ (I_cm + M d²) ---------- */
@@ -72,7 +97,7 @@ const Solido = (() => {
         return { nombre: 'Masa puntual', M, d, Icm: 0, html: `$I = M d^2 = ${f(M)} · ${f(d)}^2$`, I: M * d * d };
       }
       const C = CUERPOS[tipo];
-      if (!C) throw new Error(`${quien}: «${tipo}» no es un cuerpo (usa ${Object.keys(CUERPOS).join(', ')} o punto)`);
+      if (!C || C.agujero) throw new Error(`${quien}: «${tipo}» no es un cuerpo (usa ${Object.keys(CUERPOS).filter((k) => !CUERPOS[k].agujero).join(', ')} o punto)`);
       if (v.length < (C.placa ? 4 : 3)) throw new Error(`${quien}: lleva «${tipo} masa medida distancia${C.placa ? ' b' : ''}»`);
       const [M, L, d, b] = v; if (M <= 0 || L <= 0 || d < 0 || (C.placa && !(b > 0))) throw new Error(`${quien}: masa y medidas positivas, distancia no negativa`);
       const ic = Icm(C, M, L, b);
@@ -255,8 +280,39 @@ const Solido = (() => {
     return { modo: 'equilibrio', tipo: 'escalera', M, L, th, m, s, mu, N1, N2, Fr, muMin, resbala: mu !== null && mu < muMin, sMax, pasos };
   }
 
+  /* ---------- Momento de inercia respecto a un eje girado ---------- */
+  // Ejes principales por el centro de masas (x, y, z) de cada cuerpo; dims = [a, b, c] según el cuerpo.
+  const EJES = {
+    'placa': { nombre: 'Placa rectangular a × b (z perpendicular)', dims: ['Lado a (eje x)', 'Lado b (eje y)'], I: (M, [a, b]) => [(M * b * b) / 12, (M * a * a) / 12, (M * (a * a + b * b)) / 12], txt: '$I_x = M b^2/12$, $I_y = M a^2/12$, $I_z = M(a^2 + b^2)/12$' },
+    'paralelepipedo': { nombre: 'Paralelepípedo a × b × c', dims: ['Arista a (eje x)', 'Arista b (eje y)', 'Arista c (eje z)'], I: (M, [a, b, c]) => [(M * (b * b + c * c)) / 12, (M * (a * a + c * c)) / 12, (M * (a * a + b * b)) / 12], txt: '$I_x = M(b^2 + c^2)/12$, $I_y = M(a^2 + c^2)/12$, $I_z = M(a^2 + b^2)/12$' },
+    'cilindro': { nombre: 'Cilindro macizo de radio R y altura h (z es su eje)', dims: ['Radio R', 'Altura h'], I: (M, [R, h]) => [(M * (3 * R * R + h * h)) / 12, (M * (3 * R * R + h * h)) / 12, (M * R * R) / 2], txt: '$I_x = I_y = M(3R^2 + h^2)/12$, $I_z = 1/2 M R^2$' },
+    'varilla': { nombre: 'Varilla delgada (z a lo largo de ella)', dims: ['Longitud L'], I: (M, [L]) => [(M * L * L) / 12, (M * L * L) / 12, 0], txt: '$I_x = I_y = M L^2/12$, $I_z ≈ 0$' },
+    'elipsoide': { nombre: 'Elipsoide macizo de semiejes a, b, c', dims: ['Semieje a (eje x)', 'Semieje b (eje y)', 'Semieje c (eje z)'], I: (M, [a, b, c]) => [(M * (b * b + c * c)) / 5, (M * (a * a + c * c)) / 5, (M * (a * a + b * b)) / 5], txt: '$I_x = M(b^2 + c^2)/5$, $I_y = M(a^2 + c^2)/5$, $I_z = M(a^2 + b^2)/5$' },
+    'cono': { nombre: 'Cono macizo de radio R y altura h (z es su eje)', dims: ['Radio de la base R', 'Altura h'], I: (M, [R, h]) => [(M * (3 * R * R)) / 20 + (3 * M * h * h) / 80, (M * (3 * R * R)) / 20 + (3 * M * h * h) / 80, (3 * M * R * R) / 10], txt: '$I_x = I_y = 3M(R^2/20 + h^2/80)$ (respecto al centro de masas, a h/4 de la base), $I_z = 3/10 M R^2$' },
+  };
+  // sc: { cuerpo, M, L, b, c (medidas), th (° del eje con z), ph (° del eje proyectado con x), d (Steiner, opcional) }
+  function ejes(sc) {
+    const E = EJES[sc.cuerpo] || EJES.placa, M = lee(sc, 'M', 'la masa');
+    const dims = E.dims.map((nom, i) => lee(sc, ['L', 'b', 'c'][i], nom.split(' (')[0].toLowerCase()));
+    const th = lee(sc, 'th', 'el ángulo del eje con z', { libre: true, max: 180 }), ph = lee(sc, 'ph', 'el ángulo del eje en el plano xy', { libre: true, opcional: true }) ?? 0, d = lee(sc, 'd', 'la distancia entre ejes paralelos', { opcional: true, cero: true }) ?? 0;
+    if (th < 0) throw new Error('El ángulo con z debe estar entre 0° y 180°');
+    const [Ix, Iy, Iz] = E.I(M, dims), l = Math.sin(th * RAD) * Math.cos(ph * RAD), m = Math.sin(th * RAD) * Math.sin(ph * RAD), n = Math.cos(th * RAD);
+    const Ic = Ix * l * l + Iy * m * m + Iz * n * n, I = Ic + M * d * d;
+    // L = (Ix l, Iy m, Iz n) ω: ángulo con el eje de giro
+    const Lm = Math.hypot(Ix * l, Iy * m, Iz * n), gam = Lm > 0 ? Math.acos(Math.min(1, Ic / Lm)) / RAD : 0;
+    const f3 = (x) => (Math.abs(x) < 1e-12 ? '0' : f(x, 3));
+    const pasos = [
+      { t: `Momentos de inercia principales (${E.nombre})`, html: `${E.txt}<br>$I_x = ${f(Ix)}$, $I_y = ${f(Iy)}$, $I_z = ${f(Iz)}$ kg·m²` },
+      { t: 'Cosenos directores del eje', html: `El eje forma ${f(th)}° con $z$ y su proyección ${f(ph)}° con $x$: $l = sen θ cos φ = ${f3(l)}$, $m = sen θ sen φ = ${f3(m)}$, $n = cos θ = ${f3(n)}$ (cumplen $l^2 + m^2 + n^2 = 1$).` },
+      { t: 'Momento de inercia respecto a ese eje', html: `Para un eje cualquiera por el centro de masas, con ejes principales: $I = I_x l^2 + I_y m^2 + I_z n^2 = ${f(Ix)} · ${f3(l * l)} + ${f(Iy)} · ${f3(m * m)} + ${f(Iz)} · ${f3(n * n)}$ = ${kgm2(Ic)}` },
+    ];
+    if (d) pasos.push({ t: 'Eje paralelo desplazado (Steiner)', html: `$I = I_c + M d^2 = ${f(Ic)} + ${f(M)} · ${f(d)}^2$ = ${kgm2(I)}` });
+    pasos.push({ t: '¿Es L paralelo a ω?', html: Ix === Iy && Iy === Iz || th % 90 === 0 && (ph % 90 === 0) || Math.abs(gam) < 1e-9 ? 'El eje es principal (o el cuerpo es una esfera): el momento angular $L⃗ = I ω⃗$ es paralelo a la velocidad angular.' : `Con un eje que no es principal, $L⃗ = (I_x l, I_y m, I_z n) ω$ <b>no</b> es paralelo a $ω⃗$: forman ${f(gam)}°. Por eso el eje tiende a «bambolearse» si no está fijado.` });
+    return { modo: 'ejes', E, M, dims, th, ph, d, Ix, Iy, Iz, l, m, n, Icm: Ic, I, gam, pasos };
+  }
+
   function resolver(sc) {
-    const fn = { rodadura, polea, momento, compuesto, choque, pendulo, equilibrio }[sc.modo];
+    const fn = { ejes, rodadura, polea, momento, compuesto, choque, pendulo, equilibrio }[sc.modo];
     return fn ? fn(sc) : inercia(sc);
   }
 
@@ -267,6 +323,11 @@ const Solido = (() => {
     { clave: 'placa', nombre: 'Placa rectangular', sc: { modo: 'inercia', cuerpo: 'placa', M: '3', L: '0,4', b: '0,3', d: '' } },
     { clave: 'pendulo-compuesto', nombre: 'Compuesto: varilla con una esfera en la punta', sc: { modo: 'compuesto', piezas: 'varilla 1 0,8 0,4\nesfera 2 0,1 0,9' } },
     { clave: 'mancuerna', nombre: 'Compuesto: dos masas unidas por una barra', sc: { modo: 'compuesto', piezas: 'punto 1 0,25\npunto 1 0,25\nvarilla 0,2 0,5 0' } },
+    { clave: 'cono', nombre: 'Cono macizo por su eje', sc: { modo: 'inercia', cuerpo: 'cono', M: '2', L: '0,3', d: '' } },
+    { clave: 'elipsoide', nombre: 'Elipsoide por su tercer semieje', sc: { modo: 'inercia', cuerpo: 'elipsoide', M: '5', L: '0,4', b: '0,2', d: '' } },
+    { clave: 'placa-agujero', nombre: 'Placa con un agujero circular descentrado', sc: { modo: 'inercia', cuerpo: 'placa-agujero', M: '6', L: '0,6', b: '0,4', r: '0,1', e: '0,15', d: '' } },
+    { clave: 'eje-girado-placa', nombre: 'Placa girada respecto a un eje a 40° de la vertical', sc: { modo: 'ejes', cuerpo: 'placa', M: '3', L: '0,4', b: '0,3', th: '40', ph: '0', d: '' } },
+    { clave: 'eje-girado-cilindro', nombre: 'Cilindro respecto a un eje inclinado 60°', sc: { modo: 'ejes', cuerpo: 'cilindro', M: '2', L: '0,1', b: '0,5', th: '60', ph: '0', d: '' } },
     { clave: 'esfera-rueda', nombre: 'Esfera que rueda por un plano', sc: { modo: 'rodadura', cuerpo: 'esfera', g: G, M: '2', L: '0,1', theta: '30', d: '3', mu: '0,2' } },
     { clave: 'aro-desliza', nombre: 'Aro con poco rozamiento', sc: { modo: 'rodadura', cuerpo: 'aro', g: G, M: '1', L: '0,2', theta: '40', d: '2', mu: '0,3' } },
     { clave: 'polea', nombre: 'Polea maciza con un cuerpo colgando', sc: { modo: 'polea', cuerpo: 'cilindro', g: G, M: '4', L: '0,15', m: '2', d: '1,5' } },
@@ -280,6 +341,6 @@ const Solido = (() => {
     { clave: 'viga', nombre: 'Viga sobre dos apoyos con cargas', sc: { modo: 'equilibrio', tipo: 'viga', g: G, M: '50', L: '6', xA: '0', xB: '4', cargas: '6 30; 2 80' } },
   ];
 
-  return { resolver, inercia, compuesto, rodadura, polea, momento, choque, pendulo, equilibrio, CUERPOS, ejemplos, f };
+  return { resolver, inercia, compuesto, ejes, EJES, rodadura, polea, momento, choque, pendulo, equilibrio, CUERPOS, ejemplos, f };
 })();
 if (typeof module !== 'undefined') module.exports = Solido;

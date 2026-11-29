@@ -7,7 +7,9 @@
    También: ángulo de alcance máximo, v0 para acertar a un blanco con el
    ángulo dado y la familia de tiros con la parábola de seguridad.
    rectilineo: MRU y MRUA en una dimensión, con un segundo móvil y sus
-   encuentros. circular: MCU y MCUA. Unidades del SI.
+   encuentros. circular: MCU y MCUA. plano (sc.caso): lanzamiento sobre un plano inclinado (alcance
+   sobre el plano, tiempo de vuelo, altura sobre el plano y ángulo óptimo 45° + β/2) o rebotes con
+   restitución e (alturas e^2k·h₁, tiempos y distancia total en forma cerrada). Unidades del SI.
    ===================================================================== */
 const Cinematica = (() => {
   const rad = (g) => (g * Math.PI) / 180, gra = (r) => (r * 180) / Math.PI;
@@ -332,6 +334,67 @@ const Cinematica = (() => {
     return { p: { R, w0, al, tq, nv }, pasos, res, w, th, T };
   }
 
+  /* =================== Plano inclinado y rebotes =================== */
+  // caso 'plano': sc { v0, ang (° sobre la horizontal), beta (° del plano: + sube, − baja), g }; se lanza desde el origen, que está en el plano.
+  // caso 'rebote': sc { h (altura inicial), vy0 (vertical, + arriba), vx, e (0 ≤ e < 1), g, nb (rebote pedido, opcional) }; el suelo es liso (vx no cambia).
+  function plano(sc) {
+    const g = n(sc, 'g', 'la gravedad', { min: 0, estricto: true }), pasos = [], res = {};
+    if (sc.caso === 'rebote') return rebotes(sc, g, pasos, res);
+    const v0 = n(sc, 'v0', 'la velocidad inicial', { min: 0, estricto: true }), ang = n(sc, 'ang', 'el ángulo'), beta = n(sc, 'beta', 'la inclinación del plano');
+    if (Math.abs(beta) >= 85) throw new Error('La inclinación del plano debe estar entre −85° y 85°');
+    if (ang <= -90 || ang >= 90) throw new Error('El ángulo debe estar entre −90° y 90°');
+    const th = ang - beta, B = rad(beta), T = rad(th);
+    if (th <= 1e-9) throw new Error('El lanzamiento apunta hacia dentro del plano o a lo largo de él: el ángulo respecto al plano (α − β) debe ser mayor que 0°');
+    const cb = Math.cos(B), sb = Math.sin(B), vxi = v0 * Math.cos(T), vzi = v0 * Math.sin(T);
+    const tv = (2 * vzi) / (g * cb), R = vxi * tv - 0.5 * g * sb * tv * tv, hz = (vzi * vzi) / (2 * g * cb);
+    const vx = v0 * Math.cos(rad(ang)), vy0 = v0 * Math.sin(rad(ang));
+    const fin = { vx, vy: vy0 - g * tv }, vf = Math.hypot(fin.vx, fin.vy);
+    const angOpt = 45 + beta / 2, Rmax = (v0 * v0) / (g * (1 + sb));
+    Object.assign(res, { tv, R, hz, x: R * cb, y: R * sb, vf, angf: gra(Math.atan2(fin.vy, fin.vx)), angOpt, Rmax, th, vxi, vzi });
+    pasos.push({ t: 'Ejes del plano', html: `Se toma ξ a lo largo del plano (inclinado ${f(beta)}°) y ζ perpendicular a él. El ángulo respecto al plano es $θ = α − β = ${f(ang)}° − ${f(beta)}° = ${f(th)}°$, y $v_ξ = v_0 cos θ = ${f(vxi)} "m/s"$, $v_ζ = v_0 sen θ = ${f(vzi)} "m/s"$.` });
+    pasos.push({ t: 'Aceleraciones en esos ejes', html: `El peso se descompone en $a_ξ = −g sen β = ${f(-g * sb)} "m/s"^2$ (a lo largo del plano) y $a_ζ = −g cos β = ${f(-g * cb)} "m/s"^2$ (perpendicular).` });
+    pasos.push({ t: 'Tiempo de vuelo', html: `Vuelve al plano cuando $ζ = 0$: $v_ζ t − 1/2 g cos β · t^2 = 0 ⇒ t_v = {2 v_ζ}/{g cos β}$ = <b>${f(tv)} s</b>.` });
+    pasos.push({ t: 'Alcance sobre el plano', html: `$R = v_ξ t_v − 1/2 g sen β · t_v^2 = {2 v_0^2 sen(α − β) cos α}/{g cos^2 β}$ = <b>${f(R)} m</b> medidos a lo largo del plano; en coordenadas, $x = R cos β = ${f(res.x)} "m"$ e $y = R sen β = ${f(res.y)} "m"$.` });
+    pasos.push({ t: 'Altura máxima sobre el plano', html: `Es la distancia perpendicular máxima: $ζ_máx = v_ζ^2/(2 g cos β)$ = <b>${f(hz)} m</b>.` });
+    pasos.push({ t: 'Velocidad al caer', html: `En horizontal $v_x = v_0 cos α = ${f(fin.vx)} "m/s"$ y en vertical $v_y = v_0 sen α − g t_v = ${f(fin.vy)} "m/s"$: $|v|$ = <b>${f(vf)} m/s</b>.` });
+    pasos.push({ t: 'Ángulo de alcance máximo sobre el plano', html: `Para $v_0$ dada, $R$ es máximo con $α = 45° + β/2$ = <b>${f(angOpt)}°</b>, y entonces $R_máx = v_0^2/{g (1 + sen β)}$ = <b>${f(Rmax)} m</b>.` });
+    const estado = (t) => ({ t, x: vx * t, y: vy0 * t - 0.5 * g * t * t, vx, vy: vy0 - g * t });
+    return { caso: 'plano', p: { v0, ang, beta, g }, pasos, res, T: tv, estado, plano: { beta } };
+  }
+  function rebotes(sc, g, pasos, res) {
+    const h = n(sc, 'h', 'la altura inicial', { min: 0, estricto: true }), vy0 = n(sc, 'vy0', 'la velocidad vertical inicial'), vx = n(sc, 'vx', 'la velocidad horizontal'), e = n(sc, 'e', 'el coeficiente de restitución e', { min: 0 });
+    if (e >= 1) throw new Error('El coeficiente de restitución debe ser menor que 1 (con e = 1 rebotaría para siempre)');
+    const nbv = n(sc, 'nb', 'el número de rebote', { min: 1, opcional: true });
+    if (nbv !== null && (nbv !== Math.floor(nbv) || nbv > 1000)) throw new Error('El número de rebote debe ser un entero entre 1 y 1000');
+    const v1 = Math.sqrt(vy0 * vy0 + 2 * g * h), t0 = (vy0 + v1) / g;
+    // tras el rebote k (k ≥ 1) sube con e^k v1: altura e^{2k} v1²/(2g) y vuelo de 2 e^k v1/g hasta el siguiente
+    const hk = (k) => (e ** (2 * k) * v1 * v1) / (2 * g), tk = (k) => t0 + (2 * v1 * (e - e ** (k + 1))) / (g * (1 - e)) || t0;
+    const tTotal = t0 + (2 * v1 * e) / (g * (1 - e)), xTotal = vx * tTotal, hmax0 = Math.max(h, h + (vy0 > 0 ? (vy0 * vy0) / (2 * g) : 0));
+    Object.assign(res, { v1, t0, tTotal, xTotal, e, hmax0, perdida: 1 - e * e });
+    pasos.push({ t: 'Primer impacto', html: `Llega al suelo con $v_1 = √(v_{0y}^2 + 2 g h) = √(${f(vy0)}^2 + 2 · ${f(g)} · ${f(h)})$ = <b>${f(v1)} m/s</b>, en $t_0 = (v_{0y} + v_1)/g$ = <b>${f(t0)} s</b>, a $x = ${f(vx * t0)} "m"$.` });
+    pasos.push({ t: 'Cada rebote', html: `El suelo liso no cambia $v_x = ${f(vx)} "m/s"$ y multiplica la velocidad vertical por $e = ${f(e)}$: tras el rebote $k$ sale con $v_k = e^k v_1$. Cada rebote conserva la fracción $e^2 = ${f(e * e)}$ de la energía y se pierde el <b>${f((1 - e * e) * 100)} %</b>.` });
+    const alt = []; for (let k = 1; k <= 5 && hk(k) > 1e-4; k++) alt.push(`$h_${k} = e^{${2 * k}} v_1^2/(2g) = ${f(hk(k))} "m"$`);
+    res.alturas = alt.length;
+    pasos.push({ t: 'Alturas que alcanza', html: alt.length ? alt.join(', ') + ' (cada una es $e^2$ veces la anterior).' : 'Tras el primer impacto el rebote es tan bajo que casi no se ve.' });
+    if (nbv !== null) {
+      const hn = hk(nbv), tn = tk(nbv - 1), xn = vx * tn; Object.assign(res, { nb: nbv, hn, tn, xn });
+      pasos.push({ t: `Impacto y rebote número ${f(nbv)}`, html: `El impacto número $n = ${f(nbv)}$ (el primero es el de la caída) ocurre en $t = t_0 + {2 v_1 (e − e^n)}/{g (1 − e)}$ = <b>${f(tn)} s</b>, a $x = ${f(xn)} "m"$ del lanzamiento; el rebote que le sigue sube hasta $h_n = e^{2n} v_1^2/(2g)$ = <b>${f(hn)} m</b>.` });
+    }
+    pasos.push({ t: 'Tiempo y distancia hasta que se queda quieta', html: e > 0 ? `La suma de los vuelos es una serie geométrica: $t_{tot} = t_0 + {2 v_1 e}/{g (1 − e)}$ = <b>${f(tTotal)} s</b> (tiempo finito aunque haya infinitos rebotes) y recorre en horizontal $x = v_x t_{tot}$ = <b>${f(xTotal)} m</b>.` : `Con e = 0 no rebota: queda en el suelo tras $t_0$ = <b>${f(t0)} s</b>.` });
+    const est = (t) => {
+      if (t <= t0) return { t, x: vx * t, y: Math.max(0, h + vy0 * t - 0.5 * g * t * t), vx, vy: vy0 - g * t };
+      if (t >= tTotal - 1e-12 || e === 0) return { t, x: vx * tTotal, y: 0, vx: 0, vy: 0 };
+      // índice del rebote activo: t_k ≤ t < t_{k+1}
+      // rebote activo k: el menor k ≥ 1 con t < t_k (t_k = tiempo del impacto k + 1); empieza en t_{k−1}
+      const D = ((t - t0) * g * (1 - e)) / (2 * v1);
+      let k = Math.max(1, Math.floor(Math.log(Math.max(1e-300, e - D)) / Math.log(e) - 1) + 1);
+      while (k > 1 && tk(k - 1) > t) k--; while (tk(k) <= t && k < 5000) k++;
+      const tau = t - tk(k - 1), vk = e ** k * v1;
+      return { t, x: vx * t, y: Math.max(0, vk * tau - 0.5 * g * tau * tau), vx, vy: vk - g * tau };
+    };
+    return { caso: 'rebote', p: { h, vy0, vx, e, g }, pasos, res, T: tTotal, estado: est };
+  }
+
   const ejemplos = [
     { clave: 'clasico', nombre: 'Tiro a 45° desde el suelo', sc: { v0: 20, ang: 45, y0: 0, yf: 0, g: 9.81, modelo: 'ninguno' } },
     { clave: 'horizontal', nombre: 'Lanzamiento horizontal desde un edificio', sc: { v0: 15, ang: 0, y0: 20, yf: 0, g: 9.81, modelo: 'ninguno' } },
@@ -358,6 +421,14 @@ const Cinematica = (() => {
     { clave: 'arranca', nombre: 'Arranca desde el reposo: ¿cuándo da 10 vueltas?', sc: { R: 0.15, dato: 'w', val: 0, alfa: 4, nv: 10 } },
   ];
 
-  return { leer, resolver, trayectoria, rectilineo, circular, ejemplos, ejemplosRecta, ejemplosCirculo, f };
+  const ejemplosPlano = [
+    { clave: 'plano-sube', nombre: 'Lanzamiento sobre un plano que sube 20°', sc: { caso: 'plano', v0: 20, ang: 50, beta: 20, g: 9.81 } },
+    { clave: 'plano-baja', nombre: 'Lanzamiento sobre un plano que baja 30°', sc: { caso: 'plano', v0: 15, ang: 10, beta: -30, g: 9.81 } },
+    { clave: 'plano-optimo', nombre: 'Ángulo de máximo alcance sobre un plano de 30°', sc: { caso: 'plano', v0: 20, ang: 60, beta: 30, g: 9.81 } },
+    { clave: 'rebote-pelota', nombre: 'Pelota que cae de 2 m con e = 0,8', sc: { caso: 'rebote', h: 2, vy0: 0, vx: 1.5, e: 0.8, g: 9.81, nb: 3 } },
+    { clave: 'rebote-lanzada', nombre: 'Pelota lanzada hacia arriba desde 1 m con e = 0,6', sc: { caso: 'rebote', h: 1, vy0: 4, vx: 2, e: 0.6, g: 9.81, nb: 2 } },
+  ];
+
+  return { leer, resolver, trayectoria, rectilineo, circular, plano, ejemplosPlano, ejemplos, ejemplosRecta, ejemplosCirculo, f };
 })();
 if (typeof module !== 'undefined') module.exports = Cinematica;
