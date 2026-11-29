@@ -674,7 +674,7 @@ async function navegador() {
     // arreglo 7: modo práctica (datos al azar, se tapan los resultados, se corrigen las respuestas y se destapa la solución)
     const antes = fallos, consola = [];
     const pags = Catalogo.asignaturas.flatMap((a) => a.herramientas.filter((h) => h.disponible).map((h) => `${a.clave}/${h.clave}`));
-    let probadas = 0, ejercicios = 0;
+    let probadas = 0, ejercicios = 0, comprobadas = 0;
     for (const pag of pags) {
       const html = fs.readFileSync(path.join(publico, ...pag.split('/'), 'index.html'), 'utf8'), [, dir, clave] = html.match(/Practica\.monta\('([^']+)', (?:'([^']+)'|null)\)/) || [];
       if (!dir || dir === 'tabla-periodica' || !mia(dir)) continue;
@@ -683,6 +683,22 @@ async function navegador() {
       page.on('pageerror', (e) => consola.push(`${pag}: excepción: ${e.message}`));
       await page.goto('file://' + path.join(publico, ...pag.split('/'), 'index.html'));
       await page.waitForSelector('.prac-btn');
+      // F17.6 «Comprueba tu resultado»: cada número que enseña la herramienta se da por bueno (solo y con su unidad), uno absurdo no,
+      // y al cerrar el comprobador no quedan restos ni resultados tapados
+      {
+        const c = await page.evaluate(() => {
+          const A = window.ComprobarApp; A.abre(); const cs = A.candidatos();
+          return { n: cs.length, malos: cs.slice(0, 14).map((k) => ({ t: k.x.t, u: k.x.u, r: A.compara(k.x.t).tipo, r2: k.x.u ? A.compara(`${k.x.t} ${k.x.u}`).tipo : 'bien' })).filter((k) => k.r !== 'bien' || k.r2 !== 'bien'), absurdo: A.compara('7,3e29').tipo, abierto: A.abierto };
+        });
+        if (!c.abierto) mal(`${pag}: «Comprobar mi resultado» no se abre`);
+        else if (c.n) {
+          if (c.malos.length) mal(`${pag}: el comprobador no da por bueno un resultado de la propia herramienta: ${JSON.stringify(c.malos[0])}`);
+          if (c.absurdo !== 'no') mal(`${pag}: el comprobador da por bueno un número absurdo (${c.absurdo})`);
+        }
+        await page.evaluate(() => window.ComprobarApp.cierra());
+        if (await page.evaluate(() => document.querySelectorAll('section.comp, .prac-tapa').length)) mal(`${pag}: al cerrar el comprobador quedan restos (tarjeta o resultados tapados)`);
+        comprobadas++;
+      }
       const previo = await page.evaluate((k) => localStorage.getItem(k), clave);
       await page.click('.prac-btn');
       for (let n = 0; n < 5; n++) {
@@ -719,7 +735,8 @@ async function navegador() {
     }
     if (consola.length) mal('Arreglo 7: consola del navegador:\n      ' + consola.join('\n      '));
     if (completo && probadas < 38) mal(`Modo práctica: solo se ha probado en ${probadas} herramientas`);
-    if (fallos === antes) console.log(`  ✓ Modo práctica: ${ejercicios} ejercicios al azar en ${probadas} herramientas, corregidos bien y mal, con la solución y la vuelta a los datos de antes`);
+    if (completo && comprobadas < 38) mal(`Comprueba tu resultado: solo se ha probado en ${comprobadas} herramientas`);
+    if (fallos === antes) console.log(`  ✓ Modo práctica: ${ejercicios} ejercicios al azar en ${probadas} herramientas, corregidos bien y mal, con la solución y la vuelta a los datos de antes; «Comprueba tu resultado» da por bueno cada resultado propio (con su unidad) en ${comprobadas}`);
   }
   {
     // prueba de humo común (pruebas/humo.js): cambiar un dato, guardarlo, recargar y verlo de vuelta, modo oscuro y móvil

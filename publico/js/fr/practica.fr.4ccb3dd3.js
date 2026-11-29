@@ -56,16 +56,16 @@ const Practica = (() => {
     complejos: { datos: null, genera: () => window.ComplejosApp?.azar(), enunciado: () => window.ComplejosApp?.enunciado() },
     sistemas: { items: '#res', valido: () => !/[λμ]|incompatible|no tiene/i.test(document.querySelector('#res')?.textContent + document.querySelector('#tipo')?.textContent) },
     estadistica: { datos: null, items: '#res', genera: () => window.EstadisticaApp?.azar(), enunciado: () => window.EstadisticaApp?.enunciado() },
-    regresion: { datos: null, genera: () => window.RegresionApp?.azar(), enunciado: () => 'With the table data, calculate the regression line of Y on X, the one of X on Y, the correlation coefficient, the means, the covariance and the requested estimate of y.' },
-    resistencias: { datos: null, genera: () => window.ResistenciasApp?.azar(), enunciado: () => `What is the value of a resistor with the bands <b>${esc(window.ResistenciasApp?.colores() || '')}</b>? Write the value and the tolerance range in the same units.` },
+    regresion: { datos: null, genera: () => window.RegresionApp?.azar(), enunciado: () => 'À partir des données du tableau, calculez la droite de régression de Y en X, celle de X en Y, le coefficient de corrélation, les moyennes, la covariance et l\'estimation de y demandée.' },
+    resistencias: { datos: null, genera: () => window.ResistenciasApp?.azar(), enunciado: () => `Quelle est la valeur d'une résistance dont les bandes sont <b>${esc(window.ResistenciasApp?.colores() || '')}</b> ? Écrivez la valeur et la plage de tolérance dans les mêmes unités.` },
     magnetostatica: { items: '[data-res]', tapa: '[data-res], [data-steps], .cvwrap', datos: '#fuentes',
-      despues: () => pon(document.querySelector('#enunciado'), 'Practice exercise: calculate the magnetic field at the points in the questions using the sources on the left.'),
+      despues: () => pon(document.querySelector('#enunciado'), 'Exercice d\'entraînement : calculez le champ magnétique aux points des questions avec les sources de gauche.'),
       antes: () => { const m = document.querySelector('#modo'); if (m && m.value !== 'si') { m.value = 'si'; m.dispatchEvent(new Event('change', { bubbles: true })); } } },
     'masa-molar': {
       items: '#res-masa .grande, #resumen-este > div, #resumen-emp > div', quitar: '', datos: null,
       tapa: '#res-masa, #conv-card, #tabla-este td.n, #tabla-este td.m, #tabla-este td.s, #resumen-este, #este .pasos, #resumen-emp, #emp .pasos',
       genera: () => window.MasaApp?.azar(), enunciado: () => window.MasaApp?.enunciado(),
-      get textos() { return document.querySelector('#tab-emp')?.getAttribute('aria-selected') === 'true' ? [{ et: 'Empirical formula', sel: '#resumen-emp .formula' }] : []; },
+      get textos() { return document.querySelector('#tab-emp')?.getAttribute('aria-selected') === 'true' ? [{ et: 'Formule empirique', sel: '#resumen-emp .formula' }] : []; },
     },
     graficador: { datos: null, genera: () => window.GraficadorApp?.azar(), enunciado: () => window.GraficadorApp?.enunciado() },
     errores: { datos: null, genera: () => window.ErroresApp?.azar(), enunciado: () => window.ErroresApp?.enunciado() },
@@ -108,24 +108,24 @@ const Practica = (() => {
     ajustador: { datos: null, items: '#coefs > div', genera: () => window.AjustadorApp?.azar(), enunciado: () => window.AjustadorApp?.enunciado() },
     formulacion: {
       datos: null, items: null, genera: () => window.FormulacionApp?.azar(), enunciado: () => window.FormulacionApp?.enunciado(),
-      textos: [{ et: 'Tu respuesta', sel: '#ac0', otros: Array.from({ length: 59 }, (_, i) => `#ac${i + 1}`), ph: 'Write the name or the formula' }],
+      textos: [{ et: 'Tu respuesta', sel: '#ac0', otros: Array.from({ length: 59 }, (_, i) => `#ac${i + 1}`), ph: 'Écrivez le nom ou la formule' }],
     },
     redox: { datos: null, items: '#coefs > div', genera: () => window.RedoxApp?.azar(), enunciado: () => window.RedoxApp?.enunciado() },
     vsepr: {
       datos: null, items: '#resumen > div.num', genera: () => window.VseprApp?.azar(), enunciado: () => window.VseprApp?.enunciado(),
-      textos: [{ et: 'Molecular geometry', sel: '#r-geo', ph: 'tetrahedral…' }, { et: 'Hybridization', sel: '#r-hib', ph: 'sp3…' }, { et: 'Polarity', sel: '#r-pol', ph: 'polar o apolar' }],
+      textos: [{ et: 'Géométrie moléculaire', sel: '#r-geo', ph: 'tétraédrique…' }, { et: 'Hybridation', sel: '#r-hib', ph: 'sp3…' }, { et: 'Polarité', sel: '#r-pol', ph: 'polar o apolar' }],
     },
     organica: {
       datos: null, items: null, genera: () => window.OrganicaApp?.azar(), enunciado: () => window.OrganicaApp?.enunciado(),
-      textos: [{ et: 'IUPAC name', sel: '#titulo-mol', ph: 'butan-2-ol…' }],
-      numeros: [{ et: 'Chiral centres', sel: '#r-nc' }, { et: 'Stereoisomers', sel: '#r-ne' }],
+      textos: [{ et: 'Nom IUPAC', sel: '#titulo-mol', ph: 'butan-2-ol…' }],
+      numeros: [{ et: 'Centres chiraux', sel: '#r-nc' }, { et: 'Stéréoisomères', sel: '#r-ne' }],
     },
     'configuracion-electronica': {
       items: null, tapa: '#res', datos: null,
-      genera: () => { window.ConfigApp?.pestana('the'); pon(document.querySelector('#entrada'), String(entero(1, 56))); },
-      enunciado: () => { const g = (s) => document.querySelector(s)?.textContent.trim() || ''; return `Write the electron configuration of <b>${esc(g('#nombre').toLowerCase())}</b> (${esc(g('#sim'))}, Z = ${esc(g('#z'))}) in filling order and how many unpaired electrons it has.`; },
-      textos: [{ et: 'Electron configuration', sel: '#llenado', otros: ['#abreviada', '#capas-txt'] }],
-      numeros: [{ et: 'Unpaired electrons', sel: '#desap' }],
+      genera: () => { window.ConfigApp?.pestana('el'); pon(document.querySelector('#entrada'), String(entero(1, 56))); },
+      enunciado: () => { const g = (s) => document.querySelector(s)?.textContent.trim() || ''; return `Écrivez la configuration électronique de l'élément <b>${esc(g('#nombre').toLowerCase())}</b> (${esc(g('#sim'))}, Z = ${esc(g('#z'))}) dans l'ordre de remplissage et indiquez combien d'électrons célibataires il possède.`; },
+      textos: [{ et: 'Configuration électronique', sel: '#llenado', otros: ['#abreviada', '#capas-txt'] }],
+      numeros: [{ et: 'Électrons célibataires', sel: '#desap' }],
     },
   };
 
@@ -136,7 +136,7 @@ const Practica = (() => {
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }
   const lee = (s) => { const t = String(s).trim().replace(/\s+/g, '').replace(/[−–]/g, '-'); return /^-?\d+(,\d+)?$/.test(t) || /^-?\d*\.\d+$/.test(t) ? parseFloat(t.replace(',', '.')) : null; };
-  const escribe = (x, como) => (como.includes(',') || !Number.isInteger(x) ? String(x).replace('.', '.') : String(x));
+  const escribe = (x, como) => (como.includes(',') || !Number.isInteger(x) ? String(x).replace('.', ',') : String(x));
   const redondea = (x, cifras) => { if (x === 0) return 0; const e = Math.floor(Math.log10(Math.abs(x))) - cifras + 1; return Math.round(x / 10 ** e) * 10 ** e; };
   const limpio = (x) => parseFloat(x.toPrecision(12));
 
@@ -167,14 +167,18 @@ const Practica = (() => {
       RE.lastIndex = 0;
       while ((m = RE.exec(t))) {
         let texto = m[1], v = texto.includes('/') ? texto.replace('−', '-').split('/').map((x) => parseFloat(x.replace(',', '.'))).reduce((a, b) => a / b) : parseFloat(texto.replace('−', '-').replace(',', '.')), exp = 0, fin = m.index + m[0].length;
+        let resto = t.slice(fin), pegado = n.nextSibling;
         if (m[2]) {
           const sup = n.nextSibling;
-          if (fin === t.length && sup && sup.nodeName === 'SUP' && /^[−-]?\d+$/.test(sup.textContent.trim())) { exp = parseInt(sup.textContent.trim().replace('−', '-'), 10); v *= 10 ** exp; sup.remove(); } else fin = m.index + m[1].length;
+          if (fin === t.length && sup && sup.nodeName === 'SUP' && /^[−-]?\d+$/.test(sup.textContent.trim())) { exp = parseInt(sup.textContent.trim().replace('−', '-'), 10); v *= 10 ** exp; resto = sup.nextSibling?.nodeType === 3 ? sup.nextSibling.nodeValue : ''; pegado = sup.nextSibling?.nextSibling; sup.remove(); } else { fin = m.index + m[1].length; resto = t.slice(fin); }
         }
         if (!Number.isFinite(v)) continue;
         frag.append(t.slice(i, m.index));
         const h = document.createElement('span'); h.dataset.hueco = String(vals.length); frag.append(h);
-        vals.push({ t: texto + (exp ? `·10^${exp}` : ''), v, dec: (texto.split('/')[0].split(/[.,]/)[1] || '').length, exp, frac: texto.includes('/') });
+        const mu = /^\s?([A-Za-zµμΩ°%‰][A-Za-zµμΩ°%‰·/*^()⁻⁰¹²³⁴⁵⁶⁷⁸⁹]*)/.exec(resto);
+        let u = mu ? mu[1].replace(/\)$/, (c) => (mu[1].includes('(') ? c : '')) : '';
+        if (mu && mu[0].length === resto.length && pegado && pegado.nodeName === 'SUP' && /^[−-]?\d+$/.test(pegado.textContent.trim())) u += pegado.textContent.trim();
+        vals.push({ t: texto + (exp ? `·10^${exp}` : ''), v, dec: (texto.split('/')[0].split(/[.,]/)[1] || '').length, exp, frac: texto.includes('/'), u });
         i = fin;
       }
       if (vals.length && i) { frag.append(t.slice(i)); n.replaceWith(frag); }
@@ -210,12 +214,17 @@ const Practica = (() => {
 .prac-in.bien { border-color: #1d8a5b; box-shadow: 0 0 0 1px #1d8a5b } .prac-in.mal { border-color: #c0392b; box-shadow: 0 0 0 1px #c0392b }
 .prac-sol { font: 12.5px var(--f-mono, ui-monospace, monospace); color: var(--accent); margin-left: 2px }
 .prac-acc { display: flex; flex-wrap: wrap; gap: 8px }
-.prac-acc button { font: 500 13px var(--f-ui, system-ui); border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 6px 12px; cursor: pointer }
-.prac-acc button.si { background: var(--accent); border-color: var(--accent); color: var(--panel) }
+.prac-acc button, .comp-fila button { font: 500 13px var(--f-ui, system-ui); border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 6px 12px; cursor: pointer }
+.prac-acc button.si, .comp-fila button.si { background: var(--accent); border-color: var(--accent); color: var(--panel) }
 .prac-cod { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 10px 0 0; font-size: 13px; color: var(--muted) }
 .prac-cod select { font: 13px var(--f-ui, system-ui); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px }
 .prac-codigo { font: 13.5px var(--f-mono, ui-monospace, monospace); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; width: 6.5em; text-transform: uppercase }
 .prac-codigo.mal { border-color: #c0392b }
+.comp-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px }
+.comp-fila label { color: var(--muted); font-size: 13px; display: inline-flex; align-items: center; gap: 6px }
+.comp-in { width: min(100%, 20em) }
+.comp-tapa { margin: 0 0 4px }
+@media (max-width: 560px) { .comp-btn .largo { display: none } }
 .prac-nota { margin: 10px 0 0; font-weight: 600 } .prac-nota.bien { color: #1d8a5b } .prac-nota.mal { color: #c0392b }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .prac-nota.bien { color: #4cc48e } :root:not([data-theme="light"]) .prac-nota.mal { color: #ef6a5a } }
 :root[data-theme="dark"] .prac-nota.bien { color: #4cc48e } :root[data-theme="dark"] .prac-nota.mal { color: #ef6a5a }
@@ -228,8 +237,8 @@ const Practica = (() => {
     const K_ANTES = `simu-practica:${herramienta}`;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'prac-btn'; btn.setAttribute('aria-pressed', 'false'); btn.title = 'Exercises with random data: write your results and check them before seeing the working';
-    btn.innerHTML = '<span aria-hidden="true">✎</span> Practice mode';
+    btn.type = 'button'; btn.className = 'prac-btn'; btn.setAttribute('aria-pressed', 'false'); btn.title = 'Exercices à données aléatoires : écrivez vos résultats et vérifiez-les avant de voir le développement';
+    btn.innerHTML = '<span aria-hidden="true">✎</span> Mode entraînement';
     const der = document.querySelector('.miga-der'), tras = cab.querySelector('.bib-btn') || cab.querySelector('.a-inicio');
     if (der) der.append(btn); else (tras ? tras.after(btn) : cab.prepend(btn));
 
@@ -295,21 +304,21 @@ const Practica = (() => {
       for (const e of tapados) { e.classList.add('prac-tapa'); e.setAttribute('aria-hidden', 'true'); }
     }
     function pinta() {
-      if (!card) { card = document.createElement('section'); card.className = 'prac'; card.setAttribute('aria-label', 'Practice mode'); card.addEventListener('click', clic); card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('prac-codigo')) { e.preventDefault(); if (!abreCodigo(e.target.value)) e.target.classList.add('mal'); } else if (e.key === 'Enter' && e.target.classList.contains('prac-in')) { e.preventDefault(); comprueba(); } }); card.addEventListener('change', (e) => { if (e.target.dataset.a === 'nivel') { nivel = e.target.value; try { localStorage.setItem('simu-practica-nivel', nivel); } catch (x) { /* sin almacenamiento */ } nuevo(); } }); }
+      if (!card) { card = document.createElement('section'); card.className = 'prac'; card.setAttribute('aria-label', 'Mode entraînement'); card.addEventListener('click', clic); card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('prac-codigo')) { e.preventDefault(); if (!abreCodigo(e.target.value)) e.target.classList.add('mal'); } else if (e.key === 'Enter' && e.target.classList.contains('prac-in')) { e.preventDefault(); comprueba(); } }); card.addEventListener('change', (e) => { if (e.target.dataset.a === 'nivel') { nivel = e.target.value; try { localStorage.setItem('simu-practica-nivel', nivel); } catch (x) { /* sin almacenamiento */ } nuevo(); } }); }
       tapa(!resuelto);
       const z = zonaTapa()[0] || tapados[0]; if (z && card.nextElementSibling !== z) z.before(card);
       let n = 0;
       const filas = preguntas.map((p, i) => {
         if (p.tipo === 'texto') return `<div><span class="et">${esc(p.et)}</span><span class="val"><input class="prac-in ancha" data-p="${i}" aria-label="${esc(p.et)}" autocomplete="off" spellcheck="false" placeholder="${esc(p.ph ?? '1s2 2s2 2p6…')}"></span></div>`;
         if (p.tipo === 'texto') return `<div><span class="et">${esc(p.et)}</span><span class="val"><input class="prac-in ancha" data-p="${i}" aria-label="${esc(p.et)}" autocomplete="off" spellcheck="false" placeholder="${esc(p.ph || '1s2 2s2 2p6…')}"></span></div>`;
-        const tpl = p.plantilla ? p.plantilla.replace(/<span data-hueco="(\d+)"><\/span>/g, (_, k) => `<input class="prac-in" data-p="${i}" data-k="${k}" inputmode="decimal" autocomplete="off" aria-label="${esc(p.et || 'Result')} (${+k + 1})">`) : `<input class="prac-in" data-p="${i}" data-k="0" inputmode="decimal" autocomplete="off" aria-label="${esc(p.et)}">`;
-        n++; return `<div><span class="et">${esc(p.et || (preguntas.length > 1 ? `Question ${n}` : 'Result'))}</span><span class="val">${tpl}</span></div>`;
+        const tpl = p.plantilla ? p.plantilla.replace(/<span data-hueco="(\d+)"><\/span>/g, (_, k) => `<input class="prac-in" data-p="${i}" data-k="${k}" inputmode="decimal" autocomplete="off" aria-label="${esc(p.et || 'Résultat')} (${+k + 1})">`) : `<input class="prac-in" data-p="${i}" data-k="0" inputmode="decimal" autocomplete="off" aria-label="${esc(p.et)}">`;
+        n++; return `<div><span class="et">${esc(p.et || (preguntas.length > 1 ? `Question ${n}` : 'Résultat'))}</span><span class="val">${tpl}</span></div>`;
       }).join('');
-      card.innerHTML = `<h2>Practice mode</h2>
-<p class="enun">${conf.enunciado ? conf.enunciado() : 'Solve the exercise with this data and write your results in the same units. You can use a comma or a point, 1,2·10^-3 and fractions like 3/4.'}</p>
-${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>With this data there are no numerical results to ask for: try another exercise.</p>'}
-<div class="prac-acc"><button class="si" data-a="comprobar"${preguntas.length ? '' : ' disabled'}>Check</button><button data-a="solucion">${resuelto ? 'Hide the solution' : 'Show the solution'}</button><button data-a="otro">Make up another exercise</button></div>
-<div class="prac-cod"><label>Level <select data-a="nivel">${[['facil', 'Easy'], ['medio', 'Medium'], ['dificil', 'Hard']].map(([v, t]) => `<option value="${v}"${v === nivel ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label>Code <input class="prac-codigo" data-a="codigo" value="${codigoDe(nivel, semilla)}" aria-label="Exercise code" autocomplete="off" spellcheck="false"></label><span class="prac-pista">Type a code and press Enter to repeat an exercise.</span></div>
+      card.innerHTML = `<h2>Mode entraînement</h2>
+<p class="enun">${conf.enunciado ? conf.enunciado() : 'Résolvez l\'exercice avec ces données et écrivez vos résultats dans les mêmes unités. Vous pouvez utiliser une virgule ou un point, 1,2·10^-3 et des fractions comme 3/4.'}</p>
+${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>Avec ces données, il n\'y a pas de résultats numériques à demander : essayez un autre exercice.</p>'}
+<div class="prac-acc"><button class="si" data-a="comprobar"${preguntas.length ? '' : ' disabled'}>Vérifier</button><button data-a="solucion">${resuelto ? 'Masquer la solution' : 'Voir la solution'}</button><button data-a="otro">Inventer un autre exercice</button></div>
+<div class="prac-cod"><label>Niveau <select data-a="nivel">${[['facil', 'Facile'], ['medio', 'Moyen'], ['dificil', 'Difficile']].map(([v, t]) => `<option value="${v}"${v === nivel ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label>Code <input class="prac-codigo" data-a="codigo" value="${codigoDe(nivel, semilla)}" aria-label="Code de l'exercice" autocomplete="off" spellcheck="false"></label><span class="prac-pista">Saisissez un code et appuyez sur Entrée pour répéter un exercice.</span></div>
 <p class="prac-nota" role="status" hidden></p>`;
     }
     function esperado(p) {
@@ -331,7 +340,7 @@ ${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>With this data t
       }
       const nota = card.querySelector('.prac-nota'); nota.hidden = false;
       nota.className = 'prac-nota ' + (bien === total ? 'bien' : 'mal');
-      nota.textContent = mostrar ? (vacios === total ? 'Here is the solution, with the working below.' : `${bien} of ${total} correct. The solution and the working are below.`) : bien === total ? 'All correct! Look at the working with “Show the solution” or try another one.' : vacios === total ? 'Write your results first.' : `${bien} of ${total} correct${vacios ? ` (${vacios} unanswered)` : ''}. Check the ones in red.`;
+      nota.textContent = mostrar ? (vacios === total ? 'Voici la solution, avec le développement en dessous.' : `${bien} sur ${total} corrects. La solution et le développement sont en dessous.`) : bien === total ? 'Tout est correct ! Consultez le développement avec « Voir la solution » ou essayez-en un autre.' : vacios === total ? 'Écrivez d\'abord vos résultats.' : `${bien} sur ${total} corrects${vacios ? ` (${vacios} sans réponse)` : ''}. Vérifiez ceux qui sont en rouge.`;
     }
     function clic(e) {
       const a = e.target.closest('button[data-a]')?.dataset.a;
@@ -346,7 +355,7 @@ ${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>With this data t
     }
     function activa(v) {
       if (v === activo) return;
-      activo = v; btn.setAttribute('aria-pressed', String(v));
+      activo = v; btn.setAttribute('aria-pressed', String(v)); btnC.hidden = v; if (v) cierraComp();
       if (v) {
         try { if (clave) sessionStorage.setItem(K_ANTES, localStorage.getItem(clave) ?? ''); } catch (e) { /* sin almacenamiento */ }
         nuevo(); card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -362,6 +371,104 @@ ${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>With this data t
     }
     let recarga = false;
     try { const antes = clave ? sessionStorage.getItem(K_ANTES) : null; if (antes !== null) { recarga = true; sessionStorage.removeItem(K_ANTES); if (antes) localStorage.setItem(clave, antes); else localStorage.removeItem(clave); history.replaceState(null, '', location.pathname + location.search); location.reload(); } } catch (e) { /* sin almacenamiento */ }
+
+    const PREF = { p: 1e-12, n: 1e-9, µ: 1e-6, μ: 1e-6, u: 1e-6, m: 1e-3, c: 1e-2, k: 1e3, M: 1e6, G: 1e9, T: 1e12 };
+    const normaUni = (s) => String(s).replace(/\s+/g, '').replace(/[·*^]/g, '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).replace(/⁻/g, '-').replace(/[µμ]/g, 'u').replace(/Ω|ohmios?|ohms?/gi, 'Ω').replace(/[º˚]/g, '°');
+    const candU = (u) => { const c = [{ f: 1, b: u }]; if (u.length > 1 && PREF[u[0]]) c.push({ f: PREF[u[0]], b: u.slice(1) }); return c; };
+    function leeRespuesta(s) {
+      const sola = leeAlumno(s); if (sola !== null) return { a: sola, u: '' };
+      const m = /^\s*([−+-]?\s*(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:\/\d+(?:[.,]\d+)?)?(?:\s*(?:[eE][+−-]?\d+|(?:·|\*|x|×)\s*10\s*\^?\s*\(?\s*[−+-]?\d+\s*\)?))?)\s*(\S.*?)?\s*$/.exec(String(s));
+      const a = m ? leeAlumno(m[1]) : null;
+      return a === null ? null : { a, u: normaUni(m[2] || '') };
+    }
+    function candidatos() {
+      const out = [];
+      for (const el of items()) {
+        const et = conEtiqueta(el) ? el.firstElementChild.textContent.trim() : '', resumen = et || el.textContent.replace(/\s+/g, ' ').trim().slice(0, 40);
+        for (const x of numeros(el, conf.quitar).vals.slice(0, 40)) out.push({ et: resumen, x });
+      }
+      for (const t of conf.numeros || []) { const el = document.querySelector(t.sel); if (el) for (const x of numeros(el).vals.slice(0, 3)) out.push({ et: t.et, x }); }
+      return out;
+    }
+    const textosValidos = () => (conf.textos || []).map((t) => ({ et: t.et, vale: [document.querySelector(t.sel), ...(t.otros || []).map((s) => document.querySelector(s))].filter(Boolean).map((e) => e.textContent) }));
+    function compara(texto) {
+      if (!String(texto).trim()) return { tipo: 'vacio' };
+      const cands = candidatos(), r = leeRespuesta(texto);
+      if (!r) {
+        const t = textosValidos().find((x) => x.vale.some((v) => normaConf(v) === normaConf(texto)));
+        if (t) return { tipo: 'bien', et: t.et };
+        return textosValidos().length ? { tipo: 'no' } : { tipo: 'ilegible' };
+      }
+      if (!cands.length) return { tipo: 'nada' };
+      const orden = ['bien', 'unidad', 'signo', 'potencia', 'cerca'];
+      let mejor = null;
+      const pon = (o) => { if (!mejor || orden.indexOf(o.tipo) < orden.indexOf(mejor.tipo)) mejor = o; };
+      for (const c of cands) {
+        const x = c.x, tol = tolerancia(x);
+        let a2 = r.a, unidadMal = false, otraEscala = false;
+        if (r.u && x.u) {
+          const par = candU(r.u).flatMap((cs) => candU(normaUni(x.u)).filter((cr) => cs.b === cr.b).map((cr) => ({ cs, cr })))[0];
+          if (par) { a2 = r.a * par.cs.f / par.cr.f; otraEscala = par.cs.f !== par.cr.f; } else unidadMal = true;
+        }
+        const d = Math.abs(a2 - x.v);
+        if (d <= tol) pon(unidadMal ? { tipo: 'unidad', et: c.et, u: x.u } : { tipo: 'bien', et: c.et, otraEscala });
+        else if (Math.abs(a2 + x.v) <= tol && x.v !== 0) pon({ tipo: 'signo', et: c.et });
+        else if (x.v !== 0 && a2 !== 0 && Math.sign(a2) === Math.sign(x.v)) {
+          const k = Math.round(Math.log10(Math.abs(a2 / x.v)));
+          if (k !== 0 && Math.abs(k) <= 12 && Math.abs(Math.abs(a2) / 10 ** k - Math.abs(x.v)) <= tol) pon({ tipo: 'potencia', et: c.et, k });
+          else if (d <= 0.05 * Math.abs(x.v)) pon({ tipo: 'cerca', et: c.et, pct: (100 * d / Math.abs(x.v)).toFixed(1).replace('.', ',') });
+        }
+      }
+      return mejor || { tipo: 'no' };
+    }
+    const MENSAJES = {
+      bien: (m) => (m.otraEscala ? `Cela correspond à « ${m.et} » : c’est juste, mais vous l’avez donné dans une autre échelle de l’unité que l’outil.` : `Cela correspond à « ${m.et} ».`),
+      unidad: (m) => `La valeur correspond à « ${m.et} », mais pas l’unité : l’outil la donne en ${m.u}.`,
+      cerca: (m) => `Presque : vous êtes à ${m.pct} % de « ${m.et} ». Vérifiez l’arrondi ou les constantes utilisées.`,
+      potencia: (m) => `Mêmes chiffres que « ${m.et} », mais avec un facteur 10^${m.k} : vérifiez la puissance de 10 ou le préfixe de l’unité (m, k, M, µ…).`,
+      signo: (m) => `C’est la valeur de « ${m.et} » avec le signe opposé : vérifiez le sens ou la convention de signes.`,
+      no: () => 'Cela ne correspond à aucun résultat de cet outil. Vérifiez vos étapes et réessayez, ou découvrez les résultats pour les comparer.',
+      vacio: () => 'Écrivez d’abord votre résultat.',
+      ilegible: () => 'Je ne comprends pas : écrivez un nombre, comme 12,5 ou 1,2·10^-3, et, si vous voulez, son unité (12,5 N).',
+      nada: () => 'Pour l’instant, l’outil n’affiche aucun résultat numérique à comparer.',
+    };
+    let cc = null, ccTapa = true;
+    try { ccTapa = localStorage.getItem('simu-comprueba-tapa') !== '0'; } catch (e) { /* sin almacenamiento */ }
+    const btnC = document.createElement('button');
+    btnC.type = 'button'; btnC.className = 'prac-btn comp-btn'; btnC.setAttribute('aria-pressed', 'false'); btnC.title = 'Écrivez le résultat que vous avez obtenu et voyez s’il correspond à celui de l’outil, sans voir la solution';
+    btnC.innerHTML = '<span aria-hidden="true">✓</span> Vérifier<span class="largo"> mon résultat</span>';
+    if (!window.name) btn.after(btnC);
+    function cierraComp() {
+      if (!cc) return;
+      tapa(false); cc.remove(); cc = null; btnC.setAttribute('aria-pressed', 'false');
+    }
+    function abreComp() {
+      if (cc || activo) return;
+      cc = document.createElement('section'); cc.className = 'prac comp'; cc.setAttribute('aria-label', 'Vérifiez votre résultat');
+      cc.innerHTML = `<h2>Vérifiez votre résultat</h2>
+<p>Résolvez l’exercice avec les données de l’outil, écrivez ici votre résultat (avec son unité si vous voulez, comme 12,5 N ou 3,2·10^5 V/m) et voyez s’il correspond, sans voir la solution.</p>
+<div class="comp-fila"><input class="prac-in ancha comp-in" aria-label="Votre résultat" autocomplete="off" spellcheck="false" placeholder="Votre résultat, p. ex. 12,5 N"><button type="button" class="si" data-c="comprobar">Vérifier</button><button type="button" data-c="cerrar">Fermer</button></div>
+<div class="comp-fila comp-tapa"><label><input type="checkbox" data-c="tapa"${ccTapa ? ' checked' : ''}> Masquer les résultats pendant la vérification</label></div>
+<p class="prac-nota" role="status" hidden></p>`;
+      cc.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-c]')?.dataset.c;
+        if (a === 'comprobar') compruebaComp(); else if (a === 'cerrar') cierraComp();
+        else if (a === 'tapa') { ccTapa = e.target.checked; try { localStorage.setItem('simu-comprueba-tapa', ccTapa ? '1' : '0'); } catch (x) { /* sin almacenamiento */ } tapa(ccTapa); }
+      });
+      cc.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('comp-in')) { e.preventDefault(); compruebaComp(); } else if (e.key === 'Escape') { cierraComp(); btnC.focus(); } });
+      const z = zonaTapa()[0]; if (z) z.before(cc); else (layout() || document.querySelector('.wrap'))?.before(cc);
+      tapa(ccTapa); btnC.setAttribute('aria-pressed', 'true'); cc.querySelector('.comp-in').focus();
+    }
+    function compruebaComp(texto) {
+      if (!cc) abreComp();
+      const inp = cc.querySelector('.comp-in'); if (texto !== undefined) inp.value = texto;
+      const m = compara(inp.value), nota = cc.querySelector('.prac-nota');
+      inp.classList.remove('bien', 'mal'); if (m.tipo !== 'vacio') inp.classList.add(m.tipo === 'bien' ? 'bien' : 'mal');
+      nota.hidden = false; nota.className = 'prac-nota ' + (m.tipo === 'bien' ? 'bien' : 'mal'); nota.textContent = MENSAJES[m.tipo](m);
+      return m;
+    }
+    btnC.addEventListener('click', () => (cc ? cierraComp() : abreComp()));
+    window.ComprobarApp = { abre: abreComp, cierra: cierraComp, comprueba: compruebaComp, compara, candidatos, get abierto() { return !!cc; } };
     btn.addEventListener('click', () => activa(!activo));
     const hash = /[#&]practica=([^&]+)/.exec(location.hash);
     if (hash && !recarga && !window.name) { history.replaceState(null, '', location.pathname + location.search); activa(true); if (!abreCodigo(decodeURIComponent(hash[1]))) nuevo(); }
@@ -375,7 +482,7 @@ ${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>With this data t
         const n = nombre(x); filas.push(x.tagName === 'TEXTAREA' || v.includes('\n') ? `<li>${n ? esc(n) + ':' : ''}<pre>${esc(v)}</pre></li>` : `<li>${n ? esc(n) + ' = ' : ''}<b>${esc(v)}</b></li>`);
         if (filas.length >= 16) break;
       }
-      return filas.length ? `With these data, work out what is asked:<ul class="ex-datos">${filas.join('')}</ul>` : '';
+      return filas.length ? `Avec ces données, calculez ce qui est demandé :<ul class="ex-datos">${filas.join('')}</ul>` : '';
     }
     const exporta = (c) => {
       if (!abreCodigo(c)) return null;
@@ -385,6 +492,6 @@ ${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>With this data t
     const respuestas = () => [...(card?.querySelectorAll('.prac-in') || [])].map((inp) => { const p = preguntas[+inp.dataset.p], e = esperado(p); return p.tipo === 'texto' ? e[0] : e[+inp.dataset.k].t; });
     return (window.PracticaApp = { activa, nuevo, abreCodigo, exporta, respuestas, get codigo() { return codigoDe(nivel, semilla); }, get nivel() { return nivel; }, get activo() { return activo; }, get preguntas() { return preguntas; } });
   }
-  return { monta, CONF, numeros, leeAlumno, otroValor, rngDe, codigoDe, leeCodigo, get nivel() { return nivelAhora; } };
+  return { monta, CONF, numeros, leeAlumno, tolerancia, otroValor, rngDe, codigoDe, leeCodigo, get nivel() { return nivelAhora; } };
 })();
 
