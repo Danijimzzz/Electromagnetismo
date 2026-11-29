@@ -82,9 +82,11 @@
   const COL = ['--accent', '#2e86c1', '#d35400', '#27ae60', '#c0392b', '#7f8c8d'];
   function dibuja() {
     const card = $('#geo-card'), M = sol && sol.M;
-    const ok = sol && sol.tipo !== 'PARAM' && sol.n === 2 && M && M.flat().every(Number.isFinite);
+    const ok = sol && sol.tipo !== 'PARAM' && (sol.n === 2 || sol.n === 3) && M && M.flat().every(Number.isFinite);
     card.hidden = !ok;
     if (!ok) return;
+    $('#geo').setAttribute('aria-label', sol.n === 3 ? 'Los planos del sistema en el espacio' : 'Las rectas del sistema en el plano');
+    if (sol.n === 3) return dibuja3();
     const cv = $('#geo'), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -122,6 +124,67 @@
     const geo = sol.pasos.find((p) => p.geo);
     $('#geo-nota').innerHTML = `${M.map((_, i) => `<span style="color:${COL[i % COL.length].startsWith('--') ? v(COL[i % COL.length]) : COL[i % COL.length]}">━ (${i + 1})</span>`).join(' &nbsp;')}${geo ? ' &nbsp;' + geo.html.replace(/^Cada ecuación[^.]*\. /, '') : ''}${sol.mc ? ' El punto gris es la solución por mínimos cuadrados.' : ''}`;
   }
+  /* ---------- Los planos (tres incógnitas) ---------- */
+  // cada ecuación a x + b y + c z = d es un plano, recortado por una caja alrededor de la solución; se gira arrastrando
+  const giro = { az: 0.75, el: 0.5 };
+  function dibuja3() {
+    const M = sol.M, num = (q) => Number(q.re.n) / Number(q.re.d), cv = $('#geo'), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cs = getComputedStyle(document.documentElement), v = (k) => cs.getPropertyValue(k).trim(), color = (i) => (COL[i % COL.length].startsWith('--') ? v(COL[i % COL.length]) : COL[i % COL.length]);
+    g.fillStyle = v('--panel'); g.fillRect(0, 0, W, H);
+    // centro: la solución (o un punto de ella); la caja llega hasta los planos que no pasan por ahí
+    const c = sol.tipo === 'SCD' || sol.tipo === 'SCI' ? sol.sol.map((q) => num(q.c)) : sol.mc ? sol.mc.x.map(num) : [0, 0, 0];
+    const dist = (f) => { const nn = Math.hypot(f[0], f[1], f[2]); return nn ? Math.abs(f[0] * c[0] + f[1] * c[1] + f[2] * c[2] - f[3]) / nn : 0; };
+    const L = Math.max(2, Math.max(...c.map(Math.abs)) * 0.8, ...M.map((f) => dist(f) * 1.5));
+    const sa = Math.sin(giro.az), ca = Math.cos(giro.az), se = Math.sin(giro.el), ce = Math.cos(giro.el), S = (Math.min(W, H) * 0.34) / L;
+    // punto del espacio → [x pantalla, y pantalla, profundidad]
+    const P = (p) => { const x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2], X1 = x * ca - y * sa, Y1 = x * sa + y * ca; return [W / 2 + X1 * S, H / 2 - (z * ce + Y1 * se) * S, Y1 * ce - z * se]; };
+    const cor = [];
+    for (let i = 0; i < 8; i++) cor.push([c[0] + (i & 1 ? L : -L), c[1] + (i & 2 ? L : -L), c[2] + (i & 4 ? L : -L)]);
+    const aristas = [];
+    for (let i = 0; i < 8; i++) for (const b of [1, 2, 4]) if (!(i & b)) aristas.push([cor[i], cor[i | b]]);
+    // polígono de cada plano dentro de la caja
+    const polis = [];
+    M.forEach((f, i) => {
+      const pts = [];
+      for (const [p, q] of aristas) {
+        const fp = f[0] * p[0] + f[1] * p[1] + f[2] * p[2] - f[3], fq = f[0] * q[0] + f[1] * q[1] + f[2] * q[2] - f[3];
+        if (fp === fq || fp * fq > 0) continue;
+        const t = fp / (fp - fq), r = [0, 1, 2].map((k) => p[k] + t * (q[k] - p[k]));
+        if (!pts.some((o) => Math.hypot(o[0] - r[0], o[1] - r[1], o[2] - r[2]) < 1e-9 * L)) pts.push(r);
+      }
+      if (pts.length < 3) return;
+      const m = [0, 1, 2].map((k) => pts.reduce((a, o) => a + o[k], 0) / pts.length), n = f.slice(0, 3), nn = Math.hypot(...n);
+      const e = Math.abs(n[0]) < Math.abs(n[1]) && Math.abs(n[0]) < Math.abs(n[2]) ? [1, 0, 0] : Math.abs(n[1]) < Math.abs(n[2]) ? [0, 1, 0] : [0, 0, 1];
+      const cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], u0 = cr(n, e), un = Math.hypot(...u0), u = u0.map((x) => x / un), w = cr(n, u).map((x) => x / nn);
+      const ang = (o) => { const d = [0, 1, 2].map((k) => o[k] - m[k]); return Math.atan2(d[0] * w[0] + d[1] * w[1] + d[2] * w[2], d[0] * u[0] + d[1] * u[1] + d[2] * u[2]); };
+      pts.sort((a, b) => ang(a) - ang(b));
+      const q = pts.map(P);
+      polis.push({ i, q, prof: q.reduce((a, o) => a + o[2], 0) / q.length });
+    });
+    g.strokeStyle = v('--line'); g.lineWidth = 1;
+    for (const [p, q] of aristas) { const a = P(p), b = P(q); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+    polis.sort((a, b) => b.prof - a.prof);
+    for (const { i, q } of polis) {
+      g.beginPath(); q.forEach((o, k) => (k ? g.lineTo(o[0], o[1]) : g.moveTo(o[0], o[1]))); g.closePath();
+      g.globalAlpha = 0.26; g.fillStyle = color(i); g.fill(); g.globalAlpha = 1; g.strokeStyle = color(i); g.lineWidth = 1.6; g.stroke();
+    }
+    // la solución: un punto, o la recta si hay un parámetro libre
+    if (sol.tipo === 'SCI' && sol.param.length === 1) {
+      const dir = sol.sol.map((q) => (q.t.length ? num(q.t[0][0]) : 0)), sm = Math.max(...dir.map(Math.abs)) || 1, a = c.map((x, k) => x - (dir[k] / sm) * L), b = c.map((x, k) => x + (dir[k] / sm) * L), pa = P(a), pb = P(b);
+      g.strokeStyle = v('--ink'); g.lineWidth = 3; g.beginPath(); g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); g.stroke();
+    }
+    const punto = (p, col) => { const o = P(p); g.fillStyle = col; g.strokeStyle = v('--panel'); g.lineWidth = 2; g.beginPath(); g.arc(o[0], o[1], 5.5, 0, 2 * Math.PI); g.fill(); g.stroke(); };
+    if (sol.tipo === 'SCD') punto(c, v('--ink'));
+    if (sol.mc) punto(sol.mc.x.map(num), v('--muted'));
+    const geo = sol.pasos.find((p) => p.geo);
+    $('#geo-nota').innerHTML = `${M.map((_, i) => `<span style="color:${color(i)}">▰ (${i + 1})</span>`).join(' &nbsp;')}${geo ? ' &nbsp;' + geo.html.replace(/^Cada ecuación[^.]*\. /, '') : ''}${sol.mc ? ' El punto gris es la solución por mínimos cuadrados.' : ''} Arrastra para girar el dibujo.`;
+  }
+  { let d = null; const cv = $('#geo');
+    cv.addEventListener('pointerdown', (e) => { if (sol && sol.n === 3) { d = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); } });
+    cv.addEventListener('pointermove', (e) => { if (!d) return; giro.az -= (e.clientX - d.x) * 0.01; giro.el = Math.max(-1.45, Math.min(1.45, giro.el + (e.clientY - d.y) * 0.01)); d = { x: e.clientX, y: e.clientY }; dibuja(); });
+    cv.addEventListener('pointerup', () => { d = null; }); cv.addEventListener('pointercancel', () => { d = null; }); }
   window.addEventListener('resize', () => { if (sol) dibuja(); });
   new MutationObserver(() => { if (sol) dibuja(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 

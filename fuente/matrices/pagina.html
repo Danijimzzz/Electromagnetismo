@@ -37,7 +37,7 @@
     </div>
     <div class="editor" id="ed-A"></div>
     <div class="editor" id="ed-B"></div>
-    <p class="nota">Escribe enteros, fracciones (3/4), decimales (0,25) o complejos (2−3i, (1+i)/2), y también cuentas que den una fracción exacta, como sqrt(4), e^(iπ) o cos(π): se calculan y se enseña el valor leído. También puedes usar un parámetro, como k, 2k − 1 o a^2, para discutir el rango, el determinante o la inversa según su valor. Con Tab pasas a la casilla siguiente.</p>
+    <p class="nota">Escribe enteros, fracciones (3/4), decimales (0,25) o complejos (2−3i, (1+i)/2), y también cuentas que den una fracción exacta, como sqrt(4), e^(iπ) o cos(π): se calculan y se enseña el valor leído. También puedes usar un parámetro, como k, 2k − 1 o a^2, para discutir el rango, el determinante o la inversa según su valor, o para sacar los valores propios en función de k. Con Tab pasas a la casilla siguiente.</p>
     <p class="error" id="error" hidden></p>
   </div>
   <div>
@@ -63,6 +63,8 @@
   <p>Cuando un valor propio no es racional, como (1 ± √5)/2, sus vectores propios se dan con cuatro cifras y, en las matrices 2 × 2, también con radicales.</p>
   <h2>Con un parámetro</h2>
   <p>Cuando la matriz lleva una letra (k, a, m…), el determinante es un polinomio en ella. Sus raíces son los valores en los que A deja de tener inversa y el rango baja. Para el rango se busca el menor de mayor orden que no es 0 para casi todos los valores; el rango solo baja cuando todos los menores de ese orden se anulan a la vez, y en cada uno de esos valores se sustituye y se escalona.</p>
+  <h2>Valores propios con un parámetro</h2>
+  <p>Se calcula |λI − A| como polinomio en λ y en el parámetro y se factoriza: cada factor λ = αk + β o λ = constante es un valor propio; si queda un factor de segundo grado, su fórmula lleva √Δ(k) y se dice cuándo son reales. Los valores de k en los que dos coinciden se sustituyen y se estudia si A sigue siendo diagonalizable (si el valor repetido tiene tantos vectores propios como su multiplicidad).</p>
   <h2>Ecuaciones matriciales y LU</h2>
   <p>En A·X = B se despeja multiplicando por A<sup>−1</sup> por la izquierda, X = A<sup>−1</sup>·B, y en X·A = B por la derecha, X = B·A<sup>−1</sup>: el orden importa porque el producto de matrices no es conmutativo. La descomposición A = L·U guarda la eliminación de Gauss: U es la matriz escalonada y L, triangular inferior con unos en la diagonal, los multiplicadores de cada paso.</p>
 </section>

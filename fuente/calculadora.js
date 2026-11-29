@@ -129,7 +129,7 @@ const Calculadora = (() => {
       const color = col[s.color] || s.color || col['--ink'];
       g.strokeStyle = color; g.fillStyle = color; g.lineWidth = s.grosor || 2.4;
       g.setLineDash(s.discontinua ? [6, 4] : []);
-      if (s.tipo === 'puntos') for (const [x, y] of s.pts) { g.beginPath(); g.arc(X(x), Y(y), s.radio || 4, 0, 2 * Math.PI); g.fill(); }
+      if (s.tipo === 'puntos') for (const [x, y] of s.pts) { g.beginPath(); g.arc(X(x), Y(y), s.radio || 4, 0, 2 * Math.PI); if (s.hueco) { g.save(); g.fillStyle = col['--panel'] || '#fff'; g.fill(); g.restore(); g.lineWidth = 2; g.stroke(); } else g.fill(); }
       else if (s.tipo === 'barras') {
         const an = s.ancho ?? (s.pts.length > 1 ? Math.abs(s.pts[1][0] - s.pts[0][0]) * 0.7 : 1);
         for (const [x, y] of s.pts) { const a = X(x - an / 2), b = X(x + an / 2), base = Y(Math.max(y0, Math.min(0, y1))); g.globalAlpha = s.alfa ?? 0.85; g.fillRect(a + (s.desplaza || 0), Math.min(Y(y), base), b - a, Math.abs(base - Y(y))); g.globalAlpha = 1; }
@@ -155,7 +155,7 @@ const Calculadora = (() => {
     return [cero && a >= 0 ? 0 : a - m, cero && b <= 0 ? 0 : b + m];
   };
   // colores de la página para grafica()
-  const colores = (extra = []) => { const cs = getComputedStyle(document.documentElement), col = {}; for (const k of ['--ink', '--muted', '--line', '--accent', '--serie-1', '--serie-2', '--serie-3', ...extra]) col[k] = cs.getPropertyValue(k).trim(); return col; };
+  const colores = (extra = []) => { const cs = getComputedStyle(document.documentElement), col = {}; for (const k of ['--ink', '--muted', '--line', '--accent', '--panel', '--serie-1', '--serie-2', '--serie-3', ...extra]) col[k] = cs.getPropertyValue(k).trim(); return col; };
 
 
   // los puntos de las series de una gráfica como tabla (serie, x, y) para «Copiar datos»

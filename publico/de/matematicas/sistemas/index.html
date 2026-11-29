@@ -261,7 +261,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
   canvas { max-height:9cm; object-fit:contain }
   .cvwrap { height:9cm !important; min-height:0 !important }
   .enun-bloque { border:0 !important; border-left:2pt solid var(--accent) !important; background:none !important; padding:0 0 0 12pt !important; margin:0 0 12pt !important; break-inside:avoid }
-}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/matematicas/sistemas/\00a0·\00a0v0.3"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
+}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/matematicas/sistemas/\00a0·\00a0v0.4"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
 <style>
 :root { --ancho-etiqueta: auto; --ancho-valor: minmax(0, 1fr); }
 .editor { margin-top: 12px }
@@ -352,7 +352,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
       <label for="vars">Unbekannte <small>(optional)</small></label><input id="vars" class="in" placeholder="x, y, z" autocomplete="off" spellcheck="false">
     </div>
     <div class="editor" id="ed"></div>
-    <p class="nota">Schreibe ganze Zahlen, Brüche (3/4), Dezimalzahlen (0,25) oder komplexe Zahlen (2−3i, (1+i)/2). Kommt eine Unbekannte in einer Gleichung nicht vor, ist ihr Koeffizient 0. Mit einem Buchstaben wie k oder a in einer Zelle wird das System je nach seinem Wert diskutiert.</p>
+    <p class="nota">Schreibe ganze Zahlen, Brüche (3/4), Dezimalzahlen (0,25) oder komplexe Zahlen (2−3i, (1+i)/2). Kommt eine Unbekannte in einer Gleichung nicht vor, ist ihr Koeffizient 0. Steht in einer Zelle ein Buchstabe wie k oder a, wird das System nach dessen Wert diskutiert; bei zwei Buchstaben (a und b) nach den Werten beider.</p>
     <details class="texto" id="texto-d"><summary>Die Gleichungen als Text schreiben</summary>
       <textarea id="texto" class="in" rows="4" spellcheck="false" placeholder="2x + y − z = 8&#10;−3x − y + 2z = −11&#10;−2x + y + 2z = −3"></textarea>
       <button class="btn" type="button" id="usar-texto">In die Tabelle übertragen</button> <span class="nota" id="texto-err"></span>
@@ -379,12 +379,21 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
   <p class="f m">$x_i = {|A_i|}/{|A|}$, &ensp; $A_i$ = A mit der durch b ersetzten Spalte i</p>
   <h2>Mit einem Parameter</h2>
   <p>Trägt ein Koeffizient einen Buchstaben, wie k, hängt der Typ des Systems von seinem Wert ab. Bei einem quadratischen System berechnet man |A|: Für die Werte mit |A| ≠ 0 ist es eindeutig lösbar, und jeder Wert, der |A| zum Verschwinden bringt, wird eingesetzt und separat mit Rouché-Frobenius untersucht. Ist es nicht quadratisch, sucht man die Werte, bei denen gleichzeitig alle Unterdeterminanten der Rangordnung verschwinden.</p>
+  <h2>Mit zwei Parametern</h2>
+  <p>Bei zwei Buchstaben, zum Beispiel a und b, muss das System quadratisch sein. |A| wird als Polynom in a und b berechnet und faktorisiert: Jeder Faktor, der verschwindet (eine Gerade wie a = 1, eine Beziehung wie a = b + 1 oder eine Kurve wie ab = 2), ist ein eigener Fall. Außerhalb davon ist |A| ≠ 0 und das System nach Cramer eindeutig lösbar; in jedem Fall wird eingesetzt und der Rest diskutiert, der nun nur noch von einem Buchstaben abhängt. Auf einer Kurve wird der Rang an einem ihrer Punkte geprüft, der nicht auf den anderen liegt.</p>
   <h2>Geometrische Deutung und kleinste Quadrate</h2>
-  <p>Mit zwei Unbekannten ist jede Gleichung eine Gerade: Eindeutig lösbar heißt, dass sie sich in einem Punkt schneiden, unterbestimmt, dass sie zusammenfallen, und unlösbar, dass sie keinen gemeinsamen Punkt haben. Mit drei Unbekannten sind es Ebenen, die sich in einem Punkt, in einer Geraden (einem Ebenenbüschel) schneiden oder keinen gemeinsamen Punkt haben können (parallele Ebenen oder ein Prisma). Ist ein System mit mehr Gleichungen als Unbekannten unlösbar, ist die Lösung nach der Methode der kleinsten Quadrate diejenige, die die Summe der Fehlerquadrate minimiert: Sie ergibt sich aus A<sup>t</sup>A x = A<sup>t</sup>b, wie die Regressionsgerade.</p>
+  <p>Bei zwei Unbekannten ist jede Gleichung eine Gerade: eindeutig lösbar heißt, sie schneiden sich in einem Punkt, unterbestimmt, dass sie zusammenfallen, und unlösbar, dass sie keinen gemeinsamen Punkt haben. Bei drei Unbekannten sind es Ebenen (durch einen Quader begrenzt gezeichnet und durch Ziehen drehbar), die sich in einem Punkt, in einer Geraden (ein Ebenenbüschel) schneiden oder keinen gemeinsamen Punkt haben können (parallele Ebenen oder ein Prisma). Ist ein System mit mehr Gleichungen als Unbekannten unlösbar, ist die Lösung nach kleinsten Quadraten diejenige, die die Summe der Fehlerquadrate am kleinsten macht: Sie ergibt sich aus A<sup>t</sup>A x = A<sup>t</sup>b, wie die Regressionsgerade.</p>
   <h2>Additions-, Gleichsetzungs- und Einsetzungsverfahren</h2>
   <p>Das sind die klassischen Verfahren für Systeme mit 2 oder 3 Gleichungen. <b>Additionsverfahren</b>: Man multipliziert zwei Gleichungen mit passenden Zahlen und subtrahiert sie, sodass eine Unbekannte verschwindet. <b>Gleichsetzungsverfahren</b>: Man löst in allen Gleichungen nach derselben Unbekannten auf und setzt die Ausdrücke gleich. <b>Einsetzungsverfahren</b>: Man löst eine Gleichung nach einer Unbekannten auf und setzt sie in die anderen ein. Jeder Schritt lässt ein System mit einer Unbekannten weniger zurück; am Ende geht man zurück, um die zurückgestellten zu berechnen.</p>
   <h2>Mit komplexen Zahlen</h2>
   <p>Alles Obige gilt genauso mit komplexen Koeffizienten, etwa beim Aufstellen der Maschengleichungen eines Wechselstromkreises mit Impedanzen Z = R + jX: Die Pivots werden als komplexe Zahlen dividiert, und das Ergebnis erscheint in kartesischer Form.</p>
+</section>
+<section class="limites" aria-label="Grenzen dieses Werkzeugs">
+<h2>Grenzen dieses Werkzeugs</h2>
+<ul>
+<li>Bei zwei Parametern muss das System quadratisch sein (bis 4 × 4) und |A| darf nicht für alle Werte 0 sein. Nur |A| wird in Faktoren in a, in b, der Form a = αb + β und den Rest zerlegt; ergibt ein Faktor eine Kurve (wie ab = 2), wird der Rang an einem rationalen Punkt von ihr geprüft, und nicht rationale Wurzeln werden nicht eingesetzt.</li>
+<li>Die Zeichnung der Ebenen gibt es nur für Systeme mit drei Unbekannten, reellen Koeffizienten und ohne Buchstaben.</li>
+</ul>
 </section>
 <section class="preguntas" aria-label="Häufige Fragen">
 <h2>Häufige Fragen</h2>
@@ -404,7 +413,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 </body>
 <script>
 const Pagina = { carpeta: 'sistemas', guarda: 'sistemas-v1' };
-const Version = (() => { const registros = {"web":[{"v":"1.32"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.3"}],"markowitz":[{"v":"0.4"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.3"}],"series":[{"v":"0.5"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.3"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.1"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.3"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.3"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.3"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.3"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.2"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.2"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.3"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.3"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.4"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.5"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.3"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.3"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.3"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.3"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.3"}],"sistemas":[{"v":"0.3"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.4"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.4"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
+const Version = (() => { const registros = {"web":[{"v":"1.33"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.3"}],"markowitz":[{"v":"0.4"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.3"}],"series":[{"v":"0.5"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.3"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.2"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.3"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.3"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.3"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.3"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.2"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.3"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.3"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.3"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.4"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.5"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.3"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.4"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.3"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.4"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.4"}],"sistemas":[{"v":"0.4"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.4"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.4"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
 
 </script>
 <script src="../../../js/de/herramienta.de.74e911cb.js"></script>
@@ -414,7 +423,8 @@ const Version = (() => { const registros = {"web":[{"v":"1.32"}],"control":[{"v"
 <script src="../../../js/de/compartir.de.1748c159.js"></script>
 <script src="../../../js/de/matematicas-algebra.de.367a63a6.js"></script>
 <script src="../../../js/de/matematicas-parametro.de.5f590d7e.js"></script>
-<script src="../../../js/de/sistemas-calculo.de.fc0583b8.js"></script>
+<script src="../../../js/de/matematicas-parametro2.de.e184cb29.js"></script>
+<script src="../../../js/de/sistemas-calculo.de.5f45b1b8.js"></script>
 <script>
 (() => {
   const { $, esc, copia } = Herramienta;
@@ -489,9 +499,11 @@ const Version = (() => { const registros = {"web":[{"v":"1.32"}],"control":[{"v"
   const COL = ['--accent', '#2e86c1', '#d35400', '#27ae60', '#c0392b', '#7f8c8d'];
   function dibuja() {
     const card = $('#geo-card'), M = sol && sol.M;
-    const ok = sol && sol.tipo !== 'PARAM' && sol.n === 2 && M && M.flat().every(Number.isFinite);
+    const ok = sol && sol.tipo !== 'PARAM' && (sol.n === 2 || sol.n === 3) && M && M.flat().every(Number.isFinite);
     card.hidden = !ok;
     if (!ok) return;
+    $('#geo').setAttribute('aria-label', sol.n === 3 ? 'Die Ebenen des Systems im Raum' : 'Die Geraden des Systems in der Ebene');
+    if (sol.n === 3) return dibuja3();
     const cv = $('#geo'), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -526,6 +538,61 @@ const Version = (() => { const registros = {"web":[{"v":"1.32"}],"control":[{"v"
     const geo = sol.pasos.find((p) => p.geo);
     $('#geo-nota').innerHTML = `${M.map((_, i) => `<span style="color:${COL[i % COL.length].startsWith('--') ? v(COL[i % COL.length]) : COL[i % COL.length]}">━ (${i + 1})</span>`).join(' &nbsp;')}${geo ? ' &nbsp;' + geo.html.replace(/^Cada ecuación[^.]*\. /, '') : ''}${sol.mc ? ' Der graue Punkt ist die Lösung nach kleinsten Quadraten.' : ''}`;
   }
+  const giro = { az: 0.75, el: 0.5 };
+  function dibuja3() {
+    const M = sol.M, num = (q) => Number(q.re.n) / Number(q.re.d), cv = $('#geo'), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cs = getComputedStyle(document.documentElement), v = (k) => cs.getPropertyValue(k).trim(), color = (i) => (COL[i % COL.length].startsWith('--') ? v(COL[i % COL.length]) : COL[i % COL.length]);
+    g.fillStyle = v('--panel'); g.fillRect(0, 0, W, H);
+    const c = sol.tipo === 'SCD' || sol.tipo === 'SCI' ? sol.sol.map((q) => num(q.c)) : sol.mc ? sol.mc.x.map(num) : [0, 0, 0];
+    const dist = (f) => { const nn = Math.hypot(f[0], f[1], f[2]); return nn ? Math.abs(f[0] * c[0] + f[1] * c[1] + f[2] * c[2] - f[3]) / nn : 0; };
+    const L = Math.max(2, Math.max(...c.map(Math.abs)) * 0.8, ...M.map((f) => dist(f) * 1.5));
+    const sa = Math.sin(giro.az), ca = Math.cos(giro.az), se = Math.sin(giro.el), ce = Math.cos(giro.el), S = (Math.min(W, H) * 0.34) / L;
+    const P = (p) => { const x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2], X1 = x * ca - y * sa, Y1 = x * sa + y * ca; return [W / 2 + X1 * S, H / 2 - (z * ce + Y1 * se) * S, Y1 * ce - z * se]; };
+    const cor = [];
+    for (let i = 0; i < 8; i++) cor.push([c[0] + (i & 1 ? L : -L), c[1] + (i & 2 ? L : -L), c[2] + (i & 4 ? L : -L)]);
+    const aristas = [];
+    for (let i = 0; i < 8; i++) for (const b of [1, 2, 4]) if (!(i & b)) aristas.push([cor[i], cor[i | b]]);
+    const polis = [];
+    M.forEach((f, i) => {
+      const pts = [];
+      for (const [p, q] of aristas) {
+        const fp = f[0] * p[0] + f[1] * p[1] + f[2] * p[2] - f[3], fq = f[0] * q[0] + f[1] * q[1] + f[2] * q[2] - f[3];
+        if (fp === fq || fp * fq > 0) continue;
+        const t = fp / (fp - fq), r = [0, 1, 2].map((k) => p[k] + t * (q[k] - p[k]));
+        if (!pts.some((o) => Math.hypot(o[0] - r[0], o[1] - r[1], o[2] - r[2]) < 1e-9 * L)) pts.push(r);
+      }
+      if (pts.length < 3) return;
+      const m = [0, 1, 2].map((k) => pts.reduce((a, o) => a + o[k], 0) / pts.length), n = f.slice(0, 3), nn = Math.hypot(...n);
+      const e = Math.abs(n[0]) < Math.abs(n[1]) && Math.abs(n[0]) < Math.abs(n[2]) ? [1, 0, 0] : Math.abs(n[1]) < Math.abs(n[2]) ? [0, 1, 0] : [0, 0, 1];
+      const cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], u0 = cr(n, e), un = Math.hypot(...u0), u = u0.map((x) => x / un), w = cr(n, u).map((x) => x / nn);
+      const ang = (o) => { const d = [0, 1, 2].map((k) => o[k] - m[k]); return Math.atan2(d[0] * w[0] + d[1] * w[1] + d[2] * w[2], d[0] * u[0] + d[1] * u[1] + d[2] * u[2]); };
+      pts.sort((a, b) => ang(a) - ang(b));
+      const q = pts.map(P);
+      polis.push({ i, q, prof: q.reduce((a, o) => a + o[2], 0) / q.length });
+    });
+    g.strokeStyle = v('--line'); g.lineWidth = 1;
+    for (const [p, q] of aristas) { const a = P(p), b = P(q); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+    polis.sort((a, b) => b.prof - a.prof);
+    for (const { i, q } of polis) {
+      g.beginPath(); q.forEach((o, k) => (k ? g.lineTo(o[0], o[1]) : g.moveTo(o[0], o[1]))); g.closePath();
+      g.globalAlpha = 0.26; g.fillStyle = color(i); g.fill(); g.globalAlpha = 1; g.strokeStyle = color(i); g.lineWidth = 1.6; g.stroke();
+    }
+    if (sol.tipo === 'SCI' && sol.param.length === 1) {
+      const dir = sol.sol.map((q) => (q.t.length ? num(q.t[0][0]) : 0)), sm = Math.max(...dir.map(Math.abs)) || 1, a = c.map((x, k) => x - (dir[k] / sm) * L), b = c.map((x, k) => x + (dir[k] / sm) * L), pa = P(a), pb = P(b);
+      g.strokeStyle = v('--ink'); g.lineWidth = 3; g.beginPath(); g.moveTo(pa[0], pa[1]); g.lineTo(pb[0], pb[1]); g.stroke();
+    }
+    const punto = (p, col) => { const o = P(p); g.fillStyle = col; g.strokeStyle = v('--panel'); g.lineWidth = 2; g.beginPath(); g.arc(o[0], o[1], 5.5, 0, 2 * Math.PI); g.fill(); g.stroke(); };
+    if (sol.tipo === 'SCD') punto(c, v('--ink'));
+    if (sol.mc) punto(sol.mc.x.map(num), v('--muted'));
+    const geo = sol.pasos.find((p) => p.geo);
+    $('#geo-nota').innerHTML = `${M.map((_, i) => `<span style="color:${color(i)}">▰ (${i + 1})</span>`).join(' &nbsp;')}${geo ? ' &nbsp;' + geo.html.replace(/^Cada ecuación[^.]*\. /, '') : ''}${sol.mc ? ' Der graue Punkt ist die Lösung nach kleinsten Quadraten.' : ''} Ziehe, um die Zeichnung zu drehen.`;
+  }
+  { let d = null; const cv = $('#geo');
+    cv.addEventListener('pointerdown', (e) => { if (sol && sol.n === 3) { d = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); } });
+    cv.addEventListener('pointermove', (e) => { if (!d) return; giro.az -= (e.clientX - d.x) * 0.01; giro.el = Math.max(-1.45, Math.min(1.45, giro.el + (e.clientY - d.y) * 0.01)); d = { x: e.clientX, y: e.clientY }; dibuja(); });
+    cv.addEventListener('pointerup', () => { d = null; }); cv.addEventListener('pointercancel', () => { d = null; }); }
   window.addEventListener('resize', () => { if (sol) dibuja(); });
   new MutationObserver(() => { if (sol) dibuja(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 

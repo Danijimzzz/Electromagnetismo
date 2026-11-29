@@ -261,7 +261,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
   canvas { max-height:9cm; object-fit:contain }
   .cvwrap { height:9cm !important; min-height:0 !important }
   .enun-bloque { border:0 !important; border-left:2pt solid var(--accent) !important; background:none !important; padding:0 0 0 12pt !important; margin:0 0 12pt !important; break-inside:avoid }
-}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/matematicas/fourier/\00a0·\00a0v0.3"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
+}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/matematicas/fourier/\00a0·\00a0v0.4"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
 <style>
 :root {
   --z1: #2a5db5; --z2: #c2410c; --z3: #6b3fa0; --peso: #c2412a; --normal: #1d7a3e; --roz: #b0700a; --fuerza: #6b3fa0; --tension: #2a5db5; --cuerpo: #c9d3e0; --suelo: #8a96a3 }
@@ -355,8 +355,9 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
       <canvas id="grafica" aria-label="Diagramm der periodischen Funktion und der Partialsumme ihrer Fourier-Reihe"></canvas>
       <div class="masc"><label for="armonicos">Summierte Harmonische: <b id="vk">1</b></label><input type="range" id="armonicos" min="1" max="10" step="1" value="10"><button class="btn" id="animar" type="button">▶ Harmonische summieren</button></div>
       <p class="nota" id="leyenda"></p>
+      <div class="masc"><label for="esp-modo">Spektrum</label><select id="esp-modo" class="in"><option value="uni">Einseitig: Aₙ, n ≥ 0</option><option value="bi">Zweiseitig: |cₙ|, n von −N bis N</option></select></div>
       <canvas id="espectro" aria-label="Spektrum: Amplitude jeder Harmonischen"></canvas>
-      <p class="nota">Spektrum: die Amplitude jeder Harmonischen, √(aₙ² + bₙ²); der Balken 0 ist der Mittelwert a₀/2.</p>
+      <p class="nota">Spektrum: die Amplitude jeder Harmonischen, √(aₙ² + bₙ²); der Balken 0 ist der Mittelwert a₀/2. Im zweiseitigen ist jeder Balken |cₙ| = Aₙ/2 und er ist symmetrisch, weil c₋ₙ die Konjugierte von cₙ ist.</p>
       <canvas id="fase" aria-label="Phasenspektrum: Winkel jeder Harmonischen"></canvas>
       <p class="nota">Phase: der Winkel φₙ jeder Harmonischen, mit f ∼ a₀/2 + Σ Aₙ cos(n ω₀ x + φₙ); er ist das Argument von cₙ in der komplexen Form. Es werden nur die Harmonischen mit von null verschiedener Amplitude gezeichnet.</p></div>
     <div class="card pasos"><h2>Herleitung</h2><ol id="pasos"></ol></div>
@@ -383,7 +384,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
   <h2>Komplexe Form und Amplituden-Phasen-Form</h2>
   <p class="m">Mit $e^{iθ} = cos θ + i sin θ$ schreibt sich die Reihe mit Exponentialfunktionen, wie man sie in der Signalverarbeitung verwendet:</p>
   <p class="f m">$f(x) ∼ Σ_{n=−∞}^{∞} c_n e^{i n ω_0 x}$, &ensp; $c_n = {1}/{T} ∫_T f(x) e^{−i n ω_0 x} dx = {a_n − i b_n}/{2}$</p>
-  <p class="m">und $c_{−n}$ ist das Konjugierte von $c_n$, wenn f reell ist. Fasst man Sinus und Kosinus jeder Harmonischen zusammen, ergibt sich auch $f(x) ∼ {a_0}/{2} + Σ A_n cos(n ω_0 x + φ_n)$, mit der Amplitude $A_n = √(a_n^2 + b_n^2) = 2|c_n|$ und der Phase $φ_n$: Die $A_n$ sind die Balken des Spektrums.</p>
+  <p class="m">und $c_{−n}$ ist die Konjugierte von $c_n$, wenn f reell ist: Das zweiseitige Amplitudenspektrum $|c_n|$ ist symmetrisch und das Phasenspektrum ungerade ($φ_{−n} = −φ_n$). Fasst man Sinus und Kosinus jeder Harmonischen zusammen, ergibt sich auch $f(x) ∼ {a_0}/{2} + Σ A_n cos(n ω_0 x + φ_n)$ mit Amplitude $A_n = √(a_n^2 + b_n^2) = 2|c_n|$ und Phase $φ_n$: Die $A_n$ sind die Balken des Spektrums.</p>
   <h2>Weniger einfache allgemeine Glieder</h2>
   <p class="m">Es ergibt sich nicht immer $1/n$ oder $1/n^2$: Bei $|sin x|$ ist der Nenner $n^2 − 1$, und die Formel gilt ab n = 2 (der erste Koeffizient wird gesondert berechnet), bei $e^x$ erscheinen $n^2 + 1$ und sinh π, und bei einer Trapezwelle ergibt sich $sin(nπ/2)$, das 1, 0, −1, 0… durchläuft. Lassen die Abschnitte eine Lücke, wird dort f = 0 genommen.</p>
 </section>
@@ -405,7 +406,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 </body>
 <script>
 const Pagina = { carpeta: 'fourier', guarda: 'fourier-v1' };
-const Version = (() => { const registros = {"web":[{"v":"1.32"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.3"}],"markowitz":[{"v":"0.4"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.3"}],"series":[{"v":"0.5"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.3"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.1"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.3"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.3"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.3"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.3"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.2"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.2"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.3"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.3"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.4"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.5"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.3"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.3"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.3"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.3"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.3"}],"sistemas":[{"v":"0.3"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.4"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.4"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
+const Version = (() => { const registros = {"web":[{"v":"1.33"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.3"}],"markowitz":[{"v":"0.4"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.3"}],"series":[{"v":"0.5"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.3"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.2"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.3"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.3"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.3"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.3"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.2"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.3"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.3"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.3"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.4"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.5"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.3"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.4"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.3"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.4"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.4"}],"sistemas":[{"v":"0.4"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.4"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.4"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
 
 </script>
 <script src="../../../js/de/herramienta.de.74e911cb.js"></script>
@@ -414,7 +415,7 @@ const Version = (() => { const registros = {"web":[{"v":"1.32"}],"control":[{"v"
 <script src="../../../js/de/mates.de.d8fbdb94.js"></script>
 <script src="../../../js/de/compartir.de.1748c159.js"></script>
 <script src="../../../js/de/matematicas-expresion.de.b4869dee.js"></script>
-<script src="../../../js/de/fourier-calculo.de.4384a471.js"></script>
+<script src="../../../js/de/fourier-calculo.de.84730abe.js"></script>
 <script>
 (() => {
   const { $, esc, copia } = Herramienta;
@@ -555,35 +556,38 @@ const Version = (() => { const registros = {"web":[{"v":"1.32"}],"control":[{"v"
     g.fillStyle = col['--accent']; g.font = '600 13px "IBM Plex Sans", system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top';
     g.fillText(`S${sub(k)}(x)`, w - mR - 6, mT + 4);
   }
+  let bilateral = false;
+  const indices = (n) => (bilateral ? Array.from({ length: 2 * n + 1 }, (_, i) => i - n) : Array.from({ length: n + 1 }, (_, i) => i));
   function espectro() {
     const { g, w, h } = lienzo('#espectro');
     if (!sol) return;
-    const n = sol.N, A = [Math.abs(sol.an[0] / 2)]; for (let j = 1; j <= n; j++) A.push(Math.hypot(sol.an[j], sol.bn[j]));
-    const mx = Math.max(1e-12, ...A), mL = 40, mR = 10, mT = 14, mB = 22, ancho = (w - mL - mR) / (n + 1);
+    const n = sol.N, js = indices(n), A = js.map((j) => (bilateral ? (j === 0 ? Math.abs(sol.an[0] / 2) : sol.An[Math.abs(j)] / 2) : (j === 0 ? Math.abs(sol.an[0] / 2) : Math.hypot(sol.an[j], sol.bn[j]))));
+    const mx = Math.max(1e-12, ...A), mL = 40, mR = 10, mT = 14, mB = 22, ancho = (w - mL - mR) / js.length;
     const Y = (v) => h - mB - (v / mx) * (h - mT - mB);
     g.font = '11px "IBM Plex Sans", system-ui, sans-serif'; g.strokeStyle = col['--line']; g.fillStyle = col['--muted']; g.textAlign = 'right'; g.textBaseline = 'middle';
     for (const v of marcas(0, mx, 3)) { g.beginPath(); g.moveTo(mL, Y(v)); g.lineTo(w - mR, Y(v)); g.stroke(); g.fillText(txt(fH(v, 2)), mL - 5, Y(v)); }
-    A.forEach((v, j) => {
-      const x = mL + j * ancho + ancho * 0.18;
-      g.fillStyle = j <= k ? col['--accent'] : col['--line']; g.fillRect(x, Y(v), ancho * 0.64, h - mB - Y(v));
-      if (n <= 30 || j % 5 === 0) { g.fillStyle = col['--muted']; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(String(j), x + ancho * 0.32, h - mB + 4); }
+    A.forEach((v, i) => {
+      const j = js[i], x = mL + i * ancho + ancho * 0.18;
+      g.fillStyle = Math.abs(j) <= k ? col['--accent'] : col['--line']; g.fillRect(x, Y(v), ancho * 0.64, h - mB - Y(v));
+      if (js.length <= 31 || j % 5 === 0) { g.fillStyle = col['--muted']; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(String(j).replace('-', '−'), x + ancho * 0.32, h - mB + 4); }
     });
   }
   function fase() {
     const { g, w, h } = lienzo('#fase');
     if (!sol || !sol.fase) return;
-    const n = sol.N, A = sol.An, mx = Math.max(1e-12, ...A), mL = 40, mR = 10, mT = 14, mB = 22, ancho = (w - mL - mR) / (n + 1), PI = Math.PI;
+    const n = sol.N, A = sol.An, js = indices(n), mx = Math.max(1e-12, ...A), mL = 40, mR = 10, mT = 14, mB = 22, ancho = (w - mL - mR) / js.length, PI = Math.PI;
     const Y = (v) => mT + ((PI - v) / (2 * PI)) * (h - mT - mB);
     g.font = '11px "IBM Plex Sans", system-ui, sans-serif'; g.strokeStyle = col['--line']; g.fillStyle = col['--muted']; g.textAlign = 'right'; g.textBaseline = 'middle'; g.lineWidth = 1;
     for (const [v, t] of [[PI, 'π'], [PI / 2, 'π/2'], [0, '0'], [-PI / 2, '−π/2'], [-PI, '−π']]) { g.beginPath(); g.moveTo(mL, Y(v)); g.lineTo(w - mR, Y(v)); g.stroke(); g.fillText(t, mL - 5, Y(v)); }
-    for (let j = 1; j <= n; j++) {
-      if (A[j] < 1e-9 * mx) continue;
-      const x = mL + j * ancho + ancho * 0.5, y = Y(sol.fase[j]);
-      g.strokeStyle = g.fillStyle = j <= k ? col['--accent'] : col['--muted']; g.lineWidth = 2;
+    js.forEach((j, i) => {
+      if (j === 0 || A[Math.abs(j)] < 1e-9 * mx) return;
+      const x = mL + i * ancho + ancho * 0.5, y = Y(j < 0 ? -sol.fase[-j] : sol.fase[j]);
+      g.strokeStyle = g.fillStyle = Math.abs(j) <= k ? col['--accent'] : col['--muted']; g.lineWidth = 2;
       g.beginPath(); g.moveTo(x, Y(0)); g.lineTo(x, y); g.stroke(); g.beginPath(); g.arc(x, y, 3.2, 0, 2 * PI); g.fill();
-      if (n <= 30 || j % 5 === 0) { g.fillStyle = col['--muted']; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(String(j), x, h - mB + 4); }
-    }
+      if (js.length <= 31 || j % 5 === 0) { g.fillStyle = col['--muted']; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(String(j).replace('-', '−'), x, h - mB + 4); }
+    });
   }
+  $('#esp-modo').addEventListener('change', (e) => { bilateral = e.target.value === 'bi'; espectro(); fase(); });
   let ultimo = performance.now();
   function bucle() {
     const ahora = performance.now(), dt = Math.min(0.1, (ahora - ultimo) / 1000); ultimo = ahora;
@@ -596,7 +600,7 @@ const Version = (() => { const registros = {"web":[{"v":"1.32"}],"control":[{"v"
   const ver = $('#ver'); if (ver) ver.textContent = Version.de('fourier').current;
   formulario(); colores(); calcula(); requestAnimationFrame(bucle);
   Herramienta.exportar('#grafica', { nombre: 'fourier', titulo: 'Fourier-Reihe', etiqueta: 'Fourier', datos: () => sol && sol.an ? { cab: ['n', 'aₙ', 'bₙ'], filas: sol.an.map((a, n) => [n, a, sol.bn[n]]) } : null });
-  Herramienta.exportar('#fase', { nombre: 'fourier-fase', titulo: 'Phasenspektrum', etiqueta: 'fase', datos: () => sol && sol.fase ? { cab: ['n', 'fase φₙ (rad)', 'amplitud'], filas: sol.fase.map((p, n) => [n, p, sol.An[n]]).slice(1) } : null });
+  Herramienta.exportar('#fase', { nombre: 'fourier-fase', titulo: 'Phasenspektrum', etiqueta: 'fase', datos: () => sol && sol.fase ? { cab: ['n', 'fase φₙ (rad)', 'amplitud Aₙ', 'Re cₙ', 'Im cₙ', '|cₙ|'], filas: sol.fase.map((p, n) => [n, p, sol.An[n], sol.cn[n].re, sol.cn[n].im, Math.hypot(sol.cn[n].re, sol.cn[n].im)]).slice(1) } : null });
   Herramienta.exportar('#espectro', { nombre: 'fourier-espectro', titulo: 'Spektrum der Reihe', etiqueta: 'espectro', datos: () => sol && sol.an ? { cab: ['n', 'amplitud', 'aₙ', 'bₙ'], filas: sol.an.map((a, n) => [n, n ? Math.hypot(a, sol.bn[n]) : Math.abs(a / 2), a, sol.bn[n]]) } : null });
   window.FourierApp = { abrirEjemplo, azar, enunciado, resultado: () => sol && { an: sol.an, bn: sol.bn, sx0: sol.sx0, gA: sol.gA, gB: sol.gB }, estado: () => copia(sc), armonicos: (n) => { k = Math.max(1, Math.min(sol ? sol.N : 1, n)); $('#armonicos').value = k; pintaK(); dibuja(); } };
 })();
