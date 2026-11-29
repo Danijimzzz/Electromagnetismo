@@ -19,12 +19,12 @@ const Calculadora = (() => {
   const vacio = (v) => v === undefined || v === null || String(v).trim() === '';
   const mayus = (s) => s[0].toUpperCase() + s.slice(1);
   function lee(sc, k, nom, { min = -Infinity, minEx = false, max = Infinity, maxEx = false, entero = false, def } = {}) {
-    if (vacio(sc[k])) { if (def !== undefined) return def; throw new Error(`Il manque : ${nom}`); }
+    if (vacio(sc[k])) { if (def !== undefined) return def; throw new Error(`${nom} manque`); }
     const v = leeNum(sc[k]);
     if (!isFinite(v)) throw new Error(`${mayus(nom)} doit être un nombre`);
     if (entero && !Number.isInteger(v)) throw new Error(`${mayus(nom)} doit être un nombre entier`);
-    if (v < min || (minEx && v === min)) throw new Error(`${mayus(nom)} doit être ${minEx ? 'strictement supérieur à' : 'au moins égal à'} ${String(min).replace('.', ',')}`);
-    if (v > max || (maxEx && v === max)) throw new Error(`${mayus(nom)} doit être ${maxEx ? 'strictement inférieur à' : 'au plus égal à'} ${String(max).replace('.', ',')}`);
+    if (v < min || (minEx && v === min)) throw new Error(`${mayus(nom)} doit être ${minEx ? 'supérieur à' : 'au moins égal à'} ${String(min).replace('.', ',')}`);
+    if (v > max || (maxEx && v === max)) throw new Error(`${mayus(nom)} doit être ${maxEx ? 'inférieur à' : 'au plus égal à'} ${String(max).replace('.', ',')}`);
     return v;
   }
   function lista(texto, nom) {
@@ -40,7 +40,7 @@ const Calculadora = (() => {
       if (!l || l.startsWith('#')) return;
       const tk = (/[;\t]/.test(l) ? l.split(/\s*[;\t]\s*/) : l.split(/\s+/)).filter((t) => t !== ''), v = tk.map(leeNum);
       if (!out.length && v.some((x) => !isFinite(x)) && tk.some((t) => /[a-zñáéíóú]/i.test(t))) return; // cabecera
-      if (tk.length !== n) throw new Error(`${mayus(nom)}, ligne ${i + 1} : écrivez ${n} nombres séparés par des espaces, des tabulations ou « ; »`);
+      if (tk.length !== n) throw new Error(`${mayus(nom)}, ligne ${i + 1} : saisissez ${n} nombres séparés par des espaces, des tabulations ou « ; »`);
       if (v.some((x) => !isFinite(x))) throw new Error(`${mayus(nom)}, ligne ${i + 1} : « ${l} » ne sont pas des nombres`);
       out.push(v);
     });
@@ -165,6 +165,7 @@ const Calculadora = (() => {
       }
       $('#pasos').innerHTML = sol.pasos.map((p) => `<li><strong>${Mates.html(p.t)}</strong>${Mates.html(p.html)}</li>`).join('');
       const tb = $('#tabla'); if (tb) { const h = o.tabla ? o.tabla(sol) : ''; tb.innerHTML = h; tb.closest('.card').hidden = !h; }
+      const tb2 = $('#tabla2'); if (tb2) { const h = o.tabla2 ? o.tabla2(sol) : ''; tb2.innerHTML = h; tb2.closest('.card').hidden = !h; }
       $('#leyenda').innerHTML = o.leyenda ? o.leyenda(sol) : '';
       dibuja();
     }

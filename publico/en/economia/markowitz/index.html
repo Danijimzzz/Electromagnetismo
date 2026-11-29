@@ -258,7 +258,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
   canvas { max-height:9cm; object-fit:contain }
   .cvwrap { height:9cm !important; min-height:0 !important }
   .enun-bloque { border:0 !important; border-left:2pt solid var(--accent) !important; background:none !important; padding:0 0 0 12pt !important; margin:0 0 12pt !important; break-inside:avoid }
-}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/economia/markowitz/\00a0·\00a0v0.3"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
+}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/economia/markowitz/\00a0·\00a0v0.4"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
 <style>
 /* Solo lo propio de esta herramienta. Las medidas comunes se ajustan con sus variables
    y los colores propios (los de las gráficas) van aquí, con su valor en modo oscuro. */
@@ -352,6 +352,8 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 <h2>CAPM</h2>
 <p class="f m">$μ_i = r_f + β_i·(μ_M − r_f)$,   $β_i = σ_{iM}/σ_M^2$</p>
 <p class="m">If the market is the tangency portfolio, the return the market requires of an asset depends only on its <b>beta</b>, the part of its risk that cannot be eliminated by diversifying. The return-beta line is the <b>security market line</b> (SML). The <b>alpha</b> $α_i = μ_i − (r_f + β_i(μ_M − r_f))$ measures how much more or less it yields relative to that line.</p>
+<h2>From a price series to the starting data</h2>
+<p class="m">If you do not have the return, the volatility and the correlations, paste the historical prices (one column per asset and one row per date, from oldest to most recent) and press the button that fills in the assets. With $P_t$ the price on date $t$, the return of each period is $r_t = P_t/P_{t−1} − 1$ (or $\ln(P_t/P_{t−1})$ if you choose the logarithmic one) and it is annualized with $k$ periods per year: $μ = k · \bar{r}$, $σ = s_r · √k$, with $s_r$ the sample standard deviation (divided by $T − 1$), and the correlation is the Pearson correlation between the return series. They are <b>estimates from the past</b>: with few dates they are very uncertain, and the mean return is the least stable of the three.</p>
 <h2>Short selling</h2>
 <p class="m">With short selling the weights can be negative and everything has a closed-form solution. Without it ($w_i ≥ 0$) you have to test which assets enter the portfolio; the tool does so with every possible group, so the result is exact. It is a theoretical model: it uses estimates of return and risk that change, and it is not investment advice.</p>
 <h2>What this model assumes</h2>
@@ -390,213 +392,16 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 </body>
 <script>
 const Pagina = { carpeta: 'markowitz', guarda: 'markowitz-v1' };
-const Version = (() => { const registros = {"web":[{"v":"1.25"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.2"}],"markowitz":[{"v":"0.3"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.2"}],"series":[{"v":"0.3"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.2"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.1"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.2"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.2"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.1"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.2"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.1"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.2"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.2"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.2"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.3"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.4"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.2"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.3"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.2"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.2"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.3"}],"sistemas":[{"v":"0.3"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.3"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.3"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
+const Version = (() => { const registros = {"web":[{"v":"1.26"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.2"}],"markowitz":[{"v":"0.4"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.2"}],"series":[{"v":"0.3"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.3"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.1"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.2"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.2"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.1"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.3"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.1"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.2"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.2"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.3"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.3"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.4"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.2"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.3"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.2"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.2"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.3"}],"sistemas":[{"v":"0.3"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.3"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.3"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
 
 </script>
 <script src="../../../js/en/herramienta.en.e2425303.js"></script>
 <script src="../../../js/en/imprimir.en.4a9fb719.js"></script>
 <script src="../../../js/en/enunciado.en.c27cc077.js"></script>
 <script src="../../../js/en/mates.en.a54c8ae3.js"></script>
-<script src="../../../js/en/calculadora.en.e7f2ebf8.js"></script>
+<script src="../../../js/en/calculadora.en.3cf84f82.js"></script>
 <script src="../../../js/en/economia-comun.en.bcee27dd.js"></script>
-<script>
-const Markowitz = (() => {
-  const K = typeof Eco !== 'undefined' ? Eco : require('../economia/comun.js');
-  const { f, lee, lista, filas, pct } = K;
-  const e = (x) => x.toFixed(4).replace('.', '.').replace('-', '−');
-  const e6 = (x) => x.toFixed(6).replace('.', '.').replace('-', '−');
-  const EPS = 1e-10;
-
-  function resuelve(A, b) {
-    const n = b.length, M = A.map((r, i) => [...r, b[i]]);
-    for (let c = 0; c < n; c++) {
-      let p = c;
-      for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
-      if (Math.abs(M[p][c]) < 1e-14) return null;
-      [M[c], M[p]] = [M[p], M[c]];
-      for (let r = 0; r < n; r++) if (r !== c) { const k = M[r][c] / M[c][c]; for (let j = c; j <= n; j++) M[r][j] -= k * M[c][j]; }
-    }
-    return M.map((r, i) => r[n] / r[i]);
-  }
-  function definidaPositiva(A) {
-    const n = A.length, L = A.map(() => Array(n).fill(0));
-    for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
-      let s = A[i][j]; for (let k = 0; k < j; k++) s -= L[i][k] * L[j][k];
-      if (i === j) { if (s <= 1e-12) return false; L[i][i] = Math.sqrt(s); } else L[i][j] = s / L[j][j];
-    }
-    return true;
-  }
-  const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
-  const mulv = (M, v) => M.map((r) => dot(r, v));
-
-  function activos(texto) {
-    const out = [];
-    String(texto ?? '').split(/\r?\n/).forEach((lin, i) => {
-      const l = lin.trim(); if (!l || l.startsWith('#')) return;
-      const tk = (/[;\t]/.test(l) ? l.split(/\s*[;\t]\s*/) : l.split(/\s+/)).filter((t) => t !== '');
-      if (tk.length < 3) throw new Error(`Assets, line ${i + 1}: write «Name; return %; volatility %»`);
-      const mu = K.leeNum(tk[tk.length - 2]), sg = K.leeNum(tk[tk.length - 1]);
-      if (!isFinite(mu) || !isFinite(sg)) throw new Error(`Assets, line ${i + 1}: the return and the volatility must be numbers (in %)`);
-      if (sg <= 0) throw new Error(`Assets, line ${i + 1}: the volatility must be greater than 0`);
-      out.push({ nombre: tk.slice(0, -2).join(' ').replace(/[$<>&]/g, '') || `Asset ${out.length + 1}`, mu: mu / 100, sg: sg / 100 });
-    });
-    return out;
-  }
-
-  function modelo(mu, cov, rf, ventas) {
-    const n = mu.length, todos = [...Array(n).keys()];
-    const stats = (w) => { const v = Math.max(0, dot(w, mulv(cov, w))); return { w, mu: dot(w, mu), sg: Math.sqrt(v), v }; };
-    const subs = ventas ? [todos] : Array.from({ length: (1 << n) - 1 }, (_, m) => todos.filter((i) => (m + 1) >> i & 1));
-    const parte = (S) => {
-      const C = S.map((i) => S.map((j) => cov[i][j])), m = S.map((i) => mu[i]), un = S.map(() => 1);
-      const x1 = resuelve(C, un), xm = resuelve(C, m);
-      if (!x1 || !xm) return null;
-      const A = dot(un, x1), B = dot(un, xm), Cc = dot(m, xm);
-      return { S, x1, xm, A, B, C: Cc, D: A * Cc - B * B };
-    };
-    const completa = (S, wS) => { const w = Array(n).fill(0); S.forEach((i, k) => { w[i] = wS[k]; }); return w; };
-    const ok = (wS) => wS.every((x) => x >= -1e-9);
-    const limpia = (w) => w.map((x) => (Math.abs(x) < 1e-12 ? 0 : x));
-    const partes = subs.map(parte).filter(Boolean);
-    const minimo = (cands) => cands.reduce((a, b) => (!a || b.v < a.v - 1e-15 ? b : a), null);
-
-    const mv = minimo(partes.map((p) => { const w = p.x1.map((x) => x / p.A); return ok(w) || ventas ? stats(limpia(completa(p.S, w))) : null; }).filter(Boolean));
-    const objetivo = (m) => {
-      const c = [];
-      for (const p of partes) {
-        if (p.S.length === 1) { if (Math.abs(mu[p.S[0]] - m) < 1e-12) c.push(stats(completa(p.S, [1]))); continue; }
-        if (Math.abs(p.D) < 1e-14) continue;
-        const lam = (p.C - p.B * m) / p.D, gam = (p.A * m - p.B) / p.D, w = p.x1.map((x, i) => lam * x + gam * p.xm[i]);
-        if (ventas || ok(w)) c.push(stats(limpia(completa(p.S, w))));
-      }
-      return minimo(c);
-    };
-    let tg = null;
-    for (const p of partes) {
-      const z = p.xm.map((x, i) => x - rf * p.x1[i]), s = z.reduce((a, b) => a + b, 0);
-      if (!(s > EPS)) continue;
-      const w = z.map((x) => x / s);
-      if (!ventas && !ok(w)) continue;
-      const st = stats(limpia(completa(p.S, w))), sh = (st.mu - rf) / st.sg;
-      if (sh > 0 && (!tg || sh > tg.sharpe)) tg = { ...st, sharpe: sh };
-    }
-    return { stats, mv, objetivo, tg };
-  }
-
-  function modeloDos(mu, sg, r, rf, ventas) {
-    const [m1, m2] = mu, [s1, s2] = sg;
-    const st = (w1) => { const sgp = Math.abs(w1 * s1 + r * (1 - w1) * s2); return { w: [w1, 1 - w1], mu: w1 * m1 + (1 - w1) * m2, sg: sgp, v: sgp * sgp }; };
-    const ok = (w1) => ventas || (w1 >= -1e-12 && w1 <= 1 + 1e-12);
-    const objetivo = (m) => { const w1 = (m - m2) / (m1 - m2); return ok(w1) ? st(w1) : null; };
-    const den = s1 - r * s2, w0 = den === 0 ? null : -r * s2 / den;
-    let mv;
-    if (w0 !== null && ok(w0)) mv = st(w0);
-    else { const a = st(0), b = st(1); mv = a.sg < b.sg - 1e-15 ? a : b.sg < a.sg - 1e-15 ? b : (a.mu >= b.mu ? a : b); }
-    let tg = null, arbitraje = false;
-    if (mv.sg < 1e-12 && mv.mu > rf + 1e-12) arbitraje = true;
-    else if (mv.sg < 1e-12 && ventas && mv.mu < rf - 1e-12) arbitraje = true;
-    else if (!ventas) for (const w1 of [0, 1]) { const p = st(w1), sh = p.sg > 1e-12 ? (p.mu - rf) / p.sg : -Infinity; if (sh > 0 && (!tg || sh > tg.sharpe)) tg = { ...p, sharpe: sh }; }
-    return { stats: (w) => { const v = sg.reduce((a, _, i) => a + sg.reduce((b, __, j) => b + w[i] * w[j] * (i === j ? 1 : r) * sg[i] * sg[j], 0), 0); return { w, mu: dot(w, mu), sg: Math.sqrt(Math.max(0, v)), v: Math.max(0, v) }; }, mv, objetivo, tg, arbitraje };
-  }
-
-  function resolver(sc) {
-    const act = activos(sc.activos), n = act.length;
-    if (n < 2) throw new Error('Enter at least 2 assets (one per line)');
-    if (n > 6) throw new Error('At most 6 assets');
-    const nombres = act.map((a) => a.nombre), mu = act.map((a) => a.mu), sg = act.map((a) => a.sg);
-    if (new Set(mu.map((x) => x.toFixed(12))).size === 1) throw new Error('The assets cannot all have the same expected return: there would be no efficient frontier');
-    const rho = filas(sc.corr, n, 'The correlation matrix');
-    if (rho.length !== n) throw new Error(`The correlation matrix must have ${n} rows and ${n} columns (one per asset)`);
-    for (let i = 0; i < n; i++) {
-      if (Math.abs(rho[i][i] - 1) > 1e-9) throw new Error(`In the correlation matrix, the diagonal (row ${i + 1}) must be 1`);
-      for (let j = 0; j < n; j++) {
-        if (Math.abs(rho[i][j]) > 1 + 1e-9) throw new Error('Correlations must be between −1 and 1');
-        if (Math.abs(rho[i][j] - rho[j][i]) > 1e-9) throw new Error(`The correlation matrix must be symmetric (check positions ${i + 1},${j + 1} and ${j + 1},${i + 1})`);
-      }
-    }
-    const cov = rho.map((r, i) => r.map((x, j) => x * sg[i] * sg[j]));
-    const extremo = n === 2 && Math.abs(Math.abs(rho[0][1]) - 1) < 1e-9, r12 = extremo ? Math.sign(rho[0][1]) : 0;
-    if (!extremo && !definidaPositiva(cov)) throw new Error('That correlation matrix is not valid: with it some portfolio would have zero or negative variance (for example, two assets with correlation 1)');
-    const rf = lee(sc, 'rf', 'the risk-free rate', { min: -50, max: 100 }) / 100;
-    const ventas = sc.ventas === 'si';
-    const objPct = lee(sc, 'objetivo', 'the target return', { min: -100, max: 1000, def: NaN });
-    const m0 = isNaN(objPct) ? null : objPct / 100;
-    const grafico = sc.grafico === 'sml' ? 'sml' : 'frontera';
-    const M = extremo ? modeloDos(mu, sg, r12, rf, ventas) : modelo(mu, cov, rf, ventas), { mv, tg } = M;
-    if (!mv) throw new Error('The minimum-variance portfolio could not be calculated');
-    const maxMu = Math.max(...mu), minMu = Math.min(...mu);
-    let obj = null;
-    if (m0 !== null) {
-      if (!ventas && (m0 < minMu - 1e-12 || m0 > maxMu + 1e-12)) throw new Error(`Without short selling, the target return must be between ${pct(minMu)} and ${pct(maxMu)} (that of the lowest- and the highest-yielding asset)`);
-      obj = M.objetivo(m0);
-      if (!obj) throw new Error('The portfolio for that target return could not be calculated');
-    }
-
-    let mer = null, merTipo = null;
-    const txtM = String(sc.mercado ?? '').trim();
-    if (txtM) {
-      const w = lista(txtM, 'the market weights');
-      if (w.length !== n) throw new Error(`The market weights must be ${n} (one per asset)`);
-      const s = w.reduce((a, b) => a + b, 0);
-      if (Math.abs(s) < 1e-12) throw new Error('The market weights cannot add up to 0');
-      mer = M.stats(w.map((x) => x / s)); merTipo = 'dado';
-    } else if (tg) { mer = tg; merTipo = 'tangente'; }
-    let beta = null, req = null, alfa = null;
-    if (mer) {
-      const cw = mulv(cov, mer.w);
-      beta = cw.map((c) => c / mer.v);
-      req = beta.map((b) => rf + b * (mer.mu - rf));
-      alfa = mu.map((m, i) => m - req[i]);
-    }
-
-    const N = 70, hi = ventas ? Math.max(maxMu + 0.25 * (maxMu - minMu), tg ? tg.mu * 1.1 : -Infinity, mer ? mer.mu * 1.05 : -Infinity) : maxMu;
-    const lo = ventas ? mv.mu - 0.5 * (hi - mv.mu) : minMu;
-    const rama = (a, b) => { const out = []; for (let i = 0; i <= N; i++) { const p = M.objetivo(a + ((b - a) * i) / N); if (p) out.push([p.sg, p.mu]); } return out; };
-    const frontera = { ef: rama(mv.mu, hi), ineficiente: ventas ? rama(lo, mv.mu) : rama(minMu, mv.mu) };
-
-    const pasos = [];
-    if (extremo) pasos.push({ t: `Special case: correlation ${r12 > 0 ? '+1' : '−1'} with two assets`, html: `With $ρ = ${r12 > 0 ? '1' : '−1'}$ the portfolio variance is a perfect square: $σ_p = |w·σ_1 ${r12 > 0 ? '+' : '−'} (1 − w)·σ_2|$ (with $w$ the weight of the first asset). All portfolios lie on a line and are solved directly, without inverting the covariance matrix (which is singular here).<br>${mv.sg < 1e-9 ? `There is a <b>risk-free portfolio</b>: with $w = ${e(mv.w[0])}$ ($σ_p = 0$) it yields ${pct(mv.mu)}.` : `There is no risk-free portfolio (both assets have the same volatility and correlation 1): the lowest risk is obtained with the highest-yielding asset among those with the lowest σ.`}${M.arbitraje ? ` Since that risk-free portfolio yields ${mv.mu > rf ? 'more' : 'less'} than the risk-free asset (${pct(rf)}), there would be <b>arbitrage</b> (making money without risk ${mv.mu > rf ? 'by borrowing at $r_f$ and investing in it' : 'by selling it short and investing at $r_f$'}); that is why there is no tangency portfolio.` : ''}` });
-    const pesos = (w, S = nombres) => w.map((x, i) => `${esc(S[i])}: <b>${pct(x)}</b>`).join(' · ');
-    const filaCov = (i, j) => `$σ_{${i + 1}${j + 1}} = ρ_{${i + 1}${j + 1}}·σ_${i + 1}·σ_${j + 1} = ${e(rho[i][j])}·${e(sg[i])}·${e(sg[j])} = ${e6(cov[i][j])}$`;
-    pasos.push({ t: 'Covariance matrix', html: `With the volatilities σ and the correlations ρ, the covariance between two assets is $σ_{ij} = ρ_{ij}·σ_i·σ_j$ (and the diagonal is the variance $σ_i^2$).<br>${filaCov(0, 1)}${n > 2 ? `<br>${filaCov(0, 2)}` : ''}<table class="tabla"><thead><tr><th>Assets</th>${nombres.map((x) => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${cov.map((r, i) => `<tr><th>${esc(nombres[i])}</th>${r.map((x) => `<td>${e6(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>The return and the variance of a portfolio with weights $w$ are $μ_p = w^T·μ$ and $σ_p^2 = w^T·Σ·w$.` });
-    const sin = ventas ? '' : ' Without short selling, every possible group of assets is tried and the best one with all weights positive is kept; the other assets stay at 0.';
-    pasos.push({ t: 'Minimum-variance portfolio', html: `${ventas ? '$w = {Σ^{−1}·1}/{1^T·Σ^{−1}·1}$.' : 'Minimize $σ_p^2$ subject to $Σw_i = 1$ and $w_i ≥ 0$.'}${sin}<br>Weights: ${pesos(mv.w)}<br>$μ_{min} = ${e(mv.mu)}$ = <b>${pct(mv.mu)}</b> and $σ_{min} = ${e(mv.sg)}$ = <b>${pct(mv.sg)}</b>. No combination of these assets has less risk.` });
-    if (tg) pasos.push({ t: 'Tangency portfolio', html: `It is the one with the highest Sharpe ratio $S = (μ_p − r_f)/σ_p$ with $r_f$ = ${pct(rf)}: ${ventas ? '$w ∝ Σ^{−1}·(μ − r_f·1)$, normalized so that it adds up to 1.' : 'the same criterion, with $w_i ≥ 0$.'}<br>Weights: ${pesos(tg.w)}<br>$μ_T = ${e(tg.mu)}$ = <b>${pct(tg.mu)}</b>, $σ_T = ${e(tg.sg)}$ = <b>${pct(tg.sg)}</b> y $S = {${e(tg.mu)} − ${e(rf)}}/${e(tg.sg)} = ${e(tg.sharpe)}$.` });
-    else if (M.arbitraje) pasos.push({ t: 'Tangency portfolio', html: 'It does not exist: with correlation ±1 and a risk-free portfolio that does not yield the same as the risk-free asset there is arbitrage, and the Sharpe ratio would be infinite.' });
-    else if (extremo && ventas) pasos.push({ t: 'Tangency portfolio', html: 'It is not defined: with short selling and correlation ±1 all portfolios have the same Sharpe ratio or grow without limit. Try without short selling.' });
-    else pasos.push({ t: 'Tangency portfolio', html: `It does not exist: ${ventas ? `the risk-free rate ${pct(rf)} is not lower than the return of the minimum-variance portfolio (${pct(mv.mu)})` : `no asset yields more than the risk-free rate ${pct(rf)}`}, so investing in the risk-free asset is better than any risky portfolio.` });
-    if (tg) pasos.push({ t: 'Capital market line', html: `Combining the risk-free asset with the tangency portfolio gives the line $μ_p = r_f + S·σ_p = ${e(rf)} + ${e(tg.sharpe)}·σ_p$. With $α$ in the tangency portfolio and $1 − α$ in the risk-free asset, the risk is $α·σ_T$ (with α > 1 you invest by borrowing at $r_f$). It is the best possible combination: always above the frontier.` });
-    if (obj) pasos.push({ t: `Portfolio with return ${pct(m0)}`, html: `${ventas ? 'With $A = 1^TΣ^{−1}1$, $B = 1^TΣ^{−1}μ$, $C = μ^TΣ^{−1}μ$ and $D = AC − B^2$: $w = λ·Σ^{−1}1 + γ·Σ^{−1}μ$ with $λ = (C − B·m)/D$ and $γ = (A·m − B)/D$.' : 'Minimize the variance with the return fixed at $m$ and $w_i ≥ 0$.'}<br>Weights: ${pesos(obj.w)}<br>Minimum risk for that return: $σ_p = ${e(obj.sg)}$ = <b>${pct(obj.sg)}</b>${m0 < mv.mu - 1e-12 ? '. It is below the minimum-variance portfolio: it is inefficient, there is another with a higher return and the same risk.' : '.'}` });
-    if (mer) {
-      const filasC = nombres.map((x, i) => `<tr><th>${esc(x)}</th><td>${e(beta[i])}</td><td>${pct(req[i])}</td><td>${pct(mu[i])}</td><td>${(Math.abs(alfa[i]) < 5e-5 ? '' : alfa[i] > 0 ? '+' : '−') + pct(Math.abs(alfa[i]))}</td></tr>`).join('');
-      pasos.push({ t: 'CAPM: beta, required return and alpha', html: `Market portfolio: ${merTipo === 'dado' ? 'the weights you entered (normalized)' : 'the tangency portfolio (if everyone invests with Markowitz, the market is the tangency portfolio)'}, with $μ_M = ${e(mer.mu)}$ and $σ_M = ${e(mer.sg)}$.<br>$β_i = σ_{iM}/σ_M^2 = (Σw)_i/σ_M^2$, the required return is $μ_i^* = r_f + β_i·(μ_M − r_f)$ and $α_i = μ_i − μ_i^*$.<table class="tabla"><thead><tr><th>Assets</th><th>β</th><th>Required</th><th>Expected</th><th>α</th></tr></thead><tbody>${filasC}</tbody></table>${merTipo === 'tangente' && ventas ? 'With short selling, all assets lie on the SML (α = 0): that is the very condition of the tangency portfolio.' : 'α > 0: the asset yields more than its market risk requires (above the SML); α < 0, less.'}` });
-    } else pasos.push({ t: 'CAPM', html: 'Without a tangency portfolio there is no market portfolio by default. Enter the market weights to calculate betas, required returns and alphas.' });
-
-    return { extremo, arbitraje: !!M.arbitraje, n, nombres, mu, sg, rho, cov, rf, ventas, m0, grafico, mv, tg, obj, mer, merTipo, beta, req, alfa, frontera, pasos };
-  }
-  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-  const ejemplos = [
-    { clave: 'dos', nombre: 'Two assets: stocks and bonds', sc: { activos: 'Stocks; 10; 20\nBonds; 6; 10', corr: '1 0,3\n0,3 1', rf: '2', ventas: 'no', objetivo: '8', mercado: '', grafico: 'frontera' } },
-    { clave: 'tres', nombre: 'Three assets, no short selling', sc: { activos: 'Technology; 12; 25\nEnergy; 8; 15\nBonds; 5; 8', corr: '1 0,4 0,2\n0,4 1 0,3\n0,2 0,3 1', rf: '3', ventas: 'no', objetivo: '8', mercado: '', grafico: 'frontera' } },
-    { clave: 'corto', nombre: 'Four assets with short selling', sc: { activos: 'A; 14; 30\nB; 10; 20\nC; 7; 12\nD; 4; 6', corr: '1 0,5 0,3 0,1\n0,5 1 0,4 0,2\n0,3 0,4 1 0,3\n0,1 0,2 0,3 1', rf: '2', ventas: 'si', objetivo: '10', mercado: '', grafico: 'frontera' } },
-    { clave: 'rho-menos-uno', nombre: 'Correlation −1: a risk-free portfolio', sc: { activos: 'Asset X; 12; 20\nAsset Y; 6; 10', corr: '1 -1\n-1 1', rf: '2', ventas: 'no', objetivo: '9', mercado: '', grafico: 'frontera' } },
-    { clave: 'rho-uno', nombre: 'Correlation +1: no diversification', sc: { activos: 'Asset X; 12; 20\nAsset Y; 6; 10', corr: '1 1\n1 1', rf: '2', ventas: 'no', objetivo: '9', mercado: '', grafico: 'frontera' } },
-    { clave: 'negativa', nombre: 'Negative correlation: real diversification', sc: { activos: 'Gold; 5; 15\nStocks; 9; 18', corr: '1 -0,5\n-0,5 1', rf: '1', ventas: 'no', objetivo: '', mercado: '', grafico: 'frontera' } },
-    { clave: 'capm', nombre: 'CAPM with market weights and the SML', sc: { activos: 'Alpha Inc; 11; 22\nBeta Inc; 8; 14\nGamma Inc; 6; 9', corr: '1 0,6 0,3\n0,6 1 0,4\n0,3 0,4 1', rf: '2,5', ventas: 'si', objetivo: '', mercado: '50 30 20', grafico: 'sml' } },
-  ];
-
-  const AZ = K.az, azar = AZ.desde(ejemplos, () => {
-    const nom = ['Stocks', 'Bonds', 'Gold', 'Real estate'], mu = [AZ.toma([10, 12, 14]), AZ.toma([4, 5, 6]), AZ.toma([6, 7, 8])], sg = [AZ.toma([20, 25]), AZ.toma([6, 8, 10]), AZ.toma([12, 15])], n = AZ.toma([2, 3]);
-    const R = Array.from({ length: n }, () => Array(n).fill('1')); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) R[i][j] = R[j][i] = AZ.t([0.2, 0.3, 0.4, -0.2, 0, 0.5][AZ.e(0, 5)]);
-    return { activos: Array.from({ length: n }, (_, k) => `${nom[k]}; ${mu[k]}; ${sg[k]}`).join('\n'), corr: R.map((f) => f.join(' ')).join('\n'), rf: String(AZ.toma([1, 2, 3])), ventas: 'no', objetivo: String(Math.round((mu[0] + mu[1]) / 2)), mercado: '', grafico: 'frontera' };
-  }, (sc) => sc.grafico === 'frontera' && !sc.mercado && sc.ventas === 'no' && !sc.activos.includes('-1'), (sc) => resolver(sc));
-  const enunciado = (sc) => `You have ${sc.activos.split('\n').length} assets (name; expected return in %; volatility in %): ${sc.activos.split('\n').join(' · ')}, with the correlation matrix in the table and a risk-free rate of ${sc.rf} %. Without short selling, calculate the minimum-variance portfolio, the tangency portfolio, its Sharpe ratio and the minimum risk for a return of ${sc.objetivo} %.`;
-
-  return { azar, enunciado, resolver, ejemplos, f, modelo };
-})();
-
-</script>
+<script src="../../../js/en/markowitz-calculo.en.fd5492e6.js"></script>
 <script src="../../../js/en/compartir.en.e39a5a8e.js"></script>
 <script>
 (() => {
@@ -604,10 +409,13 @@ const Markowitz = (() => {
   const p2 = (x) => num(100 * x, 2);
   Calculadora.monta({
     C: P, carpeta: 'markowitz', app: 'MarkowitzApp', azar: P.azar, enunciado: P.enunciado,
-    acciones: (s) => (s.tg ? [{ texto: `Use the return of the tangency portfolio (${f(100 * s.tg.mu, 4)} %) as the target`, cambios: { objetivo: (100 * s.tg.mu).toFixed(4).replace('.', '.') } }] : []),
+    acciones: (s, sc) => [...(!Eco.vacio(sc.precios) ? (() => { try { const d = P.desdePrecios(sc.precios, Eco.leeNum(sc.periodos || '12'), sc.tipoR === 'log' ? 'log' : 'simple'); return [{ texto: `Fill in the assets and correlations from the prices (${d.T} returns)`, cambios: { activos: d.activos, corr: d.corr } }]; } catch (e) { return []; } })() : []), ...(s.tg ? [{ texto: `Use the return of the tangency portfolio (${f(100 * s.tg.mu, 4)} %) as the target`, cambios: { objetivo: (100 * s.tg.mu).toFixed(4).replace('.', '.') } }] : [])],
     nota: 'One line per asset: «Name; expected return %; volatility %». Then the correlation matrix (one row per line, 1 on the diagonal). Without market weights, the CAPM uses the tangency portfolio as the market.',
     campos: () => [
-      { k: 'activos', nom: 'Assets', tipo: 'area', filas: 5, sep: 'Assets' },
+      { k: 'precios', nom: 'Price series (optional)', tipo: 'area', filas: 5, sep: 'From a price series', ayuda: 'one column per asset and one row per date, in time order; the names, in the first row (optional). The button below fills in the assets and the correlations' },
+      { k: 'periodos', nom: 'Frequency of the prices', tipo: 'sel', ops: [['252', 'Daily (252 per year)'], ['52', 'Weekly (52 per year)'], ['12', 'Monthly (12 per year)'], ['4', 'Quarterly (4 per year)'], ['1', 'Annual']] },
+      { k: 'tipoR', nom: 'Return of each period', tipo: 'sel', ops: [['simple', 'Simple: P₁/P₀ − 1'], ['log', 'Logarithmic: ln(P₁/P₀)']] },
+      { k: 'activos', nom: 'Assets', tipo: 'area', filas: 5, sep: 'Assets and correlations' },
       { k: 'corr', nom: 'Correlation matrix', tipo: 'area', filas: 5 },
       { k: 'rf', nom: 'Risk-free rate rf', un: '%', sep: 'Market' },
       { k: 'ventas', nom: 'Short selling', tipo: 'sel', ops: [['no', 'Not allowed (weights ≥ 0)'], ['si', 'Allowed']] },

@@ -113,6 +113,15 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     await page.fill('#f-tb', 'Bebe');
     const tb = await page.evaluate(() => ({ cab: document.querySelectorAll('#casillas span')[1].textContent, res: document.querySelector('#resumen').textContent, tabla: document.querySelectorAll('#tabla tr').length }));
     if (tb.cab !== 'Bebe' || !/P\(Deporte \| Bebe\)/.test(tb.res) || tb.tabla !== 4) mal('Probabilidad: la tabla 2 × 2 no sigue el nombre del suceso: ' + JSON.stringify(tb));
+    // árbol de dos sucesos (EST.PR-2): en tabla 2 × 2 y en sucesos el dibujo puede cambiarse a árbol, sin quedar en blanco y recordándolo al recargar
+    for (const [clave, titulo] of [['encuesta', 'tabla'], ['union', 'sucesos']]) {
+      if (!C.ejemplos.some((e) => e.clave === clave)) continue;
+      await page.evaluate((k) => ProbabilidadApp.abrirEjemplo(k), clave);
+      const areas = await page.evaluate(() => document.querySelector('#grafica').toDataURL());
+      await page.selectOption('#dibujo', 'arbol');
+      const ar = await page.evaluate(() => ({ url: document.querySelector('#grafica').toDataURL(), tit: document.querySelector('#titulo-grafica').textContent, est: ProbabilidadApp.estado().dibujo }));
+      if (ar.tit !== 'Diagrama de árbol' || ar.url === areas || ar.url.length < 4000 || ar.est !== 'arbol') mal(`Probabilidad (${titulo}): el árbol de dos sucesos no se dibuja: ${ar.tit}, ${ar.url.length}, ${ar.est}`);
+    }
     // el modo práctica genera un ejercicio con enunciado
     await page.evaluate(() => ProbabilidadApp.azar());
     if (!/máquinas/.test(await page.evaluate(() => ProbabilidadApp.enunciado()))) mal('Probabilidad: el enunciado de práctica está vacío');

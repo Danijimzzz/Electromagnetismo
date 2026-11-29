@@ -258,7 +258,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
   canvas { max-height:9cm; object-fit:contain }
   .cvwrap { height:9cm !important; min-height:0 !important }
   .enun-bloque { border:0 !important; border-left:2pt solid var(--accent) !important; background:none !important; padding:0 0 0 12pt !important; margin:0 0 12pt !important; break-inside:avoid }
-}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/estadistica/descriptiva/\00a0·\00a0v0.2"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
+}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/estadistica/descriptiva/\00a0·\00a0v0.3"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
 <style>
 :root {
   --serie-1: #2a5db5; --serie-2: #c2412a; --serie-3: #6b3fa0 }
@@ -343,6 +343,10 @@ textarea.in { font: 13px/1.5 var(--f-mono); resize: vertical; min-height: 120px 
       <canvas id="grafica" aria-label="Histogramm oder Balkendiagramm der Häufigkeiten mit dem Boxplot darüber"></canvas>
       <p class="leyenda" id="leyenda"></p>
     </div>
+    <div class="card" hidden><h2>Parallele Boxplots</h2>
+      <canvas id="grafica2" aria-label="Boxplots der beiden Variablen im selben Maßstab, einer über dem anderen"></canvas>
+      <p class="leyenda" id="leyenda2"></p>
+    </div>
     <div class="card"><h2>Häufigkeitstabelle</h2><div class="tabla-scroll" id="tabla"></div></div>
     <div class="card pasos"><h2>Rechenweg</h2><ol id="pasos"></ol></div>
   </div>
@@ -359,6 +363,8 @@ textarea.in { font: 13px/1.5 var(--f-mono); resize: vertical; min-height: 120px 
 <p class="m">Der Variationskoeffizient, $CV = {σ}/{|x̄|}$, vergleicht die Streuung von Variablen mit verschiedenen Einheiten oder Mittelwerten.</p>
 <h2>Boxplot und Ausreißer</h2>
 <p class="m">Die Box reicht vom ersten bis zum dritten Quartil, mit dem Median darin. Ein Wert ist ein Ausreißer, wenn er unter $Q_1 − 1,5 · IQR$ oder über $Q_3 + 1,5 · IQR$ liegt, mit $IQR = Q_3 − Q_1$; die Whisker reichen bis zum extremsten Wert, der keiner ist.</p>
+<h2>Zwei Variablen mit parallelen Boxplots vergleichen</h2>
+<p class="m">Um zwei Gruppen zu vergleichen (zwei Klassen, vorher und nachher, zwei Maschinen), schreibst du die zweite Liste in „Zweite Variable“, und die beiden Boxen werden im selben Maßstab gezeichnet. Man achtet auf drei Dinge: das <b>Zentrum</b> (der Median jeder Box), die <b>Streuung</b> (wie breit die Box ist, der Interquartilsabstand) und die <b>Überlappung</b>: Berühren sich die Boxen kaum, ist der Unterschied zwischen den Gruppen groß im Vergleich zur Streuung innerhalb jeder Gruppe; vermischen sie sich, ist kaum ein Unterschied zu sehen. Das ersetzt keinen Test (Student-t, Mann-Whitney), zeigt aber, wohin die Daten gehen, bevor man einen anwendet.</p>
 <h2>Weitere Mittelwerte: geometrisch, harmonisch und gewichtet</h2>
 <p class="m">Das arithmetische Mittel ist nicht immer das passende. Werden die Daten miteinander multipliziert (Wachstumsraten, Indizes, Zinsen mehrerer Jahre), verwendet man das <b>geometrische Mittel</b>; sind es Quotienten mit gleichem Zähler (Geschwindigkeiten auf gleich langen Abschnitten, Erträge), das <b>harmonische</b>. Sie ergeben nur bei positiven Daten Sinn und stehen immer in dieser Ordnung: harmonisch ≤ geometrisch ≤ arithmetisch. Beim <b>gewichteten Mittel</b> zählt jeder Wert nach seinem Gewicht, wie Noten nach den Credits jedes Fachs.</p>
 <p class="f m">$G = (x_1 · x_2 ⋯ x_N)^{1/N}$, &ensp; $H = N/{∑ 1/x_i}$, &ensp; $x̄_p = {∑ p_i x_i}/{∑ p_i}$</p>
@@ -381,14 +387,14 @@ textarea.in { font: 13px/1.5 var(--f-mono); resize: vertical; min-height: 120px 
 </body>
 <script>
 const Pagina = { carpeta: 'descriptiva', guarda: 'descriptiva-v1' };
-const Version = (() => { const registros = {"web":[{"v":"1.25"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.2"}],"markowitz":[{"v":"0.3"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.2"}],"series":[{"v":"0.3"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.2"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.1"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.2"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.2"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.1"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.2"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.1"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.2"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.2"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.2"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.3"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.4"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.2"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.3"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.2"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.2"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.3"}],"sistemas":[{"v":"0.3"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.3"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.3"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
+const Version = (() => { const registros = {"web":[{"v":"1.26"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.2"}],"markowitz":[{"v":"0.4"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.2"}],"series":[{"v":"0.3"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.3"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.1"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.2"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.2"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.1"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.3"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.1"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.2"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.2"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.3"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.3"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.4"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.2"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.3"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.2"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.2"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.3"}],"sistemas":[{"v":"0.3"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.3"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.3"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
 
 </script>
 <script src="../../../js/de/herramienta.de.74e911cb.js"></script>
 <script src="../../../js/de/imprimir.de.4a9fb719.js"></script>
 <script src="../../../js/de/enunciado.de.9e13e5b4.js"></script>
 <script src="../../../js/de/mates.de.15d27dbf.js"></script>
-<script src="../../../js/de/calculadora.de.f182fff0.js"></script>
+<script src="../../../js/de/calculadora.de.bb1266d7.js"></script>
 <script>
 const Descriptiva = (() => {
   const K = typeof Calculadora !== 'undefined' ? Calculadora : require('../calculadora.js');
@@ -489,7 +495,15 @@ const Descriptiva = (() => {
     pasos.push({ t: 'Streuung', html: `Spannweite: $${f(max)} − ${p(min)} = ${f(max - min)}$; Interquartilsabstand: $IQR = Q_3 − Q_1 = ${f(Q3.v)} − ${p(Q1.v)} = ${f(ric)}$<br>Varianz${div === 'n1' ? ' der Stichprobe (Stichprobenvarianz)' : ''}: $${sim}^2 = {∑ (x_i − x̄)^2 n_i}/{${vs}} = ${f(m2 * N)}/${f(D, 6)} = ${f(varz)}$${div === 'n' ? ` (oder auch $${sim}^2 = {∑ x_i^2 n_i}/N − x̄^2 = ${f(sx2 / N)} − ${f(media)}^2$)` : ''}<br>Standardabweichung: $${sim} = √(${f(varz)}) = ${f(sd)}$${isFinite(cv) ? `<br>Variationskoeffizient: $CV = {${sim}}/{|x̄|} = ${f(sd)}/${f(Math.abs(media))} = ${f(cv)}$ (${f(100 * cv, 3)} %)${cv < 0.3 ? ', der Mittelwert ist recht repräsentativ' : ', große Streuung: Der Mittelwert repräsentiert die Daten schlecht'}` : ''}` });
     pasos.push({ t: 'Form', html: `Schiefe nach Fisher: $g_1 = m_3/σ^3 = ${f(g1)}$ ${Math.abs(g1) < 0.1 ? '(praktisch symmetrisch)' : g1 > 0 ? '(rechtsschief: langer Ausläufer zu den hohen Werten, Mittelwert über dem Median)' : '(linksschief: langer Ausläufer zu den niedrigen Werten)'}.<br>Wölbung: $g_2 = m_4/σ^4 − 3 = ${f(g2)}$ ${Math.abs(g2) < 0.1 ? '(mesokurtisch, wie die Normalverteilung)' : g2 > 0 ? '(leptokurtisch: spitzer als die Normalverteilung)' : '(platykurtisch: flacher als die Normalverteilung)'}.<br>Hier sind $m_k = {∑ (x_i − x̄)^k n_i}/N$ die zentralen Momente (immer durch N geteilt).` });
     if (!ag) pasos.push({ t: 'Ausreißer und Boxplot', html: `Zäune: $Q_1 − 1,5 · IQR = ${f(bi)}$ und $Q_3 + 1,5 · IQR = ${f(bs)}$. ${atipicos.length ? `Außerhalb liegen und damit Ausreißer sind: <b>${atipicos.map((v) => f(v)).join(', ')}</b>.` : 'Kein Wert liegt außerhalb: Es gibt keine Ausreißer.'}<br>Die Box reicht von Q<sub>1</sub> bis Q<sub>3</sub> mit dem Median darin, und die Whisker bis zum kleinsten und größten Wert, die keine Ausreißer sind (${f(bigoteI)} und ${f(bigoteS)}).` });
-    return { fmt, fil, N, div, media, mg, mh, mp, varz, sd, cv, g1, g2, Q1: Q1.v, Me: Me.v, Q3: Q3.v, pk, P: P && P.v, moda, min, max, ric, atipicos, bigoteI, bigoteS, pasos };
+    let b = null;
+    if (!vacio(sc.datos2)) {
+      if (fmt !== 'lista') throw new Error('Die zweite Variable wird nur mit der Datenliste verwendet');
+      try { b = resolver({ ...sc, datos: sc.datos2, datos2: '', pesos: '', pk: '' }); } catch (e) { throw new Error(`In der zweiten Variable: ${e.message.charAt(0).toLowerCase()}${e.message.slice(1)}`); }
+      const q = (v, w) => `${f(v)} y ${f(w)}`, solapan = Math.max(Q1.v, b.Q1) <= Math.min(Q3.v, b.Q3);
+      const txS = solapan ? '<b>die Boxen überlappen sich</b>, das heißt, die zentralen Daten beider Variablen vermischen sich' : '<b>die Boxen überlappen sich nicht</b>: Die mittleren 50 % der einen liegen außerhalb der mittleren 50 % der anderen';
+      pasos.push({ t: 'Vergleich der beiden Variablen', html: `Mediane: $${f(Me.v)}$ gegenüber $${f(b.Me)}$; Mittelwerte: $${f(media)}$ gegenüber $${f(b.media)}$.<br>Interquartilsabstände: $${f(ric)}$ gegenüber $${f(b.ric)}$; Standardabweichungen: $${f(sd)}$ gegenüber $${f(b.sd)}$.<br>Boxen $[Q_1, Q_3]$: [${q(Q1.v, Q3.v)}] und [${q(b.Q1, b.Q3)}]: ${txS}. Ausreißer: ${atipicos.length} gegenüber ${b.atipicos.length}.` });
+    }
+    return { fmt, fil, N, div, media, mg, mh, mp, varz, sd, cv, g1, g2, Q1: Q1.v, Me: Me.v, Q3: Q3.v, pk, P: P && P.v, moda, min, max, ric, atipicos, bigoteI, bigoteS, pasos, b };
   }
 
   const ejemplos = [
@@ -498,6 +512,7 @@ const Descriptiva = (() => {
     { clave: 'alturas', nombre: 'In Intervallen gruppierte Körpergrößen', sc: { formato: 'intervalos', datos: 'Li Ls n\n150 155 3\n155 160 7\n160 165 12\n165 170 15\n170 175 9\n175 180 4', div: 'n', pk: '10' } },
     { clave: 'expediente', nombre: 'Nach Credits gewichtete Durchschnittsnote', sc: { formato: 'lista', datos: '7,5 6 9 5,5 8', pesos: '6 6 4,5 9 3', div: 'n', pk: '' } },
     { clave: 'crecimiento', nombre: 'Jährliche Wachstumsfaktoren (geometrisches Mittel)', sc: { formato: 'lista', datos: '1,05 1,12 0,97 1,08', pesos: '', div: 'n', pk: '' } },
+    { clave: 'dosgrupos', nombre: 'Zwei Gruppen vergleichen: Noten zweier Klassen (parallele Boxplots)', sc: { formato: 'lista', datos: '4 5 7 6 8 5 9 6 5 7 3 6 7', datos2: '6 7 8 8 9 7 10 8 9 6 7 8 5', div: 'n', pk: '' } },
     { clave: 'salarios', nombre: 'Gehälter mit einem Ausreißer (Stichprobe)', sc: { formato: 'lista', datos: '1350 1420 1380 1500 1460 1390 1410 1550 1440 4800', div: 'n1', pk: '' } },
     { clave: 'tiempos', nombre: 'Wartezeiten in Minuten (gruppiert)', sc: { formato: 'intervalos', datos: '0 5 18\n5 10 25\n10 15 14\n15 20 8\n20 30 5', div: 'n', pk: '' } },
   ];
@@ -515,6 +530,13 @@ const Descriptiva = (() => {
     const n = 12 + Math.floor(Math.random() * 9), v = Array.from({ length: n }, () => Math.max(0, Math.min(10, Math.round(6 + 2 * (Math.random() + Math.random() + Math.random() - 1.5)))));
     return { formato: 'lista', datos: v.join(' '), div: 'n', pk: '' };
   }
+  function caja(g, X, y, a, s, col, relleno) {
+    g.save(); g.strokeStyle = col['--ink']; g.lineWidth = 1.5; g.fillStyle = relleno; g.globalAlpha = 0.35; g.fillRect(X(s.Q1), y - a, X(s.Q3) - X(s.Q1), 2 * a); g.globalAlpha = 1;
+    g.strokeRect(X(s.Q1), y - a, X(s.Q3) - X(s.Q1), 2 * a);
+    g.beginPath(); g.moveTo(X(s.Me), y - a); g.lineTo(X(s.Me), y + a); g.moveTo(X(s.bigoteI), y); g.lineTo(X(s.Q1), y); g.moveTo(X(s.Q3), y); g.lineTo(X(s.bigoteS), y);
+    g.moveTo(X(s.bigoteI), y - a / 2); g.lineTo(X(s.bigoteI), y + a / 2); g.moveTo(X(s.bigoteS), y - a / 2); g.lineTo(X(s.bigoteS), y + a / 2); g.stroke();
+    g.fillStyle = col['--serie-2']; for (const v of s.atipicos) { g.beginPath(); g.arc(X(v), y, 4, 0, 2 * Math.PI); g.fill(); } g.restore();
+  }
   Calculadora.monta({
     C: D, carpeta: 'descriptiva', app: 'DescriptivaApp', azar,
     enunciado: (sc) => `Dies sind die Noten von ${sc.datos.split(/\s+/).length} Studierenden: <b>${sc.datos}</b>. Berechne den Mittelwert, den Median, die Quartile, die Varianz und die Standardabweichung (durch N geteilt) und den Variationskoeffizienten.`,
@@ -522,6 +544,7 @@ const Descriptiva = (() => {
     campos: (sc) => [
       { k: 'formato', nom: 'Form der Daten', tipo: 'sel', ops: Object.entries(D.FORMATOS) },
       { k: 'datos', nom: 'Daten', tipo: 'area', ayuda: AYUDA[sc.formato] || AYUDA.lista, filas: 7 },
+      ...(sc.formato === 'lista' || !sc.formato ? [{ k: 'datos2', nom: 'Zweite Variable', tipo: 'area', ayuda: 'optional: eine weitere Datenliste, um die beiden Boxplots parallel zu zeichnen und zu vergleichen', filas: 3 }] : []),
       ...(sc.formato === 'lista' || !sc.formato ? [{ k: 'pesos', nom: 'Gewichte', tipo: 'texto', ayuda: 'optional: eines pro Wert, für den gewichteten Mittelwert' }] : []),
       { k: 'div', nom: 'Varianz', tipo: 'sel', ops: [['n', 'Der Grundgesamtheit (durch N)'], ['n1', 'Einer Stichprobe (durch N − 1)']] },
       { k: 'pk', nom: 'Perzentil k', un: 'optional' },
@@ -567,13 +590,21 @@ const Descriptiva = (() => {
       const series = barras.map((b) => ({ tipo: 'barras', ancho: b.fina ? b.a : b.a * 0.98, pts: [[b.c, alto(b)]], color: '--serie-1' }));
       return { x, y: [0, Math.max(...barras.map(alto)) * 1.45], series, ejeY: iguales ? 'nᵢ' : 'nᵢ / aᵢ (densidad)', verticales: [{ x: s.media, color: '--serie-2', texto: 'x̄' }], sturges };
     },
-    despues: ({ X, g, h }, s, col) => {
-      const y = 30, a = 9;
-      g.strokeStyle = col['--ink']; g.lineWidth = 1.5; g.fillStyle = col['--serie-3']; g.globalAlpha = 0.35; g.fillRect(X(s.Q1), y - a, X(s.Q3) - X(s.Q1), 2 * a); g.globalAlpha = 1;
-      g.strokeRect(X(s.Q1), y - a, X(s.Q3) - X(s.Q1), 2 * a);
-      g.beginPath(); g.moveTo(X(s.Me), y - a); g.lineTo(X(s.Me), y + a); g.moveTo(X(s.bigoteI), y); g.lineTo(X(s.Q1), y); g.moveTo(X(s.Q3), y); g.lineTo(X(s.bigoteS), y);
-      g.moveTo(X(s.bigoteI), y - a / 2); g.lineTo(X(s.bigoteI), y + a / 2); g.moveTo(X(s.bigoteS), y - a / 2); g.lineTo(X(s.bigoteS), y + a / 2); g.stroke();
-      g.fillStyle = col['--serie-2']; for (const v of s.atipicos) { g.beginPath(); g.arc(X(v), y, 4, 0, 2 * Math.PI); g.fill(); }
+    despues: ({ X, g }, s, col) => caja(g, X, 30, 9, s, col, col['--serie-3']),
+    grafica2: (s) => {
+      if (!s.b) return null;
+      const lo = Math.min(s.min, s.b.min), hi = Math.max(s.max, s.b.max), aire = (hi - lo || 1) * 0.05;
+      return { x: [lo - aire, hi + aire], y: [0, 3], series: [], fy: () => '', ejeX: 'Wert' };
+    },
+    despues2: ({ X, Y, g }, s, col) => {
+      [[s, 2, '--serie-1', 'Erste'], [s.b, 1, '--serie-2', 'Zweite']].forEach(([v, y, c, nom]) => {
+        caja(g, X, Y(y), 16, v, col, col[c]);
+        g.fillStyle = col['--muted']; g.font = '12px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(`${nom} (x̄ = ${f(v.media)})`, X(v.Q1), Y(y) - 19);
+      });
+    },
+    leyenda2: (s) => {
+      const fin = Math.max(s.Q1, s.b.Q1) <= Math.min(s.Q3, s.b.Q3) ? 'Die Boxen überlappen sich.' : 'Die Boxen überlappen sich nicht.';
+      return `Parallele Boxplots (von Q₁ bis Q₃, mit dem Median darin und Whiskern bis zum letzten Wert, der kein Ausreißer ist): oben die erste Variable, unten die zweite, im selben Maßstab. ${fin}`;
     },
     leyenda: (s) => `${s.fmt === 'intervalos' ? '<b>Histogramm</b> der Intervalle' : s.fil.length > 12 || (s.max - s.min) / Math.min(...s.fil.slice(1).map((r, i) => r.x - s.fil[i].x)) > 25 ? `<b>Histogramm</b> mit ${Math.ceil(1 + Math.log2(s.N))} gleichen Intervallen (Sturges-Regel)` : '<b>Balkendiagramm</b> der Häufigkeiten'}, der <b>Mittelwert</b> als gestrichelte Linie und oben der <b>Boxplot</b>: von Q₁ bis Q₃ mit dem Median darin${s.atipicos.length ? ' und die Ausreißer als Punkte' : ''}.`,
   });

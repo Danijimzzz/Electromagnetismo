@@ -19,7 +19,7 @@ const Calculadora = (() => {
   const vacio = (v) => v === undefined || v === null || String(v).trim() === '';
   const mayus = (s) => s[0].toUpperCase() + s.slice(1);
   function lee(sc, k, nom, { min = -Infinity, minEx = false, max = Infinity, maxEx = false, entero = false, def } = {}) {
-    if (vacio(sc[k])) { if (def !== undefined) return def; throw new Error(`${nom} manque`); }
+    if (vacio(sc[k])) { if (def !== undefined) return def; throw new Error(`Il manque ${nom}`); }
     const v = leeNum(sc[k]);
     if (!isFinite(v)) throw new Error(`${mayus(nom)} doit être un nombre`);
     if (entero && !Number.isInteger(v)) throw new Error(`${mayus(nom)} doit être un nombre entier`);
@@ -30,7 +30,7 @@ const Calculadora = (() => {
   function lista(texto, nom) {
     const tk = String(texto ?? '').split(/[\s;]+/).filter(Boolean);
     const v = tk.map(leeNum), i = v.findIndex((x) => !isFinite(x));
-    if (i >= 0) throw new Error(`Dans ${nom}, « ${tk[i]} » n’est pas un nombre (séparez les valeurs par des espaces ou « ; » et utilisez la virgule décimale)`);
+    if (i >= 0) throw new Error(`Dans ${nom}, «${tk[i]}» n’est pas un nombre (sépare les valeurs par des espaces ou des «;» et utilise la virgule décimale)`);
     return v;
   }
   function filas(texto, n, nom) {
@@ -40,8 +40,8 @@ const Calculadora = (() => {
       if (!l || l.startsWith('#')) return;
       const tk = (/[;\t]/.test(l) ? l.split(/\s*[;\t]\s*/) : l.split(/\s+/)).filter((t) => t !== ''), v = tk.map(leeNum);
       if (!out.length && v.some((x) => !isFinite(x)) && tk.some((t) => /[a-zñáéíóú]/i.test(t))) return; // cabecera
-      if (tk.length !== n) throw new Error(`${mayus(nom)}, ligne ${i + 1} : saisissez ${n} nombres séparés par des espaces, des tabulations ou « ; »`);
-      if (v.some((x) => !isFinite(x))) throw new Error(`${mayus(nom)}, ligne ${i + 1} : « ${l} » ne sont pas des nombres`);
+      if (tk.length !== n) throw new Error(`${mayus(nom)}, ligne ${i + 1} : écris ${n} nombres séparés par des espaces, des tabulations ou des «;»`);
+      if (v.some((x) => !isFinite(x))) throw new Error(`${mayus(nom)}, ligne ${i + 1} : «${l}» ne sont pas des nombres`);
       out.push(v);
     });
     return out;
@@ -148,7 +148,7 @@ const Calculadora = (() => {
       let filas;
       try {
         sol = C.resolver(sc); filas = o.resumen(sol);
-        if (/\b(NaN|Infinity)\b/.test(JSON.stringify([filas, sol.pasos]))) throw new Error('Avec ces données, le résultat sort de la plage calculable (trop grand, trop petit ou indéfini). Essayez des valeurs plus modérées.');
+        if (/\b(NaN|Infinity)\b/.test(JSON.stringify([filas, sol.pasos]))) throw new Error('Avec ces données, le résultat sort de la plage calculable (trop grand, trop petit ou indéfini). Essaie des valeurs plus modérées.');
       } catch (e) {
         sol = null; err.textContent = e.message; err.hidden = false;
         if ($('#acciones')) $('#acciones').innerHTML = '';
@@ -165,6 +165,7 @@ const Calculadora = (() => {
       }
       $('#pasos').innerHTML = sol.pasos.map((p) => `<li><strong>${Mates.html(p.t)}</strong>${Mates.html(p.html)}</li>`).join('');
       const tb = $('#tabla'); if (tb) { const h = o.tabla ? o.tabla(sol) : ''; tb.innerHTML = h; tb.closest('.card').hidden = !h; }
+      const tb2 = $('#tabla2'); if (tb2) { const h = o.tabla2 ? o.tabla2(sol) : ''; tb2.innerHTML = h; tb2.closest('.card').hidden = !h; }
       $('#leyenda').innerHTML = o.leyenda ? o.leyenda(sol) : '';
       dibuja();
     }

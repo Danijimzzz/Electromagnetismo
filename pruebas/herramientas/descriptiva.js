@@ -27,6 +27,15 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     // con frecuencias: 1 (×2) y 4 (×1) ⇒ G = ∛4, H = 3/(2 + 1/4)
     const gt = C.resolver({ formato: 'tabla', datos: '1 2\n4 1' }); cerca(gt.mg, Math.cbrt(4), 1e-12, 'geométrica con frecuencias'); cerca(gt.mh, 3 / 2.25, 1e-12, 'armónica con frecuencias');
     if (C.resolver({ formato: 'lista', datos: '0 2 4' }).mg !== null) mal(`${N}: da media geométrica con un cero`);
+    // segunda variable (EST.DE-4): sus medidas son las de resolverla sola, y la primera no cambia
+    { const d2 = ej('dosgrupos'), sola = C.resolver({ formato: 'lista', datos: '6 7 8 8 9 7 10 8 9 6 7 8 5', div: 'n' }), pri = C.resolver({ formato: 'lista', datos: '4 5 7 6 8 5 9 6 5 7 3 6 7', div: 'n' });
+      cerca(d2.b.Me, 8, 0, 'mediana de la segunda'); cerca(d2.b.media, 98 / 13, 1e-12, 'media de la segunda (suma 98)');
+      for (const k of ['media', 'Me', 'Q1', 'Q3', 'sd', 'bigoteI', 'bigoteS']) { cerca(d2.b[k], sola[k], 1e-12, `segunda variable: ${k}`); cerca(d2[k], pri[k], 1e-12, `primera variable: ${k}`); }
+      if (d2.b.atipicos.join() !== '5,10') mal(`${N}: los atípicos de la segunda son ${d2.b.atipicos}`);
+      if (!d2.pasos.some((q) => q.t.startsWith('Comparación'))) mal(`${N}: falta el paso de comparación`);
+      if (ej('notas').b !== null) mal(`${N}: sin segunda variable no debe haber comparación`); }
+    error({ formato: 'lista', datos: '5 6 7', datos2: '1 x 3' }, 'letra en la segunda variable');
+    error({ formato: 'tabla', datos: '1 2\n3 4', datos2: '1 2 3' }, 'segunda variable con una tabla');
     error({ formato: 'lista', datos: '5 6 7', pesos: '1 2' }, 'menos pesos que datos');
     error({ formato: 'lista', datos: '5 6 7', pesos: '0 0 0' }, 'pesos todos cero');
     error({ formato: 'lista', datos: '5 6 7', pesos: '1 −2 3' }, 'peso negativo');

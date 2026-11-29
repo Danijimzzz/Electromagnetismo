@@ -4,7 +4,7 @@ const Calculadora = (() => {
     if (Math.abs(x) < 1e-12) return '0';
     const a = Math.abs(x);
     const s = a >= 1e9 || a < 1e-4 ? x.toExponential(d - 1).replace(/\.?0+e/, 'e').replace('e', '·10^').replace(/\^([+-]?)(\d+)/, (_, sg, e) => `<sup>${sg === '-' ? '−' : ''}${+e}</sup>`) : String(+x.toPrecision(d));
-    return s.replace('.', ',').replace('-', '−');
+    return s.replace('.', '.').replace('-', '−');
   };
   const num = (x, dec = 2) => {
     if (!isFinite(x)) return '—';
@@ -19,18 +19,18 @@ const Calculadora = (() => {
   const vacio = (v) => v === undefined || v === null || String(v).trim() === '';
   const mayus = (s) => s[0].toUpperCase() + s.slice(1);
   function lee(sc, k, nom, { min = -Infinity, minEx = false, max = Infinity, maxEx = false, entero = false, def } = {}) {
-    if (vacio(sc[k])) { if (def !== undefined) return def; throw new Error(`Il manque ${nom}`); }
+    if (vacio(sc[k])) { if (def !== undefined) return def; throw new Error(`${nom} is missing`); }
     const v = leeNum(sc[k]);
-    if (!isFinite(v)) throw new Error(`${mayus(nom)} doit être un nombre`);
-    if (entero && !Number.isInteger(v)) throw new Error(`${mayus(nom)} doit être un nombre entier`);
-    if (v < min || (minEx && v === min)) throw new Error(`${mayus(nom)} doit être ${minEx ? 'supérieur à' : 'au moins égal à'} ${String(min).replace('.', ',')}`);
-    if (v > max || (maxEx && v === max)) throw new Error(`${mayus(nom)} doit être ${maxEx ? 'inférieur à' : 'au plus égal à'} ${String(max).replace('.', ',')}`);
+    if (!isFinite(v)) throw new Error(`${mayus(nom)} must be a number`);
+    if (entero && !Number.isInteger(v)) throw new Error(`${mayus(nom)} must be an integer`);
+    if (v < min || (minEx && v === min)) throw new Error(`${mayus(nom)} must be ${minEx ? 'greater than' : 'at least'} ${String(min).replace('.', '.')}`);
+    if (v > max || (maxEx && v === max)) throw new Error(`${mayus(nom)} must be ${maxEx ? 'less than' : 'at most'} ${String(max).replace('.', '.')}`);
     return v;
   }
   function lista(texto, nom) {
     const tk = String(texto ?? '').split(/[\s;]+/).filter(Boolean);
     const v = tk.map(leeNum), i = v.findIndex((x) => !isFinite(x));
-    if (i >= 0) throw new Error(`Dans ${nom}, «${tk[i]}» n’est pas un nombre (sépare les valeurs par des espaces ou des «;» et utilise la virgule décimale)`);
+    if (i >= 0) throw new Error(`In ${nom}, “${tk[i]}” is not a number (separate values with spaces or “;” and use the decimal comma)`);
     return v;
   }
   function filas(texto, n, nom) {
@@ -40,8 +40,8 @@ const Calculadora = (() => {
       if (!l || l.startsWith('#')) return;
       const tk = (/[;\t]/.test(l) ? l.split(/\s*[;\t]\s*/) : l.split(/\s+/)).filter((t) => t !== ''), v = tk.map(leeNum);
       if (!out.length && v.some((x) => !isFinite(x)) && tk.some((t) => /[a-zñáéíóú]/i.test(t))) return; // cabecera
-      if (tk.length !== n) throw new Error(`${mayus(nom)}, ligne ${i + 1} : écris ${n} nombres séparés par des espaces, des tabulations ou des «;»`);
-      if (v.some((x) => !isFinite(x))) throw new Error(`${mayus(nom)}, ligne ${i + 1} : «${l}» ne sont pas des nombres`);
+      if (tk.length !== n) throw new Error(`${mayus(nom)}, row ${i + 1}: enter ${n} numbers separated by spaces, tabs or “;”`);
+      if (v.some((x) => !isFinite(x))) throw new Error(`${mayus(nom)}, row ${i + 1}: “${l}” are not numbers`);
       out.push(v);
     });
     return out;
@@ -98,7 +98,7 @@ const Calculadora = (() => {
   const colores = (extra = []) => { const cs = getComputedStyle(document.documentElement), col = {}; for (const k of ['--ink', '--muted', '--line', '--accent', '--serie-1', '--serie-2', '--serie-3', ...extra]) col[k] = cs.getPropertyValue(k).trim(); return col; };
 
 
-  const puntosSeries = (cfg) => { if (!cfg) return null; const filas = []; (cfg.series || []).forEach((q, i) => (q.pts || []).forEach(([x, y]) => filas.push([`Série ${i + 1}`, +x.toFixed(6), +y.toFixed(6)]))); return filas.length ? { cab: ['Série', cfg.ejeX || 'x', cfg.ejeY || 'y'], filas } : null; };
+  const puntosSeries = (cfg) => { if (!cfg) return null; const filas = []; (cfg.series || []).forEach((q, i) => (q.pts || []).forEach(([x, y]) => filas.push([`Series ${i + 1}`, +x.toFixed(6), +y.toFixed(6)]))); return filas.length ? { cab: ['Series', cfg.ejeX || 'x', cfg.ejeY || 'y'], filas } : null; };
   function monta(o) {
     const { $, esc, copia } = Herramienta;
     const C = o.C, CLAVE = `${o.carpeta}-v1`;
@@ -118,14 +118,14 @@ const Calculadora = (() => {
       const cs = o.campos(sc);
       for (const c of cs) if (c.tipo === 'sel' && !c.ops.some(([val]) => val === sc[c.k])) sc[c.k] = c.ops[0][0];
       $('#campos').innerHTML = cs.map((c) => (c.sep ? `<div class="sep">${c.sep}</div>` : '') + (c.k ? campo(c) : '')).join(''); // un {sep} suelto es solo un título: sin campo fantasma «undefined»
-      if (o.acciones && !$('#acciones')) { const d = document.createElement('div'); d.id = 'acciones'; d.className = 'controles'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Raccourcis'); d.style.margin = '8px 0'; $('#nota').after(d); }
+      if (o.acciones && !$('#acciones')) { const d = document.createElement('div'); d.id = 'acciones'; d.className = 'controles'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Shortcuts'); d.style.margin = '8px 0'; $('#nota').after(d); }
       if (o.nota) $('#nota').innerHTML = typeof o.nota === 'function' ? o.nota(sc) : o.nota;
     }
     $('#campos').addEventListener('input', (e) => { const t = e.target; if (!t.dataset.k || t.tagName === 'SELECT') return; sc[t.dataset.k] = t.value; $('#ejemplos').value = ''; calcula(); });
     $('#campos').addEventListener('change', (e) => { const t = e.target; if (!t.dataset.k || t.tagName !== 'SELECT') return; sc[t.dataset.k] = t.value; $('#ejemplos').value = ''; formulario(); calcula(); });
 
     const sel = $('#ejemplos');
-    sel.innerHTML = '<option value="">Exemples…</option>' + C.ejemplos.map((e) => `<option value="${e.clave}">${e.nombre}</option>`).join('');
+    sel.innerHTML = '<option value="">Examples…</option>' + C.ejemplos.map((e) => `<option value="${e.clave}">${e.nombre}</option>`).join('');
     sel.addEventListener('change', () => { if (sel.value) abrirEjemplo(sel.value); });
     function abrirEjemplo(clave) {
       const e = C.ejemplos.find((x) => x.clave === clave);
@@ -148,7 +148,7 @@ const Calculadora = (() => {
       let filas;
       try {
         sol = C.resolver(sc); filas = o.resumen(sol);
-        if (/\b(NaN|Infinity)\b/.test(JSON.stringify([filas, sol.pasos]))) throw new Error('Avec ces données, le résultat sort de la plage calculable (trop grand, trop petit ou indéfini). Essaie des valeurs plus modérées.');
+        if (/\b(NaN|Infinity)\b/.test(JSON.stringify([filas, sol.pasos]))) throw new Error('With these data the result falls outside the range that can be calculated (too large, too small or undefined). Try more moderate values.');
       } catch (e) {
         sol = null; err.textContent = e.message; err.hidden = false;
         if ($('#acciones')) $('#acciones').innerHTML = '';
@@ -160,11 +160,12 @@ const Calculadora = (() => {
       $('#resumen').innerHTML = filas.map(([t, v, ancho]) => `<div${ancho ? ' class="ancho"' : ''}><span>${t}</span><b>${v}</b></div>`).join('');
       if (o.usarEn) {
         let ue = $('#usar-en');
-        if (!ue) { ue = document.createElement('div'); ue.id = 'usar-en'; ue.className = 'controles'; ue.setAttribute('role', 'group'); ue.setAttribute('aria-label', 'Utiliser le résultat dans un autre outil'); $('#resumen').insertAdjacentElement('afterend', ue); }
+        if (!ue) { ue = document.createElement('div'); ue.id = 'usar-en'; ue.className = 'controles'; ue.setAttribute('role', 'group'); ue.setAttribute('aria-label', 'Use the result in another tool'); $('#resumen').insertAdjacentElement('afterend', ue); }
         ue.innerHTML = (o.usarEn(sol, sc) || []).map((l) => `<a class="btn" data-usar="${esc(l.carpeta)}" href="${esc(Herramienta.enlaceA(l.carpeta, l.estado))}">${l.texto}</a>`).join('');
       }
       $('#pasos').innerHTML = sol.pasos.map((p) => `<li><strong>${Mates.html(p.t)}</strong>${Mates.html(p.html)}</li>`).join('');
       const tb = $('#tabla'); if (tb) { const h = o.tabla ? o.tabla(sol) : ''; tb.innerHTML = h; tb.closest('.card').hidden = !h; }
+      const tb2 = $('#tabla2'); if (tb2) { const h = o.tabla2 ? o.tabla2(sol) : ''; tb2.innerHTML = h; tb2.closest('.card').hidden = !h; }
       $('#leyenda').innerHTML = o.leyenda ? o.leyenda(sol) : '';
       dibuja();
     }
@@ -194,8 +195,8 @@ const Calculadora = (() => {
         Herramienta.exportar(c, { nombre: `${o.carpeta}${sufijo}`, titulo: (c.closest('.card')?.querySelector('h2')?.textContent || '').trim(), datos: () => {
           const cfg = cfgs[id]; if (!cfg) return null;
           if (id === '#grafica' && o.datosExporta) { const propios = o.datosExporta(sol); if (propios) return propios; }
-          const filas = []; (cfg.series || []).forEach((sr, k) => { if (sr.tipo === 'barras' || sr.tipo === 'puntos' || !sr.tipo || sr.tipo === 'linea' || sr.tipo === 'area') for (const [x, y] of sr.pts) filas.push([`Série ${k + 1}${sr.tipo === 'puntos' ? ' (points)' : ''}`, x, y]); });
-          return { cab: ['Série', cfg.ejeX || 'x', cfg.ejeY || 'y'], filas };
+          const filas = []; (cfg.series || []).forEach((sr, k) => { if (sr.tipo === 'barras' || sr.tipo === 'puntos' || !sr.tipo || sr.tipo === 'linea' || sr.tipo === 'area') for (const [x, y] of sr.pts) filas.push([`Series ${k + 1}${sr.tipo === 'puntos' ? ' (points)' : ''}`, x, y]); });
+          return { cab: ['Series', cfg.ejeX || 'x', cfg.ejeY || 'y'], filas };
         } });
       }
     }

@@ -27,6 +27,7 @@
                      ops: [[valor, texto]], sep: 'título de grupo', ayuda, filas }
        resumen(sol), [[etiqueta, valor HTML, ancho?]] de la tarjeta de resultados
        tabla(sol),   HTML de la tabla (opcional)
+       tabla2(sol),  HTML de una segunda tabla en otra tarjeta con <div id="tabla2"> (opcional)
        grafica(sol, col), configuración de grafica() o null
        despues(r, sol, col), dibujo extra sobre la gráfica (r = { X, Y, g, w, h })
        leyenda(sol), HTML bajo la gráfica
@@ -232,6 +233,7 @@ const Calculadora = (() => {
       }
       $('#pasos').innerHTML = sol.pasos.map((p) => `<li><strong>${Mates.html(p.t)}</strong>${Mates.html(p.html)}</li>`).join('');
       const tb = $('#tabla'); if (tb) { const h = o.tabla ? o.tabla(sol) : ''; tb.innerHTML = h; tb.closest('.card').hidden = !h; }
+      const tb2 = $('#tabla2'); if (tb2) { const h = o.tabla2 ? o.tabla2(sol) : ''; tb2.innerHTML = h; tb2.closest('.card').hidden = !h; }
       $('#leyenda').innerHTML = o.leyenda ? o.leyenda(sol) : '';
       dibuja();
     }

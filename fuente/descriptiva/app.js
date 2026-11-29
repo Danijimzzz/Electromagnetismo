@@ -13,6 +13,14 @@
     const n = 12 + Math.floor(Math.random() * 9), v = Array.from({ length: n }, () => Math.max(0, Math.min(10, Math.round(6 + 2 * (Math.random() + Math.random() + Math.random() - 1.5)))));
     return { formato: 'lista', datos: v.join(' '), div: 'n', pk: '' };
   }
+  // diagrama de caja horizontal de s (Q1, mediana, Q3, bigotes y atípicos) a la altura y (en píxeles), de semialtura a
+  function caja(g, X, y, a, s, col, relleno) {
+    g.save(); g.strokeStyle = col['--ink']; g.lineWidth = 1.5; g.fillStyle = relleno; g.globalAlpha = 0.35; g.fillRect(X(s.Q1), y - a, X(s.Q3) - X(s.Q1), 2 * a); g.globalAlpha = 1;
+    g.strokeRect(X(s.Q1), y - a, X(s.Q3) - X(s.Q1), 2 * a);
+    g.beginPath(); g.moveTo(X(s.Me), y - a); g.lineTo(X(s.Me), y + a); g.moveTo(X(s.bigoteI), y); g.lineTo(X(s.Q1), y); g.moveTo(X(s.Q3), y); g.lineTo(X(s.bigoteS), y);
+    g.moveTo(X(s.bigoteI), y - a / 2); g.lineTo(X(s.bigoteI), y + a / 2); g.moveTo(X(s.bigoteS), y - a / 2); g.lineTo(X(s.bigoteS), y + a / 2); g.stroke();
+    g.fillStyle = col['--serie-2']; for (const v of s.atipicos) { g.beginPath(); g.arc(X(v), y, 4, 0, 2 * Math.PI); g.fill(); } g.restore();
+  }
   Calculadora.monta({
     C: D, carpeta: 'descriptiva', app: 'DescriptivaApp', azar,
     enunciado: (sc) => `Estas son las notas de ${sc.datos.split(/\s+/).length} alumnos: <b>${sc.datos}</b>. Calcula la media, la mediana, los cuartiles, la varianza y la desviación típica (dividiendo entre N) y el coeficiente de variación.`,
@@ -20,6 +28,7 @@
     campos: (sc) => [
       { k: 'formato', nom: 'Forma de los datos', tipo: 'sel', ops: Object.entries(D.FORMATOS) },
       { k: 'datos', nom: 'Datos', tipo: 'area', ayuda: AYUDA[sc.formato] || AYUDA.lista, filas: 7 },
+      ...(sc.formato === 'lista' || !sc.formato ? [{ k: 'datos2', nom: 'Segunda variable', tipo: 'area', ayuda: 'opcional: otra lista de datos para dibujar las dos cajas en paralelo y compararlas', filas: 3 }] : []),
       ...(sc.formato === 'lista' || !sc.formato ? [{ k: 'pesos', nom: 'Pesos', tipo: 'texto', ayuda: 'opcional: uno por dato, para la media ponderada' }] : []),
       { k: 'div', nom: 'Varianza', tipo: 'sel', ops: [['n', 'De la población (entre N)'], ['n1', 'De una muestra (entre N − 1)']] },
       { k: 'pk', nom: 'Percentil k', un: 'opcional' },
@@ -69,13 +78,22 @@
       return { x, y: [0, Math.max(...barras.map(alto)) * 1.45], series, ejeY: iguales ? 'nᵢ' : 'nᵢ / aᵢ (densidad)', verticales: [{ x: s.media, color: '--serie-2', texto: 'x̄' }], sturges };
     },
     // el diagrama de caja, en la franja de arriba
-    despues: ({ X, g, h }, s, col) => {
-      const y = 30, a = 9;
-      g.strokeStyle = col['--ink']; g.lineWidth = 1.5; g.fillStyle = col['--serie-3']; g.globalAlpha = 0.35; g.fillRect(X(s.Q1), y - a, X(s.Q3) - X(s.Q1), 2 * a); g.globalAlpha = 1;
-      g.strokeRect(X(s.Q1), y - a, X(s.Q3) - X(s.Q1), 2 * a);
-      g.beginPath(); g.moveTo(X(s.Me), y - a); g.lineTo(X(s.Me), y + a); g.moveTo(X(s.bigoteI), y); g.lineTo(X(s.Q1), y); g.moveTo(X(s.Q3), y); g.lineTo(X(s.bigoteS), y);
-      g.moveTo(X(s.bigoteI), y - a / 2); g.lineTo(X(s.bigoteI), y + a / 2); g.moveTo(X(s.bigoteS), y - a / 2); g.lineTo(X(s.bigoteS), y + a / 2); g.stroke();
-      g.fillStyle = col['--serie-2']; for (const v of s.atipicos) { g.beginPath(); g.arc(X(v), y, 4, 0, 2 * Math.PI); g.fill(); }
+    despues: ({ X, g }, s, col) => caja(g, X, 30, 9, s, col, col['--serie-3']),
+    // con una segunda variable, las dos cajas en paralelo
+    grafica2: (s) => {
+      if (!s.b) return null;
+      const lo = Math.min(s.min, s.b.min), hi = Math.max(s.max, s.b.max), aire = (hi - lo || 1) * 0.05;
+      return { x: [lo - aire, hi + aire], y: [0, 3], series: [], fy: () => '', ejeX: 'Valor' };
+    },
+    despues2: ({ X, Y, g }, s, col) => {
+      [[s, 2, '--serie-1', 'Primera'], [s.b, 1, '--serie-2', 'Segunda']].forEach(([v, y, c, nom]) => {
+        caja(g, X, Y(y), 16, v, col, col[c]);
+        g.fillStyle = col['--muted']; g.font = '12px system-ui, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(`${nom} (x̄ = ${f(v.media)})`, X(v.Q1), Y(y) - 19);
+      });
+    },
+    leyenda2: (s) => {
+      const fin = Math.max(s.Q1, s.b.Q1) <= Math.min(s.Q3, s.b.Q3) ? 'Las cajas se solapan.' : 'Las cajas no se solapan.';
+      return `Cajas en paralelo (de Q₁ a Q₃, con la mediana dentro y bigotes hasta el último dato no atípico): la primera variable arriba y la segunda abajo, en la misma escala. ${fin}`;
     },
     leyenda: (s) => `${s.fmt === 'intervalos' ? '<b>Histograma</b> de los intervalos' : s.fil.length > 12 || (s.max - s.min) / Math.min(...s.fil.slice(1).map((r, i) => r.x - s.fil[i].x)) > 25 ? `<b>Histograma</b> con ${Math.ceil(1 + Math.log2(s.N))} intervalos iguales (regla de Sturges)` : '<b>Diagrama de barras</b> de las frecuencias'}, la <b>media</b> en línea discontinua y, arriba, el <b>diagrama de caja</b>: de Q₁ a Q₃ con la mediana dentro${s.atipicos.length ? ' y los atípicos como puntos' : ''}.`,
   });

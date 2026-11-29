@@ -19,5 +19,6 @@ const mal = (m) => { fallos++; console.error('✗ ' + m); };
   const n = R.filas.length, rev = R.filas.filter((f) => f.revisada).length;
   console.log(`Referencias de Química: ${n} datos contrastados con ${Object.keys(R.versiones).join(', ')}; ${rev} diferencias entre tablas explicadas; sin contraste: ${R.sin_contraste.length} bloques.`);
 }
+if (fs.existsSync(path.join(__dirname, 'referencias', 'economia.json'))) require('./referencias-economia.js')({ fs, path, raiz, mal });
 if (fs.existsSync(path.join(__dirname, 'referencias', 'matematicas.json'))) require('./referencias-matematicas.js')({ fs, path, raiz, mal });
 if (fallos) { console.error(`Referencias: ${fallos} fallos`); process.exit(1); }

@@ -115,7 +115,16 @@ const Descriptiva = (() => {
     pasos.push({ t: 'Dispersión', html: `Rango: $${f(max)} − ${p(min)} = ${f(max - min)}$; rango intercuartílico: $RIC = Q_3 − Q_1 = ${f(Q3.v)} − ${p(Q1.v)} = ${f(ric)}$<br>Varianza${div === 'n1' ? ' muestral (cuasivarianza)' : ''}: $${sim}^2 = {∑ (x_i − x̄)^2 n_i}/{${vs}} = ${f(m2 * N)}/${f(D, 6)} = ${f(varz)}$${div === 'n' ? ` (o también $${sim}^2 = {∑ x_i^2 n_i}/N − x̄^2 = ${f(sx2 / N)} − ${f(media)}^2$)` : ''}<br>Desviación típica: $${sim} = √(${f(varz)}) = ${f(sd)}$${isFinite(cv) ? `<br>Coeficiente de variación: $CV = {${sim}}/{|x̄|} = ${f(sd)}/${f(Math.abs(media))} = ${f(cv)}$ (${f(100 * cv, 3)} %)${cv < 0.3 ? ', la media es bastante representativa' : ', mucha dispersión: la media representa mal los datos'}` : ''}` });
     pasos.push({ t: 'Forma', html: `Asimetría de Fisher: $g_1 = m_3/σ^3 = ${f(g1)}$ ${Math.abs(g1) < 0.1 ? '(prácticamente simétrica)' : g1 > 0 ? '(asimétrica a la derecha: cola larga hacia los valores altos, media por encima de la mediana)' : '(asimétrica a la izquierda: cola larga hacia los valores bajos)'}.<br>Curtosis: $g_2 = m_4/σ^4 − 3 = ${f(g2)}$ ${Math.abs(g2) < 0.1 ? '(mesocúrtica, como la normal)' : g2 > 0 ? '(leptocúrtica: más apuntada que la normal)' : '(platicúrtica: más aplanada que la normal)'}.<br>Aquí $m_k = {∑ (x_i − x̄)^k n_i}/N$ son los momentos centrales (siempre entre N).` });
     if (!ag) pasos.push({ t: 'Datos atípicos y diagrama de caja', html: `Vallas: $Q_1 − 1,5 · RIC = ${f(bi)}$ y $Q_3 + 1,5 · RIC = ${f(bs)}$. ${atipicos.length ? `Quedan fuera, y son atípicos: <b>${atipicos.map((v) => f(v)).join(', ')}</b>.` : 'Ningún dato queda fuera: no hay atípicos.'}<br>La caja va de Q<sub>1</sub> a Q<sub>3</sub> con la mediana dentro, y los bigotes hasta el dato más pequeño y el más grande que no son atípicos (${f(bigoteI)} y ${f(bigoteS)}).` });
-    return { fmt, fil, N, div, media, mg, mh, mp, varz, sd, cv, g1, g2, Q1: Q1.v, Me: Me.v, Q3: Q3.v, pk, P: P && P.v, moda, min, max, ric, atipicos, bigoteI, bigoteS, pasos };
+    // segunda variable (solo con lista): las dos cajas en paralelo y una comparación (EST.DE-4)
+    let b = null;
+    if (!vacio(sc.datos2)) {
+      if (fmt !== 'lista') throw new Error('La segunda variable solo se usa con la lista de datos');
+      try { b = resolver({ ...sc, datos: sc.datos2, datos2: '', pesos: '', pk: '' }); } catch (e) { throw new Error(`En la segunda variable: ${e.message.charAt(0).toLowerCase()}${e.message.slice(1)}`); }
+      const q = (v, w) => `${f(v)} y ${f(w)}`, solapan = Math.max(Q1.v, b.Q1) <= Math.min(Q3.v, b.Q3);
+      const txS = solapan ? '<b>las cajas se solapan</b>, es decir, los datos centrales de las dos variables se mezclan' : '<b>las cajas no se solapan</b>: el 50 % central de una queda fuera del 50 % central de la otra';
+      pasos.push({ t: 'Comparación de las dos variables', html: `Medianas: $${f(Me.v)}$ frente a $${f(b.Me)}$; medias: $${f(media)}$ frente a $${f(b.media)}$.<br>Rangos intercuartílicos: $${f(ric)}$ frente a $${f(b.ric)}$; desviaciones típicas: $${f(sd)}$ frente a $${f(b.sd)}$.<br>Cajas $[Q_1, Q_3]$: [${q(Q1.v, Q3.v)}] y [${q(b.Q1, b.Q3)}]: ${txS}. Atípicos: ${atipicos.length} frente a ${b.atipicos.length}.` });
+    }
+    return { fmt, fil, N, div, media, mg, mh, mp, varz, sd, cv, g1, g2, Q1: Q1.v, Me: Me.v, Q3: Q3.v, pk, P: P && P.v, moda, min, max, ric, atipicos, bigoteI, bigoteS, pasos, b };
   }
 
   const ejemplos = [
@@ -124,6 +133,7 @@ const Descriptiva = (() => {
     { clave: 'alturas', nombre: 'Estaturas agrupadas en intervalos', sc: { formato: 'intervalos', datos: 'Li Ls n\n150 155 3\n155 160 7\n160 165 12\n165 170 15\n170 175 9\n175 180 4', div: 'n', pk: '10' } },
     { clave: 'expediente', nombre: 'Nota media ponderada por créditos', sc: { formato: 'lista', datos: '7,5 6 9 5,5 8', pesos: '6 6 4,5 9 3', div: 'n', pk: '' } },
     { clave: 'crecimiento', nombre: 'Factores de crecimiento anual (media geométrica)', sc: { formato: 'lista', datos: '1,05 1,12 0,97 1,08', pesos: '', div: 'n', pk: '' } },
+    { clave: 'dosgrupos', nombre: 'Comparar dos grupos: notas de dos clases (cajas en paralelo)', sc: { formato: 'lista', datos: '4 5 7 6 8 5 9 6 5 7 3 6 7', datos2: '6 7 8 8 9 7 10 8 9 6 7 8 5', div: 'n', pk: '' } },
     { clave: 'salarios', nombre: 'Salarios con un dato atípico (muestra)', sc: { formato: 'lista', datos: '1350 1420 1380 1500 1460 1390 1410 1550 1440 4800', div: 'n1', pk: '' } },
     { clave: 'tiempos', nombre: 'Tiempos de espera en minutos (agrupados)', sc: { formato: 'intervalos', datos: '0 5 18\n5 10 25\n10 15 14\n15 20 8\n20 30 5', div: 'n', pk: '' } },
   ];

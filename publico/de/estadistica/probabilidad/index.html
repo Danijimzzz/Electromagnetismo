@@ -258,7 +258,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
   canvas { max-height:9cm; object-fit:contain }
   .cvwrap { height:9cm !important; min-height:0 !important }
   .enun-bloque { border:0 !important; border-left:2pt solid var(--accent) !important; background:none !important; padding:0 0 0 12pt !important; margin:0 0 12pt !important; break-inside:avoid }
-}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/estadistica/probabilidad/\00a0·\00a0v0.2"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
+}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/estadistica/probabilidad/\00a0·\00a0v0.3"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
 <style>
 :root {
   --alto-grafica: clamp(240px, 36vw, 340px);
@@ -346,6 +346,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
   <div>
     <div class="card destacado"><h2>Ergebnisse</h2><div class="resumen" id="resumen"></div></div>
     <div class="card" id="tarjeta-grafica"><h2 id="titulo-grafica">Diagramm</h2>
+      <p id="fila-dibujo" hidden><label for="dibujo">Darstellung</label> <select id="dibujo" class="in" style="width:auto"><option value="areas">Flächendiagramm</option><option value="arbol">Baumdiagramm</option></select></p>
       <canvas id="grafica" aria-label="Baum- oder Flächendiagramm mit den Wahrscheinlichkeiten"></canvas>
       <p class="leyenda" id="leyenda"></p>
     </div>
@@ -396,7 +397,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 </body>
 <script>
 const Pagina = { carpeta: 'probabilidad', guarda: 'probabilidad-v1' };
-const Version = (() => { const registros = {"web":[{"v":"1.25"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.2"}],"markowitz":[{"v":"0.3"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.2"}],"series":[{"v":"0.3"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.2"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.1"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.2"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.2"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.1"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.2"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.1"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.2"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.2"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.2"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.3"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.4"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.2"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.3"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.2"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.2"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.3"}],"sistemas":[{"v":"0.3"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.3"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.3"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
+const Version = (() => { const registros = {"web":[{"v":"1.26"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.2"}],"markowitz":[{"v":"0.4"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.2"}],"series":[{"v":"0.3"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.3"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.1"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.2"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.2"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.1"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.3"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.1"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.2"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.2"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.3"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.3"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.4"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.2"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.3"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.2"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.2"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.3"}],"sistemas":[{"v":"0.3"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.3"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.3"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
 
 </script>
 <script src="../../../js/de/herramienta.de.74e911cb.js"></script>
@@ -418,7 +419,8 @@ const Version = (() => { const registros = {"web":[{"v":"1.25"}],"control":[{"v"
   const opciones = (obj, v) => Object.entries(obj).map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('');
   const fila = (k, nom, un) => `<label for="f-${k}">${nom}${un ? ` <small>(${un})</small>` : ''}</label><input id="f-${k}" class="in" data-k="${k}" value="${esc(sc[k] ?? '')}" inputmode="decimal" autocomplete="off">`;
   function formulario() {
-    document.querySelectorAll('.modos button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.modo === sc.modo)));
+    $('#dibujo').addEventListener('change', (e) => { sc.dibujo = e.target.value; calcula(); });
+  document.querySelectorAll('.modos button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.modo === sc.modo)));
     let h = '', nota = '';
     if (sc.modo === 'comb') {
       h = `<label for="f-ctipo">Typ</label><select id="f-ctipo" class="in" data-k="ctipo">${opciones(P.TIPOS, sc.ctipo)}</select>`;
@@ -496,8 +498,11 @@ const Version = (() => { const registros = {"web":[{"v":"1.25"}],"control":[{"v"
     $('#tarjeta-tabla').hidden = !tb;
     $('#titulo-tabla').textContent = sol.modo === 'va' ? 'Tabelle der Variablen' : 'Tabelle mit den Summen';
     $('#tabla').innerHTML = tb ? `<table class="tabla"><thead><tr>${tb.cab.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${tb.filas.map((r) => `<tr>${r.map((v, i) => (i === 0 && sol.modo === 'tabla' ? `<th scope="row">${esc(v)}</th>` : celda(v))).join('')}</tr>`).join('')}</tbody><tfoot><tr>${tb.pie.map((v, i) => (i === 0 ? `<th scope="row">${esc(v)}</th>` : celda(v))).join('')}</tr></tfoot></table>` : '';
-    $('#titulo-grafica').textContent = sol.modo === 'bayes' ? 'Baumdiagramm' : sol.modo === 'va' ? 'Wahrscheinlichkeits- und Verteilungsfunktion' : 'Flächendiagramm';
-    $('#leyenda').textContent = sol.modo === 'bayes'
+    const dosSucesos = sol.modo === 'suc' || sol.modo === 'tabla', arbolDos = dosSucesos && sc.dibujo === 'arbol';
+    $('#fila-dibujo').hidden = !dosSucesos; $('#dibujo').value = arbolDos ? 'arbol' : 'areas';
+    $('#titulo-grafica').textContent = sol.modo === 'bayes' || arbolDos ? 'Baumdiagramm' : sol.modo === 'va' ? 'Wahrscheinlichkeits- und Verteilungsfunktion' : 'Flächendiagramm';
+    $('#leyenda').textContent = arbolDos ? `Zuerst ${sol.modo === 'tabla' ? sol.na : 'A'} oder sein Gegenteil und, innerhalb jedes Astes, ${sol.modo === 'tabla' ? sol.nb : 'B'} oder sein Gegenteil. Jeder Ast trägt seine Wahrscheinlichkeit (die zweite ist bedingt durch die erste) und am Ende die des gesamten Pfades: das Produkt der beiden.`
+      : sol.modo === 'bayes'
       ? `Jeder Ast trägt seine Wahrscheinlichkeit; am Ende die des ganzen Pfades. Die wahrscheinlichste Ursache, wenn man weiß, dass ${sol.nb} ${sol.obs === 'si' ? '' : 'nicht '}eingetreten ist, ist ${sol.may.n}.`
       : sol.modo === 'va' ? 'Die Balken sind die Wahrscheinlichkeiten jedes Wertes; die Treppenlinie ist F(x), die bis 1 aufsummiert; die gestrichelte Linie markiert den Erwartungswert μ.'
       : sol.modo === 'tabla' ? `Das Quadrat hat den Wert 1: Die Breite teilt ${sol.na} und sein Gegenteil auf, und die Höhe teilt ${sol.nb} in jedem davon auf. Die Flächen sind die Wahrscheinlichkeiten.`
@@ -507,8 +512,13 @@ const Version = (() => { const registros = {"web":[{"v":"1.25"}],"control":[{"v"
 
   function colores() { const cs = getComputedStyle(document.documentElement); for (const k of ['--ink', '--muted', '--line', '--accent', '--accent-soft', '--panel', '--rama', '--rama2']) col[k] = cs.getPropertyValue(k).trim(); }
   const num = (x) => txt(P.p(x));
+  function filasArbol() {
+    if (sol.modo === 'bayes') return { fs: sol.filas, nb: sol.nb };
+    const nA = sol.modo === 'tabla' ? sol.na : 'A', nB = sol.modo === 'tabla' ? sol.nb : 'B', pa = sol.pa, pb = sol.pb, pi = sol.pi;
+    return { nb: nB, fs: [{ n: nA, p: pa, l: pa > 0 ? pi / pa : 0, j: pi, jn: pa - pi }, { n: `${nA}̄`, p: 1 - pa, l: pa < 1 ? (pb - pi) / (1 - pa) : 0, j: pb - pi, jn: 1 - pa - pb + pi }] };
+  }
   function arbol(g, w, h) {
-    const fs = sol.filas, n = fs.length, nb = sol.nb, nbn = nb + '̄';
+    const { fs, nb } = filasArbol(), n = fs.length, nbn = nb + '̄';
     const x0 = 14, x1 = Math.min(w * 0.36, 190), x2 = Math.min(w * 0.7, x1 + 240), top = 14, alto = h - 28, filaH = alto / (2 * n);
     g.font = '12px system-ui, sans-serif'; g.textBaseline = 'middle'; g.lineWidth = 1.8;
     const raiz = [x0 + 4, top + alto / 2];
@@ -570,7 +580,7 @@ const Version = (() => { const registros = {"web":[{"v":"1.25"}],"control":[{"v"
   function dibuja() {
     const { g, w, h } = lienzo('#grafica');
     if (!sol || !w || !h || sol.modo === 'comb') return;
-    if (sol.modo === 'bayes') arbol(g, w, h); else if (sol.modo === 'va') barras(g, w, h); else areas(g, w, h);
+    if (sol.modo === 'bayes' || ((sol.modo === 'suc' || sol.modo === 'tabla') && sc.dibujo === 'arbol')) arbol(g, w, h); else if (sol.modo === 'va') barras(g, w, h); else areas(g, w, h);
   }
   window.addEventListener('resize', dibuja);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { colores(); dibuja(); });

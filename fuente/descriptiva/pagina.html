@@ -32,6 +32,10 @@ textarea.in { font: 13px/1.5 var(--f-mono); resize: vertical; min-height: 120px 
       <canvas id="grafica" aria-label="Histograma o diagrama de barras de las frecuencias con el diagrama de caja encima"></canvas>
       <p class="leyenda" id="leyenda"></p>
     </div>
+    <div class="card" hidden><h2>Cajas en paralelo</h2>
+      <canvas id="grafica2" aria-label="Diagramas de caja de las dos variables en la misma escala, uno encima del otro"></canvas>
+      <p class="leyenda" id="leyenda2"></p>
+    </div>
     <div class="card"><h2>Tabla de frecuencias</h2><div class="tabla-scroll" id="tabla"></div></div>
     <div class="card pasos"><h2>Desarrollo</h2><ol id="pasos"></ol></div>
   </div>
@@ -48,6 +52,8 @@ textarea.in { font: 13px/1.5 var(--f-mono); resize: vertical; min-height: 120px 
 <p class="m">El coeficiente de variación, $CV = {σ}/{|x̄|}$, compara la dispersión de variables con distintas unidades o medias.</p>
 <h2>Diagrama de caja y atípicos</h2>
 <p class="m">La caja va del primer al tercer cuartil, con la mediana dentro. Un dato es atípico si está por debajo de $Q_1 − 1,5 · RIC$ o por encima de $Q_3 + 1,5 · RIC$, con $RIC = Q_3 − Q_1$; los bigotes llegan hasta el dato más extremo que no lo es.</p>
+<h2>Comparar dos variables con cajas en paralelo</h2>
+<p class="m">Para comparar dos grupos (dos clases, antes y después, dos máquinas) se escribe la segunda lista en «Segunda variable» y se dibujan las dos cajas con la misma escala. Se miran tres cosas: el <b>centro</b> (la mediana de cada caja), la <b>dispersión</b> (lo ancha que es la caja, el rango intercuartílico) y el <b>solapamiento</b>: si las cajas apenas se tocan, la diferencia entre los grupos es grande comparada con la variación dentro de cada uno; si se mezclan, no hay mucha diferencia visible. No sustituye a un contraste (t de Student, Mann-Whitney), pero dice por dónde van los datos antes de aplicarlo.</p>
 <h2>Otras medias: geométrica, armónica y ponderada</h2>
 <p class="m">La media aritmética no siempre es la adecuada. Cuando los datos se multiplican entre sí (tasas de crecimiento, índices, intereses de varios años) se usa la <b>media geométrica</b>; cuando son cocientes con el mismo numerador (velocidades en tramos de igual longitud, rendimientos) la <b>armónica</b>. Solo tienen sentido con datos positivos y siempre quedan en este orden: armónica ≤ geométrica ≤ aritmética. En la <b>media ponderada</b> cada dato cuenta según su peso, como las notas según los créditos de cada asignatura.</p>
 <p class="f m">$G = (x_1 · x_2 ⋯ x_N)^{1/N}$, &ensp; $H = N/{∑ 1/x_i}$, &ensp; $x̄_p = {∑ p_i x_i}/{∑ p_i}$</p>
