@@ -15,7 +15,7 @@
 .campos .nota { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); margin: -2px 0 0 }
 .btn.pri { background: var(--accent); border-color: var(--accent); color: var(--panel) }
 #lienzo { height: 300px } #grafica { height: 200px; margin-top: 10px }
-#pista { height: 110px } #rueda { height: 280px } .g3 { height: 130px; margin-top: 8px }
+#pista { height: 110px } #escena-p { height: 300px } #rueda { height: 280px } .g3 { height: 130px; margin-top: 8px }
 .card .controles { font-size: 13px; color: var(--muted) }
 .controles input[type=range] { flex: 1; min-width: 140px; accent-color: var(--accent) }
 .lectura { font: 13px var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums } .lectura span { white-space: pre } .controles .lectura { flex-basis: 100%; order: 9 }
@@ -27,8 +27,8 @@
 <header class="top"><a class="logo" href="../../">Simula<i>Ciencia</i></a><span class="crumb"><a href="../../">Inicio</a> / <a href="../">Física general</a> / Tiro parabólico</span></header>
 <div class="wrap">
 <h1>Tiro parabólico y cinemática</h1>
-<p class="lead">Lanza un proyectil y obtén el tiempo de vuelo, la altura máxima, el alcance y la velocidad al caer, con o sin rozamiento del aire. También el ángulo de alcance máximo, cómo acertar a un blanco y varios tiros a la vez. En las otras pestañas tienes el movimiento rectilíneo (MRU y MRUA, con un segundo móvil para encuentros y persecuciones) y el movimiento circular (MCU y MCUA). Debajo de cada resultado está el desarrollo.</p>
-<div class="modos" role="tablist"><button role="tab" id="tab-tiro" aria-selected="true">Tiro parabólico</button><button role="tab" id="tab-recta" aria-selected="false">Movimiento rectilíneo</button><button role="tab" id="tab-circ" aria-selected="false">Movimiento circular</button></div>
+<p class="lead">Lanza un proyectil y obtén el tiempo de vuelo, la altura máxima, el alcance y la velocidad al caer, con o sin rozamiento del aire. También el ángulo de alcance máximo, cómo acertar a un blanco y varios tiros a la vez. En las otras pestañas tienes el lanzamiento sobre un plano inclinado y los rebotes con restitución, el movimiento rectilíneo (MRU y MRUA, con un segundo móvil para encuentros y persecuciones) y el movimiento circular (MCU y MCUA). Debajo de cada resultado está el desarrollo.</p>
+<div class="modos" role="tablist"><button role="tab" id="tab-tiro" aria-selected="true">Tiro parabólico</button><button role="tab" id="tab-recta" aria-selected="false">Movimiento rectilíneo</button><button role="tab" id="tab-circ" aria-selected="false">Movimiento circular</button><button role="tab" id="tab-plano" aria-selected="false">Plano inclinado y rebotes</button></div>
 
 <div id="panel-tiro" role="tabpanel">
 <div class="layout">
@@ -114,6 +114,30 @@
 </div>
 </div>
 
+<div id="panel-plano" role="tabpanel" hidden>
+<div class="layout">
+  <div class="card">
+    <h2>Datos</h2>
+    <select id="ejemplos-p" class="in" aria-label="Ejemplos" style="margin-bottom:12px"></select>
+    <div class="campos" id="campos-p"></div>
+    <p class="error" id="error-p" hidden></p>
+  </div>
+  <div>
+    <div class="card destacado"><h2>Resultados</h2><div class="resumen" id="resumen-p"></div></div>
+    <div class="card">
+      <canvas id="escena-p" aria-label="Trayectoria sobre el plano inclinado o rebotes en el suelo"></canvas>
+      <div class="controles">
+        <button class="btn pri" id="play-p" type="button">▶ Lanzar</button>
+        <button class="btn" id="reinicio-p" type="button" aria-label="Volver al inicio">↺</button>
+        <input type="range" id="tiempo-p" min="0" max="1000" value="0" aria-label="Tiempo">
+        <span class="lectura" id="lectura-p"></span>
+      </div>
+    </div>
+    <div class="card pasos"><h2>Desarrollo</h2><ol id="pasos-p"></ol></div>
+  </div>
+</div>
+</div>
+
 <section class="teoria">
   <h2>Ecuaciones del tiro parabólico</h2>
   <p class="m">Sin rozamiento el movimiento se separa en dos: en horizontal es uniforme (MRU) y en vertical uniformemente acelerado con $a = −g$ (MRUA).</p>
@@ -127,6 +151,9 @@
   <p class="f m">$x = x_0 + v_0 t + 1/2 a t^2$ &emsp; $v = v_0 + a t$ &emsp; $v^2 = v_0^2 + 2a(x − x_0)$</p>
   <p>En la gráfica x(t) la pendiente es la velocidad, y en v(t) la pendiente es la aceleración y el área bajo la curva es el desplazamiento.</p>
   <p class="m">Dos móviles en la misma recta se encuentran cuando están en el mismo sitio a la vez: $x_A(t) = x_B(t)$, una ecuación de primer o segundo grado en t.</p>
+  <h2>Plano inclinado y rebotes</h2>
+  <p class="m">En un plano inclinado β conviene girar los ejes: ξ a lo largo del plano y ζ perpendicular. Las aceleraciones son $a_ξ = −g sen β$ y $a_ζ = −g cos β$, y con el ángulo $θ = α − β$ respecto al plano el proyectil vuelve a él tras $t = {2 v_0 sen θ}/{g cos β}$. El alcance sobre el plano es $R = {2 v_0^2 sen(α − β) cos α}/{g cos^2 β}$, máximo con $α = 45° + β/2$: $R_{máx} = v_0^2/{g (1 + sen β)}$ (con β negativa, bajando, es mayor que en el llano).</p>
+  <p class="m">Un rebote en un suelo liso no cambia la velocidad horizontal y multiplica la vertical por el coeficiente de restitución $e$. Tras el rebote $k$ la pelota sale con $e^k v_1$ y sube $h_k = e^{2k} v_1^2/(2g)$; los vuelos forman una serie geométrica, así que hay infinitos rebotes pero el tiempo total es finito: $t_{tot} = t_0 + 2 v_1 e/{g (1 − e)}$.</p>
   <h2>Movimiento circular</h2>
   <p class="m">En el MCU la velocidad angular es constante: $θ = ω t$, $v = ω R$, $T = 2π/ω$ y $f = 1/T$. Aunque el módulo de la velocidad no cambia, su dirección sí, y hay una aceleración hacia el centro, la centrípeta: $a_n = ω^2 R = v^2/R$.</p>
   <p class="m">En el MCUA la aceleración angular α es constante: $ω = ω_0 + α t$ y $θ = ω_0 t + 1/2 α t^2$, igual que el MRUA cambiando x por θ. Aparece además una aceleración tangencial $a_t = α R$, y la total es $|a| = √(a_n^2 + a_t^2)$.</p>

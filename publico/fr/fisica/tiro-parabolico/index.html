@@ -261,7 +261,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
   canvas { max-height:9cm; object-fit:contain }
   .cvwrap { height:9cm !important; min-height:0 !important }
   .enun-bloque { border:0 !important; border-left:2pt solid var(--accent) !important; background:none !important; padding:0 0 0 12pt !important; margin:0 0 12pt !important; break-inside:avoid }
-}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/fisica/tiro-parabolico/\00a0·\00a0v0.4"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
+}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/fisica/tiro-parabolico/\00a0·\00a0v0.5"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
 <style>
 :root {
   --col-datos: 300px; --margen-grafica: 0; --ancho-dato: 170px; --ancho-valor: 104px;
@@ -274,7 +274,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 .campos .nota { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); margin: -2px 0 0 }
 .btn.pri { background: var(--accent); border-color: var(--accent); color: var(--panel) }
 #lienzo { height: 300px } #grafica { height: 200px; margin-top: 10px }
-#pista { height: 110px } #rueda { height: 280px } .g3 { height: 130px; margin-top: 8px }
+#pista { height: 110px } #escena-p { height: 300px } #rueda { height: 280px } .g3 { height: 130px; margin-top: 8px }
 .card .controles { font-size: 13px; color: var(--muted) }
 .controles input[type=range] { flex: 1; min-width: 140px; accent-color: var(--accent) }
 .lectura { font: 13px var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums } .lectura span { white-space: pre } .controles .lectura { flex-basis: 100%; order: 9 }
@@ -338,8 +338,8 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 <main class="wrap"><div class="imp-marca" aria-hidden="true"><div class="mk">Cienci<i>fy</i></div><div class="as">Physique générale</div></div>
 <nav class="miga" aria-label="Vous êtes ici"><span class="miga-izq"></span><span class="miga-ico" aria-hidden="true">F</span><a href="../">Physique générale</a><span aria-hidden="true">›</span><span>Tir parabolique</span><span class="miga-der"></span></nav>
 <h1>Tir parabolique et cinématique</h1>
-<p class="lead">Lance un projectile et obtiens le temps de vol, la hauteur maximale, la portée et la vitesse à l’arrivée, avec ou sans frottement de l’air. Tu obtiens aussi l’angle de portée maximale, comment atteindre une cible et plusieurs tirs à la fois. Les autres onglets contiennent le mouvement rectiligne (MRU et MRUA, avec un second mobile pour les rencontres et les poursuites) et le mouvement circulaire (MCU et MCUA). Le développement se trouve sous chaque résultat.</p>
-<div class="modos" role="tablist"><button role="tab" id="tab-tiro" aria-selected="true">Tir parabolique</button><button role="tab" id="tab-recta" aria-selected="false">Mouvement rectiligne</button><button role="tab" id="tab-circ" aria-selected="false">Mouvement circulaire</button></div>
+<p class="lead">Lance un projectile et obtiens le temps de vol, la hauteur maximale, la portée et la vitesse à l’arrivée, avec ou sans frottement de l’air. Aussi l’angle de portée maximale, comment atteindre une cible et plusieurs tirs à la fois. Dans les autres onglets, tu as le lancer sur un plan incliné et les rebonds avec restitution, le mouvement rectiligne (MRU et MRUA, avec un second mobile pour les rencontres et les poursuites) et le mouvement circulaire (MCU et MCUA). Le développement est sous chaque résultat.</p>
+<div class="modos" role="tablist"><button role="tab" id="tab-tiro" aria-selected="true">Tir parabolique</button><button role="tab" id="tab-recta" aria-selected="false">Mouvement rectiligne</button><button role="tab" id="tab-circ" aria-selected="false">Mouvement circulaire</button><button role="tab" id="tab-plano" aria-selected="false">Plan incliné et rebonds</button></div>
 
 <div id="panel-tiro" role="tabpanel">
 <div class="layout">
@@ -425,6 +425,30 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 </div>
 </div>
 
+<div id="panel-plano" role="tabpanel" hidden>
+<div class="layout">
+  <div class="card">
+    <h2>Données</h2>
+    <select id="ejemplos-p" class="in" aria-label="Exemples" style="margin-bottom:12px"></select>
+    <div class="campos" id="campos-p"></div>
+    <p class="error" id="error-p" hidden></p>
+  </div>
+  <div>
+    <div class="card destacado"><h2>Résultats</h2><div class="resumen" id="resumen-p"></div></div>
+    <div class="card">
+      <canvas id="escena-p" aria-label="Trajectoire sur le plan incliné ou rebonds sur le sol"></canvas>
+      <div class="controles">
+        <button class="btn pri" id="play-p" type="button">▶ Lancer</button>
+        <button class="btn" id="reinicio-p" type="button" aria-label="Revenir au début">↺</button>
+        <input type="range" id="tiempo-p" min="0" max="1000" value="0" aria-label="Temps">
+        <span class="lectura" id="lectura-p"></span>
+      </div>
+    </div>
+    <div class="card pasos"><h2>Développement</h2><ol id="pasos-p"></ol></div>
+  </div>
+</div>
+</div>
+
 <section class="teoria">
   <h2>Équations du tir parabolique</h2>
   <p class="m">Sans frottement, le mouvement se sépare en deux : horizontalement, il est uniforme (MRU) et verticalement uniformément accéléré avec $a = −g$ (MRUA).</p>
@@ -438,6 +462,9 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
   <p class="f m">$x = x_0 + v_0 t + 1/2 a t^2$ &emsp; $v = v_0 + a t$ &emsp; $v^2 = v_0^2 + 2a(x − x_0)$</p>
   <p>Sur le graphique x(t), la pente est la vitesse ; sur v(t), la pente est l’accélération et l’aire sous la courbe est le déplacement.</p>
   <p class="m">Deux mobiles sur la même droite se rencontrent quand ils sont au même endroit au même instant : $x_A(t) = x_B(t)$, une équation du premier ou du second degré en t.</p>
+  <h2>Plan incliné et rebonds</h2>
+  <p class="m">Sur un plan incliné β, il convient de tourner les axes : ξ le long du plan et ζ perpendiculaire. Les accélérations sont $a_ξ = −g sin β$ et $a_ζ = −g cos β$, et avec l’angle $θ = α − β$ par rapport au plan, le projectile y revient après $t = {2 v_0 sin θ}/{g cos β}$. La portée sur le plan est $R = {2 v_0^2 sin(α − β) cos α}/{g cos^2 β}$, maximale pour $α = 45° + β/2$ : $R_{max} = v_0^2/{g (1 + sin β)}$ (avec β négatif, en descendant, elle est plus grande que sur le plat).</p>
+  <p class="m">Un rebond sur un sol lisse ne change pas la vitesse horizontale et multiplie la verticale par le coefficient de restitution $e$. Après le rebond $k$, la balle repart avec $e^k v_1$ et monte à $h_k = e^{2k} v_1^2/(2g)$ ; les vols forment une série géométrique : il y a une infinité de rebonds, mais le temps total est fini : $t_{tot} = t_0 + 2 v_1 e/{g (1 − e)}$.</p>
   <h2>Mouvement circulaire</h2>
   <p class="m">Dans le MCU, la vitesse angulaire est constante : $θ = ω t$, $v = ω R$, $T = 2π/ω$ et $f = 1/T$. Bien que le module de la vitesse ne change pas, sa direction change, et il y a une accélération dirigée vers le centre, l’accélération centripète : $a_n = ω^2 R = v^2/R$.</p>
   <p class="m">Dans le MCUA, l’accélération angulaire α est constante : $ω = ω_0 + α t$ et $θ = ω_0 t + 1/2 α t^2$, comme le MRUA en remplaçant x par θ. Il apparaît en plus une accélération tangentielle $a_t = α R$, et l’accélération totale est $|a| = √(a_n^2 + a_t^2)$.</p>
@@ -460,7 +487,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 </body>
 <script>
 const Pagina = { carpeta: 'tiro-parabolico', guarda: 'tiro-v1' };
-const Version = (() => { const registros = {"web":[{"v":"1.31"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.3"}],"markowitz":[{"v":"0.4"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.3"}],"series":[{"v":"0.5"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.3"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.2"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.3"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.3"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.2"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.3"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.2"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.3"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.3"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.3"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.3"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.4"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.3"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.4"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.3"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.4"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.4"}],"sistemas":[{"v":"0.4"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.3"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.4"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
+const Version = (() => { const registros = {"web":[{"v":"1.32"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.3"}],"markowitz":[{"v":"0.4"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.3"}],"series":[{"v":"0.5"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.3"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.2"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.3"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.3"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.3"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.3"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.2"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.3"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.3"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.3"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.4"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.5"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.3"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.4"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.3"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.4"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.4"}],"sistemas":[{"v":"0.4"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.4"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.4"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
 
 </script>
 <script src="../../../js/fr/herramienta.fr.8886d3c4.js"></script>
@@ -468,12 +495,12 @@ const Version = (() => { const registros = {"web":[{"v":"1.31"}],"control":[{"v"
 <script src="../../../js/fr/enunciado.fr.f7925f83.js"></script>
 <script src="../../../js/fr/fisica-constantes.fr.3ef44d66.js"></script>
 <script src="../../../js/fr/mates.fr.d8fbdb94.js"></script>
-<script src="../../../js/fr/tiro-parabolico-fisica.fr.b5282c51.js"></script>
+<script src="../../../js/fr/tiro-parabolico-fisica.fr.b316761a.js"></script>
 <script src="../../../js/fr/compartir.fr.7e9502eb.js"></script>
-<script src="../../../js/fr/tiro-parabolico-app.fr.034fdb57.js"></script>
+<script src="../../../js/fr/tiro-parabolico-app.fr.78784db9.js"></script>
 <script src="../../../js/fr/biblioteca.fr.84481608.js"></script>
 <script src="../../../js/fr/ventana-imprimir.fr.a8911b6e.js"></script>
-<script src="../../../js/fr/practica.fr.d629d0f9.js"></script>
+<script src="../../../js/fr/practica.fr.359dafc4.js"></script>
 <script src="../../../js/fr/personal.fr.d4f9e2b0.js"></script>
 <script>
 Biblioteca.monta('tiro-parabolico', 'tiro-v1');

@@ -5,18 +5,19 @@
 (() => {
   const { $ } = Herramienta;
   const CLAVE = 'energia-v1';
-  const MODOS = { rampa: 'Rampa y muelle', rizo: 'Rizo', pendulo: 'Péndulo', montana: 'Montaña rusa', fuerza: 'Fuerza variable' };
+  const MODOS = { rampa: 'Rampa y muelle', rizo: 'Rizo', pendulo: 'Péndulo', montana: 'Montaña rusa', fuerza: 'Fuerza variable', potencial: 'Curva de potencial' };
   const CAMPOS_DE = {
-    rizo: [{ sep: 'Carrito' }, { k: 'm', nom: 'Masa', u: 'kg' }, { k: 'v0', nom: 'Velocidad inicial', u: 'm/s' }, { k: 'g', nom: 'Gravedad', u: 'm/s²' }, { sep: 'Recorrido' }, { k: 'h', nom: 'Altura de salida', u: 'm' }, { k: 'R', nom: 'Radio del rizo', u: 'm' }],
-    pendulo: [{ k: 'm', nom: 'Masa', u: 'kg' }, { k: 'L', nom: 'Longitud del hilo', u: 'm' }, { k: 'th0', nom: 'Ángulo inicial θ₀', u: '°' }, { k: 'v0', nom: 'O velocidad abajo', u: 'm/s' }, { k: 'th', nom: 'Ángulo pedido θ', u: '°' }, { k: 'g', nom: 'Gravedad', u: 'm/s²' }],
+    rizo: [{ sep: 'Carrito' }, { k: 'm', nom: 'Masa', u: 'kg' }, { k: 'v0', nom: 'Velocidad inicial', u: 'm/s' }, { k: 'g', nom: 'Gravedad', u: 'm/s²' }, { sep: 'Recorrido' }, { k: 'h', nom: 'Altura de salida', u: 'm' }, { k: 'R', nom: 'Radio del rizo', u: 'm' }, { k: 'mu', nom: 'Rozamiento μ (0 = sin rozamiento)', u: '' }],
+    pendulo: [{ k: 'm', nom: 'Masa', u: 'kg' }, { k: 'L', nom: 'Longitud del hilo', u: 'm' }, { k: 'th0', nom: 'Ángulo inicial θ₀', u: '°' }, { k: 'v0', nom: 'O velocidad abajo', u: 'm/s' }, { k: 'th', nom: 'Ángulo pedido θ', u: '°' }, { k: 'g', nom: 'Gravedad', u: 'm/s²' }, { k: 'Fr', nom: 'Fuerza de rozamiento constante F_r (0 = sin)', u: 'N' }],
     montana: [{ k: 'm', nom: 'Masa', u: 'kg' }, { k: 'alturas', nom: 'Alturas de los puntos', u: 'm', texto: true }, { k: 'sep', nom: 'Distancia entre puntos', u: 'm' }, { k: 'v0', nom: 'Velocidad en el primero', u: 'm/s' }, { k: 'g', nom: 'Gravedad', u: 'm/s²' }],
     fuerza: [{ k: 'puntos', nom: 'Puntos (x F; x F…)', u: 'm, N', texto: true }, { k: 'm', nom: 'Masa', u: 'kg' }, { k: 'v0', nom: 'Velocidad inicial', u: 'm/s' }, { k: 't', nom: 'Tiempo que tarda', u: 's' }],
   };
   const NOTAS = {
     rampa: 'Con la compresión deseada se calcula la constante del muelle que la consigue.',
-    rizo: 'Sin rozamiento. La altura se mide desde el fondo del rizo.',
-    pendulo: 'Da el ángulo desde el que se suelta o la velocidad en el punto más bajo.',
+    rizo: 'La altura se mide desde el fondo del rizo. Con rozamiento μ > 0 en toda la pista se calcula también cuántas vueltas daría en un anillo cerrado.',
+    pendulo: 'Da el ángulo desde el que se suelta o la velocidad en el punto más bajo. Con una fuerza de rozamiento constante (aire, eje) se cuentan las vueltas completas.',
     montana: 'Sin rozamiento. Escribe las alturas separadas por punto y coma: 30; 8; 22.',
+    potencial: 'La energía total E es una línea horizontal: el cuerpo solo puede estar donde U(x) ≤ E. Con la posición x₀ se calcula su velocidad y la fuerza ahí.',
     fuerza: 'La gráfica F(x) se forma con tramos rectos entre los puntos. Masa, velocidad inicial y tiempo son opcionales.',
   };
   const CAMPOS_RAMPA = [
@@ -34,7 +35,13 @@
     { k: 'k', nom: 'Constante del muelle', u: 'N/m' },
     { k: 'xobj', nom: 'Compresión deseada', u: 'm' },
   ];
-  const camposDe = (m) => CAMPOS_DE[m] || CAMPOS_RAMPA;
+  const TIPOS_U = [['armonico', 'Muelle: U = ½ k x²'], ['doble', 'Doble pozo: U = a x⁴ − b x²'], ['lj', 'Lennard-Jones: U = 4ε[(σ/r)¹² − (σ/r)⁶]']];
+  const CAMPOS_U = {
+    armonico: [{ k: 'k', nom: 'Constante k', u: 'N/m' }],
+    doble: [{ k: 'a', nom: 'Coeficiente a', u: 'J/m⁴' }, { k: 'b', nom: 'Coeficiente b', u: 'J/m²' }],
+    lj: [{ k: 'eps', nom: 'Profundidad ε', u: 'J' }, { k: 'sigma', nom: 'Distancia σ', u: 'm' }],
+  };
+  const camposDe = (m) => (m === 'potencial' ? [{ k: 'tipo', nom: 'Potencial', sel: TIPOS_U }, { k: 'm', nom: 'Masa', u: 'kg' }, ...CAMPOS_U[esc.tipo] || CAMPOS_U.armonico, { k: 'E', nom: 'Energía total E', u: 'J' }, { k: 'x0', nom: esc.tipo === 'lj' ? 'Distancia r₀ (opcional)' : 'Posición x₀ (opcional)', u: 'm' }] : CAMPOS_DE[m] || CAMPOS_RAMPA);
   const modo = () => esc.modo || 'rampa';
   const ENERGIAS = [
     { k: 'K', nom: 'Cinética', col: '--e-k' },
@@ -57,10 +64,10 @@
   /* ---------- Formulario ---------- */
   const campos = $('#campos');
   function formulario() {
-    campos.innerHTML = camposDe(modo()).map((c) => (c.sep ? `<div class="sep">${c.sep}</div>` : `<label for="c-${c.k}">${c.nom}${c.u ? ` <small>(${c.u})</small>` : ''}</label><input id="c-${c.k}" class="in${c.texto ? ' ancho-texto' : ''}" ${c.texto ? '' : 'inputmode="decimal" '}autocomplete="off">`)).join('');
+    campos.innerHTML = camposDe(modo()).map((c) => (c.sep ? `<div class="sep">${c.sep}</div>` : c.sel ? `<label for="c-${c.k}">${c.nom}</label><select id="c-${c.k}" class="in">${c.sel.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select>` : `<label for="c-${c.k}">${c.nom}${c.u ? ` <small>(${c.u})</small>` : ''}</label><input id="c-${c.k}" class="in${c.texto ? ' ancho-texto' : ''}" ${c.texto ? '' : 'inputmode="decimal" '}autocomplete="off">`)).join('');
     for (const b of document.querySelectorAll('#modos button')) b.setAttribute('aria-selected', String(b.dataset.m === modo()));
     $('#nota').textContent = NOTAS[modo()];
-    const fz = modo() === 'fuerza';
+    const fz = modo() === 'fuerza' || modo() === 'potencial';
     for (const q of ['.controles', '#barras', '#grafica']) $(q).hidden = fz;
   }
   const rellena = () => { formulario(); for (const c of camposDe(modo())) if (c.k) $('#c-' + c.k).value = String(esc[c.k] ?? '').replace(/(\d)\.(\d)/g, '$1,$2'); };
@@ -74,6 +81,7 @@
     const k = e.target.id.slice(2);
     esc[k] = e.target.value;
     $('#ejemplos').value = '';
+    if (modo() === 'potencial' && k === 'tipo') { esc = { ...Energia.ejemplos.find((x) => x.sc.modo === 'potencial' && x.sc.tipo === esc.tipo).sc }; rellena(); }
     calcula(true);
   });
   const sel = $('#ejemplos');
@@ -106,20 +114,28 @@
   function pintaResultados() {
     const f = Energia.f, r = sol.res, filas = [];
     const mo = modo();
-    if (mo !== 'fuerza') filas.push(['E₀', f(sol.Ei) + ' J']);
+    if (mo !== 'fuerza' && mo !== 'potencial') filas.push(['E₀', f(sol.Ei) + ' J']);
     if (mo === 'rizo') {
       filas.push(['v abajo', f(r.vAbajo) + ' m/s'], ['Altura mínima', f(r.hmin) + ' m']);
       if (r.completa) filas.push(['v arriba', f(r.vArriba) + ' m/s'], ['Normal arriba', f(r.Narriba) + ' N']);
       else if (r.ydesp !== undefined) filas.push(['Se despega a', f(r.ydesp) + ' m de altura']);
       else filas.push(['Sube hasta', f(r.ymax) + ' m y vuelve']);
+      if (r.vueltas !== undefined) filas.push(['Vueltas en un anillo cerrado', r.vueltasCompletas === Infinity ? 'más de 200' : `${f(r.vueltas)} (${r.vueltasCompletas} completa${r.vueltasCompletas === 1 ? '' : 's'})`]);
     } else if (mo === 'pendulo') {
       filas.push(['v abajo', f(r.vAbajo) + ' m/s'], ['Tensión abajo', f(r.Tabajo) + ' N']);
       if (r.vEn !== undefined) filas.push(['v en θ', f(r.vEn) + ' m/s'], ['Tensión en θ', f(r.TEn) + ' N']);
       if (r.vuelta) filas.push(['v arriba', f(r.vArriba) + ' m/s']);
       if (r.angAfloja !== undefined) filas.push(['El hilo se afloja a', f(r.angAfloja) + '° desde abajo']);
+      if (r.vueltas !== undefined) filas.push(['Vueltas completas', String(r.vueltas)]);
     } else if (mo === 'montana') {
       r.v.forEach((v, i) => filas.push([`v en el punto ${i + 2}`, f(v) + ' m/s']));
       if (r.llega < sim.p.hs.length) filas.push(['No llega al punto', String(r.llega + 1)]);
+    } else if (mo === 'potencial') {
+      filas.push(['Energía total', f(r.E) + ' J'], ['Mínimo de U', f(r.Emin) + ' J']);
+      const nx = r.curva.nomX;
+      r.regiones.forEach((q, i) => { const et = r.regiones.length > 1 ? ` ${i + 1}` : ''; filas.push([`Puntos de retorno${et}`, isFinite(q.b) ? `${nx} = ${f(q.a)} y ${f(q.b)} m` : `${nx} = ${f(q.a)} m (no hay otro)`]); if (q.ligada) filas.push([`Velocidad máxima${et}`, f(q.vmax) + ' m/s'], [`Periodo${et}`, f(q.T) + ' s']); });
+      filas.push(['Movimiento', r.ligada ? 'ligado (oscila)' : 'no ligado (escapa)']);
+      if (r.x0 !== undefined) filas.push([`Velocidad en ${nx}₀`, f(r.v0) + ' m/s'], [`Fuerza en ${nx}₀`, f(r.F0) + ' N']);
     } else if (mo === 'fuerza') {
       filas.push(['Trabajo', f(r.W) + ' J']);
       if (r.v !== undefined) filas.push(['Velocidad final', r.v === null ? 'se para antes' : f(r.v) + ' m/s']);
@@ -184,8 +200,8 @@
     g.strokeStyle = col['--suelo']; g.lineWidth = 5; g.lineCap = 'round';
     g.beginPath(); g.moveTo(X(0), Y(p.h)); g.lineTo(X(p.Lx), Y(0)); g.lineTo(X(ancho), Y(0)); g.stroke();
     g.beginPath(); g.arc(X(p.xc), Y(p.R), p.R * sx, 0, 2 * Math.PI); g.stroke();
-    g.setLineDash([4, 4]); g.lineWidth = 1; g.strokeStyle = col['--muted']; const hm = sol.res.hmin; g.beginPath(); g.moveTo(X(0) - 6, Y(hm)); g.lineTo(X(p.Lx * 0.9), Y(hm)); g.stroke(); g.setLineDash([]);
-    cotas(g, `h mín = ${Energia.f(hm)} m`, X(0) + 4, Y(hm) - 9); cotas(g, `R = ${Energia.f(p.R)} m`, X(p.xc), Y(p.R), 'center');
+    g.setLineDash([4, 4]); g.lineWidth = 1; g.strokeStyle = col['--muted']; const hm = sol.res.hmin; if (isFinite(hm)) { g.beginPath(); g.moveTo(X(0) - 6, Y(hm)); g.lineTo(X(p.Lx * 0.9), Y(hm)); g.stroke(); } g.setLineDash([]);
+    if (isFinite(hm)) cotas(g, `h mín = ${Energia.f(hm)} m`, X(0) + 4, Y(hm) - 9); cotas(g, `R = ${Energia.f(p.R)} m`, X(p.xc), Y(p.R), 'center');
     const vmax = Math.max(...sim.puntos.map((q) => q.v)), [dx, dy] = rumbo(e);
     bola(g, X(e.px ?? 0), Y(e.py ?? p.h) - 9, 9, dx, -dy, e.v, vmax);
   }
@@ -231,6 +247,25 @@
     g.fillStyle = col['--e-k']; for (const [x, F] of P) { g.beginPath(); g.arc(X(x), Y(F), 3.5, 0, 2 * Math.PI); g.fill(); }
     cotas(g, 'F (N)', l + 4, top + 2); cotas(g, 'x (m)', w - r, Y(0) - 10, 'right');
     cotas(g, `W = área = ${Herramienta.txt(Energia.f(sol.res.W))} J`, w - r, top + 2, 'right');
+  }
+  function dibujaPotencial() {
+    const { g, w, h: H } = lienzo($('#lienzo')), c = sol.res.curva, l = 52, r = 14, top = 18, b = 30, x0 = c.xs[0], x1 = c.xs[c.xs.length - 1], dy = c.ymax - c.ymin || 1;
+    const X = (x) => l + ((x - x0) / (x1 - x0)) * (w - l - r), Y = (u) => H - b - ((Math.max(c.ymin, Math.min(c.ymax, u)) - c.ymin) / dy) * (H - top - b);
+    const E = sol.res.E;
+    // regiones permitidas (U ≤ E) sombreadas
+    g.fillStyle = col['--e-g']; g.globalAlpha = 0.18;
+    for (const q of sol.res.regiones) { const a = Math.max(q.a, x0), z = Math.min(isFinite(q.b) ? q.b : x1, x1); g.fillRect(X(a), top, X(z) - X(a), H - top - b); }
+    g.globalAlpha = 1;
+    g.strokeStyle = col['--line']; g.lineWidth = 1; g.font = '11px "IBM Plex Mono", monospace'; g.fillStyle = col['--muted'];
+    for (const v of Herramienta.marcas(c.ymin, c.ymax, 5)) { g.beginPath(); g.moveTo(l, Y(v)); g.lineTo(w - r, Y(v)); g.stroke(); g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(Energia.f(v, 2), l - 4, Y(v)); }
+    for (const v of Herramienta.marcas(x0, x1, 6)) { g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(Energia.f(v, 2), X(v), H - b + 6); }
+    g.strokeStyle = col['--e-k']; g.lineWidth = 2.4; g.beginPath(); let abierto = false;
+    c.xs.forEach((x, i) => { const u = c.Us[i]; if (u > c.ymax) { abierto = false; return; } if (abierto) g.lineTo(X(x), Y(u)); else { g.moveTo(X(x), Y(u)); abierto = true; } }); g.stroke();
+    g.strokeStyle = col['--e-e']; g.lineWidth = 1.8; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(l, Y(E)); g.lineTo(w - r, Y(E)); g.stroke(); g.setLineDash([]);
+    g.fillStyle = col['--e-e']; for (const q of sol.res.regiones) for (const x of [q.a, q.b]) if (isFinite(x) && x >= x0 && x <= x1) { g.beginPath(); g.arc(X(x), Y(E), 5, 0, 2 * Math.PI); g.fill(); }
+    g.fillStyle = col['--e-g']; for (const q of sol.res.eq) if (q.x >= x0 && q.x <= x1) { g.beginPath(); g.arc(X(q.x), Y(q.U), 4, 0, 2 * Math.PI); g.fill(); }
+    if (sol.res.x0 !== undefined && sol.res.x0 >= x0 && sol.res.x0 <= x1) { const xx = sol.res.x0; g.fillStyle = col['--bloque']; g.strokeStyle = col['--ink']; g.lineWidth = 1.2; g.beginPath(); g.arc(X(xx), Y(sol.res.U0), 7, 0, 2 * Math.PI); g.fill(); g.stroke(); g.strokeStyle = col['--ink']; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(X(xx), Y(sol.res.U0)); g.lineTo(X(xx), Y(E)); g.stroke(); g.setLineDash([]); }
+    cotas(g, 'U (J)', l + 4, top - 6); cotas(g, `${c.nomX} (m)`, w - r, Y(c.ymin) - 10, 'right'); cotas(g, `E = ${Herramienta.txt(Energia.f(E))} J`, w - r, Y(E) - 9, 'right');
   }
   function dibujaEscena(e) {
     if (modo() === 'rizo') return dibujaRizo(e);
@@ -324,6 +359,7 @@
 
   function dibuja() {
     if (modo() === 'fuerza') { if (sol) dibujaFuerza(); return; }
+    if (modo() === 'potencial') { if (sol) dibujaPotencial(); return; }
     if (!sim) return;
     const e = enT(t);
     dibujaEscena(e); dibujaBarras(e); dibujaGrafica(e);
@@ -363,15 +399,19 @@
       () => ({ modo: 'rizo', m: c(de([0.2, 0.5, 1])), g: '9,8', h: String(ent(3, 12)), R: c(de([1, 1.5, 2])), v0: '' }),
       () => ({ modo: 'pendulo', m: c(de([0.1, 0.2, 0.5])), g: '9,8', L: c(de([0.5, 1, 1.5, 2])), th0: String(de([30, 45, 60, 90])), th: String(de([0, 15, 20, 30])), v0: '' }),
       () => ({ modo: 'montana', m: String(de([300, 400, 500])), g: '9,8', alturas: [ent(25, 35), ent(2, 10), ent(12, 24), ent(0, 8), ent(10, 20)].join('; '), sep: '15', v0: String(ent(0, 4)) }),
+      () => ({ modo: 'potencial', tipo: 'armonico', m: c(de([0.2, 0.5, 1])), k: String(de([50, 100, 200])), E: String(de([2, 4, 8])), x0: c(de([0.05, 0.1, 0.15])) }),
+      () => ({ modo: 'potencial', tipo: 'doble', m: '1', a: '1', b: String(de([2, 4, 6])), E: c(de([-1, 0.5, 2])), x0: '' }),
+      () => ({ modo: 'rizo', m: c(de([0.2, 0.5, 1])), g: '9,8', h: String(ent(8, 14)), R: c(de([1, 1.5, 2])), v0: '', mu: c(de([0.05, 0.1])) }),
       () => ({ modo: 'fuerza', puntos: `0 0; ${ent(1, 3)} ${de([10, 20, 30])}; ${ent(4, 6)} ${de([10, 20, 30])}; ${ent(7, 9)} 0`, m: String(ent(2, 10)), v0: '0', t: String(ent(2, 6)) }),
     ];
     esc = de(tipos)(); rellena(); sel.value = ''; calcula(true);
   }
   const enunciado = () => {
     const e = Herramienta.esc, mo = modo(), g = `(g = ${e(esc.g)} m/s²)`;
-    if (mo === 'rizo') return `Un carrito de ${e(esc.m)} kg parte del reposo a ${e(esc.h)} m de altura y baja sin rozamiento hasta un rizo de ${e(esc.R)} m de radio ${g}. Calcula la velocidad abajo, la altura mínima para dar la vuelta y, si la da, la velocidad y la normal arriba.`;
-    if (mo === 'pendulo') return `Un péndulo de ${e(esc.L)} m con una masa de ${e(esc.m)} kg se suelta desde ${e(esc.th0)}° ${g}. Calcula la velocidad y la tensión en el punto más bajo${esc.th && +esc.th ? ` y cuando forma ${e(esc.th)}° con la vertical` : ''}.`;
+    if (mo === 'rizo') return `Un carrito de ${e(esc.m)} kg parte del reposo a ${e(esc.h)} m de altura y baja ${+String(esc.mu ?? '').replace(',', '.') > 0 ? `con rozamiento (μ = ${e(esc.mu)}) ` : 'sin rozamiento '}hasta un rizo de ${e(esc.R)} m de radio ${g}. Calcula la velocidad abajo, la altura mínima para dar la vuelta y, si la da, la velocidad y la normal arriba${+String(esc.mu ?? '').replace(',', '.') > 0 ? ', y cuántas vueltas daría si el rizo fuera un anillo cerrado' : ''}.`;
+    if (mo === 'pendulo') return `Un péndulo de ${e(esc.L)} m con una masa de ${e(esc.m)} kg se suelta desde ${e(esc.th0)}° ${g}. ${+String(esc.Fr ?? '').replace(',', '.') > 0 ? `Actúa una fuerza de rozamiento constante de ${e(esc.Fr)} N. ` : ''}Calcula la velocidad y la tensión en el punto más bajo${+String(esc.Fr ?? '').replace(',', '.') > 0 && !esc.th0 ? ' y cuántas vueltas completas da' : ''}${esc.th && +esc.th ? ` y cuando forma ${e(esc.th)}° con la vertical` : ''}.`;
     if (mo === 'montana') return `Un vagón de ${e(esc.m)} kg recorre sin rozamiento una montaña rusa que pasa por puntos a ${e(esc.alturas).replace(/;/g, ',')} m de altura; en el primero va a ${e(esc.v0)} m/s ${g}. Calcula la velocidad en cada punto.`;
+    if (mo === 'potencial') return `Una partícula de ${e(esc.m)} kg se mueve en la energía potencial ${esc.tipo === 'doble' ? `U = ${e(esc.a)}·x⁴ − ${e(esc.b)}·x² (J, con x en m)` : esc.tipo === 'lj' ? `de Lennard-Jones con ε = ${e(esc.eps)} J y σ = ${e(esc.sigma)} m` : `de un muelle de ${e(esc.k)} N/m, U = ½ k x²`} con energía total E = ${e(esc.E)} J. Calcula los puntos de retorno, los equilibrios, la velocidad máxima y, si oscila, el periodo.`;
     if (mo === 'fuerza') return `Sobre un cuerpo de ${e(esc.m)} kg en reposo actúa una fuerza que depende de la posición según la gráfica de puntos (x en m, F en N) ${e(esc.puntos)}, y tarda ${e(esc.t)} s. Calcula el trabajo, la velocidad final y la potencia media.`;
     return `Un bloque de ${e(esc.m)} kg baja desde ${e(esc.h)} m por una rampa de ${e(esc.ang)}° (μ = ${e(String(esc.mu1).replace('.', ','))}), recorre ${e(esc.d)} m de llano (μ = ${e(String(esc.mu2).replace('.', ','))}) y choca con un muelle de ${e(esc.k)} N/m ${g}. Calcula la velocidad al pie de la rampa, al llegar al muelle y la compresión máxima.`;
   };

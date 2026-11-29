@@ -45,13 +45,16 @@
     $('#campos').innerHTML = cab + `<label for="f-tipo">Tipo de choque</label><select id="f-tipo" class="in" data-k="tipo">${TIPOS.map(([k, n]) => `<option value="${k}"${sc.tipo === k ? ' selected' : ''}>${n}</option>`).join('')}</select>`
       + '<div class="sep">Cuerpo 1</div>' + fila('m1', 'Masa m₁', 'kg') + fila('v1x', 'Velocidad v₁ₓ', 'm/s') + fila('v1y', 'Velocidad v₁ᵧ', 'm/s')
       + '<div class="sep">Cuerpo 2</div>' + fila('m2', 'Masa m₂', 'kg') + fila('v2x', 'Velocidad v₂ₓ', 'm/s') + fila('v2y', 'Velocidad v₂ᵧ', 'm/s')
-      + '<div class="sep">Choque</div>' + fila('th', 'Ángulo de la normal', '°') + (sc.tipo === 'inelastico' ? fila('e', 'Coeficiente e (0 a 1)', '') : '');
-    $('#nota').textContent = 'Ángulo 0° y velocidades en x: choque en una dimensión. La normal es la recta que une los centros al chocar. Se admite coma decimal, 3e8 y 3·10^8.';
+      + '<div class="sep">Choque</div>' + lista('normal', 'La normal se da…', [['ang', 'Con su ángulo'], ['radios', 'Con los radios y el parámetro de impacto']], sc.normal === 'radios' ? 'radios' : 'ang')
+      + (sc.normal === 'radios' ? fila('r1', 'Radio r₁', 'm') + fila('r2', 'Radio r₂', 'm') + fila('b', 'Parámetro de impacto b', 'm') : fila('th', 'Ángulo de la normal', '°')) + (sc.tipo === 'inelastico' ? fila('e', 'Coeficiente e (0 a 1)', '') : '');
+    $('#nota').textContent = sc.normal === 'radios' ? 'El parámetro de impacto b es la distancia entre la trayectoria del centro 1 (vista desde el cuerpo 2) y el centro 2; positivo si el centro 2 queda a la izquierda. La herramienta calcula el ángulo de la normal. Se admite coma decimal, 3e8 y 3·10^8.'
+      : 'Ángulo 0° y velocidades en x: choque en una dimensión. La normal es la recta que une los centros al chocar. Se admite coma decimal, 3e8 y 3·10^8.';
   }
   $('#campos').addEventListener('input', (e) => {
     const t = e.target; if (!t.dataset.k) return; sc[t.dataset.k] = t.value; $('#ejemplos').value = '';
     if (t.dataset.k === 'modo') { const b = P.ejemplos.find((x) => (x.sc.modo || 'choque') === t.value).sc; for (const k of Object.keys(b)) if (sc[k] === undefined || sc[k] === '') sc[k] = b[k]; sc.modo = t.value; }
-    if (['tipo', 'modo', 'inc', 'medida', 'dato'].includes(t.dataset.k)) formulario();
+    if (t.dataset.k === 'normal' && t.value === 'radios') { sc.r1 = sc.r1 || '0,03'; sc.r2 = sc.r2 || '0,03'; sc.b = sc.b || '0,03'; }
+    if (['tipo', 'modo', 'inc', 'medida', 'dato', 'normal'].includes(t.dataset.k)) formulario();
     calcula();
   });
 
@@ -84,7 +87,8 @@
       + dato('Velocidad final 2', `${sol.dim2 ? `w₂ = ${vec(...sol.w2, 'm/s')}` : `w₂ = ${f(sol.w2[0])} m/s`} <small>(|w₂| = ${f(m(sol.w2))} m/s${dir(sol.w2)})</small>`)
       + dato('Momento lineal total', `${sol.dim2 ? `p = ${vec(...sol.p1, 'kg·m/s')}` : `p = ${f(sol.p1[0])} kg·m/s`} (igual antes y después)`)
       + dato('Energía cinética', `K antes = ${f(sol.k0)} J; después = ${f(sol.k1)} J`)
-      + dato('Energía perdida', `ΔK = ${f(sol.perdida)} J (${f(sol.k0 > 0 ? sol.perdida / sol.k0 * 100 : 0)} %)`);
+      + dato('Energía perdida', `ΔK = ${f(sol.perdida)} J (${f(sol.k0 > 0 ? sol.perdida / sol.k0 * 100 : 0)} %)`)
+      + (sol.radios ? dato('Ángulo de la normal', `θ = ${f(sol.th)}° <small>(α = ${f(sol.alfa)}° respecto a la velocidad relativa)</small>`) : '');
     $('#pasos').innerHTML = sol.pasos.map((p) => `<li><strong>${Mates.html(p.t)}</strong>${Mates.html(p.html)}</li>`).join('');
     $('#leyenda').textContent = 'Izquierda: antes del choque. Derecha: después. Las flechas son las velocidades (misma escala); la línea de puntos, la normal.';
     dibuja();
@@ -148,11 +152,11 @@
     g.strokeStyle = col['--line']; g.lineWidth = 1; g.beginPath(); g.moveTo(w / 2, 8); g.lineTo(w / 2, h - 8); g.stroke();
     const panel = (cx, tit, a, b, aa, bb) => {
       g.fillStyle = col['--muted']; g.fillText(tit, cx, 6);
-      const cy = h / 2 + 8, d = R + 2, nx = Math.cos(th), ny = -Math.sin(th);
-      g.setLineDash([3, 4]); g.strokeStyle = col['--line']; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - nx * 2.4 * R, cy - ny * 2.4 * R); g.lineTo(cx + nx * 2.4 * R, cy + ny * 2.4 * R); g.stroke(); g.setLineDash([]);
-      for (const [dx, v, c, n] of [[-1, a, col['--serie-1'], '1'], [1, b, col['--serie-2'], '2']]) {
-        const x = cx + dx * d * nx, y = cy + dx * d * ny;
-        g.fillStyle = c; g.globalAlpha = 0.85; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.globalAlpha = 1;
+      const cy = h / 2 + 8, nx = Math.cos(th), ny = -Math.sin(th), rm = Math.max(sol.r1, sol.r2), q1 = sol.radios ? Math.max(8, R * sol.r1 / rm) : R, q2 = sol.radios ? Math.max(8, R * sol.r2 / rm) : R;
+      g.setLineDash([3, 4]); g.strokeStyle = col['--line']; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - nx * (q1 + 1.4 * R), cy - ny * (q1 + 1.4 * R)); g.lineTo(cx + nx * (q2 + 1.4 * R), cy + ny * (q2 + 1.4 * R)); g.stroke(); g.setLineDash([]);
+      for (const [dx, v, c, n, q] of [[-1, a, col['--serie-1'], '1', q1], [1, b, col['--serie-2'], '2', q2]]) {
+        const x = cx + dx * (dx < 0 ? q1 : q2) * nx, y = cy + dx * (dx < 0 ? q1 : q2) * ny;
+        g.fillStyle = c; g.globalAlpha = 0.85; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); g.globalAlpha = 1;
         g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(n, x, y); g.textBaseline = 'top';
         flecha(g, x, y, v[0] * esc_, -v[1] * esc_, c);
       }
@@ -182,8 +186,9 @@
     if (modo() === 'balistico') return sc.inc === 'v' ? `Una bala de ${e(sc.m)} kg se incrusta en un bloque de ${e(sc.M)} kg colgado de un péndulo de ${e(sc.L)} m y el conjunto ${sc.medida === 'th' ? `se separa ${e(sc.th)}° de la vertical` : `sube ${e(sc.h)} m`}. Calcula la velocidad de la bala.`
       : `Una bala de ${e(sc.m)} kg a ${e(sc.v)} m/s se incrusta en un bloque de ${e(sc.M)} kg colgado de un péndulo de ${e(sc.L)} m. Calcula la velocidad justo después del choque, hasta dónde sube el conjunto, el ángulo que se separa y la energía que se pierde.`;
     if (modo() === 'explosion') return `Un cuerpo de ${e(String(+String(sc.m1).replace(',', '.') + +String(sc.m2).replace(',', '.')))} kg a ${v(sc.vx, sc.vy)} m/s se rompe en dos fragmentos de ${e(sc.m1)} kg y ${e(sc.m2)} kg. ${sc.dato === 'E' ? `La explosión libera ${e(sc.E)} J y el fragmento 1 sale a ${e(sc.ang || 0)}° del centro de masas` : `El fragmento 1 sale a ${v(sc.w1x, sc.w1y)} m/s`}. Calcula la velocidad del otro fragmento y la energía liberada.`;
+    const radios = sc.normal === 'radios' ? ` (radios de ${e(sc.r1)} m y ${e(sc.r2)} m, parámetro de impacto b = ${e(sc.b)} m)` : '';
     const tipo = t === 'pegados' ? 'quedan pegados tras el choque' : t === 'elastico' ? 'chocan de forma elástica' : `chocan con coeficiente de restitución e = ${e(sc.e)}`;
-    return `Un cuerpo de ${e(sc.m1)} kg con velocidad ${v(sc.v1x, sc.v1y)} m/s choca con otro de ${e(sc.m2)} kg con velocidad ${v(sc.v2x, sc.v2y)} m/s${+String(sc.th).replace(',', '.') ? ` (normal a ${e(sc.th)}° del eje x)` : ''}; ${tipo}. Calcula las velocidades finales, el momento lineal y la energía perdida.`;
+    return `Un cuerpo de ${e(sc.m1)} kg con velocidad ${v(sc.v1x, sc.v1y)} m/s choca con otro de ${e(sc.m2)} kg con velocidad ${v(sc.v2x, sc.v2y)} m/s${sc.normal === 'radios' ? radios : +String(sc.th).replace(',', '.') ? ` (normal a ${e(sc.th)}° del eje x)` : ''}; ${tipo}. Calcula las velocidades finales, el momento lineal y la energía perdida.`;
   };
 
   window.ChoquesApp = { abrirEjemplo, azar, enunciado, resultado: () => sol && (sol.modo === 'balistico' ? { v: sol.v, V: sol.V, h: sol.h, th: sol.th } : sol.modo === 'explosion' ? { w1: sol.w1, w2: sol.w2, liberada: sol.liberada } : { w1: sol.w1, w2: sol.w2, perdida: sol.perdida }), estado: () => copia(sc) };
