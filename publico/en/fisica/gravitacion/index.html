@@ -15,7 +15,7 @@
 <meta property="og:locale" content="en">
 <meta property="og:image" content="https://simulaciencia.vercel.app/og/fisica.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Gravitation and orbits","description":"Online gravitation calculator: Newton's law, satellites in circular orbit, escape velocity, geostationary orbit and Kepler's laws for elliptical orbits, with a graph and step-by-step working.","url":"https://simulaciencia.vercel.app/fisica/gravitacion/","inLanguage":"en","isAccessibleForFree":true,"applicationCategory":"EducationalApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://simulaciencia.vercel.app/"},{"@type":"ListItem","position":2,"name":"General physics","item":"https://simulaciencia.vercel.app/fisica/"},{"@type":"ListItem","position":3,"name":"Gravitation and orbits","item":"https://simulaciencia.vercel.app/fisica/gravitacion/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do you calculate the speed of a satellite in circular orbit?","acceptedAnswer":{"@type":"Answer","text":"v = √(GM/r) and T = 2π√(r³/GM). For the Earth (GM = 3.986·10¹⁴ m³/s²) at an altitude of 400 km, r = 6771 km and v ≈ 7.67 km/s."}},{"@type":"Question","name":"What are the escape velocity and the geostationary orbit?","acceptedAnswer":{"@type":"Answer","text":"v_esc = √(2GM/r); from Earth's surface it is about 11.2 km/s. A geostationary satellite takes 24 h to go around once: its radius is about 42,164 km, at an altitude of 35,786 km."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Gravitation and orbits","description":"Gravitation calculator: Newton’s law, satellites in circular orbit, escape velocity, geostationary orbit, Kepler’s laws in elliptical orbits and Hohmann transfer between two orbits, with a graph and step-by-step working.","url":"https://simulaciencia.vercel.app/fisica/gravitacion/","inLanguage":"en","isAccessibleForFree":true,"applicationCategory":"EducationalApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://simulaciencia.vercel.app/"},{"@type":"ListItem","position":2,"name":"General physics","item":"https://simulaciencia.vercel.app/fisica/"},{"@type":"ListItem","position":3,"name":"Gravitation and orbits","item":"https://simulaciencia.vercel.app/fisica/gravitacion/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do you calculate the speed of a satellite in circular orbit?","acceptedAnswer":{"@type":"Answer","text":"v = √(GM/r) and T = 2π√(r³/GM). For the Earth (GM = 3.986·10¹⁴ m³/s²) at an altitude of 400 km, r = 6771 km and v ≈ 7.67 km/s."}},{"@type":"Question","name":"What are the escape velocity and the geostationary orbit?","acceptedAnswer":{"@type":"Answer","text":"v_esc = √(2GM/r); from Earth's surface it is about 11.2 km/s. A geostationary satellite takes 24 h to go around once: its radius is about 42,164 km, at an altitude of 35,786 km."}}]}]}</script>
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#0d6b66">
 <script src="../../pwa.js" defer></script>
@@ -57,7 +57,7 @@
 <script src="../../buscador.js" defer></script>
 <script src="../../llama.js" defer></script>
 <title>Gravitation and orbits calculator · Ciencify</title>
-<meta name="description" content="Online gravitation calculator: Newton's law, satellites in circular orbit, escape velocity, geostationary orbit and Kepler's laws for elliptical orbits, with a graph and step-by-step working.">>
+<meta name="description" content="Gravitation calculator: Newton’s law, satellites in circular orbit, escape velocity, geostationary orbit, Kepler’s laws in elliptical orbits and Hohmann transfer between two orbits, with a graph and step-by-step working.">>
 <style>/* =====================================================================
    Hoja de estilos común de todas las herramientas (fuente/<herramienta>/pagina.html).
    diseno.js la mete en cada página, antes de su propio <style>, junto con el color
@@ -258,16 +258,16 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
   canvas { max-height:9cm; object-fit:contain }
   .cvwrap { height:9cm !important; min-height:0 !important }
   .enun-bloque { border:0 !important; border-left:2pt solid var(--accent) !important; background:none !important; padding:0 0 0 12pt !important; margin:0 0 12pt !important; break-inside:avoid }
-}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/fisica/gravitacion/\00a0·\00a0v0.2"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
+}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/fisica/gravitacion/\00a0·\00a0v0.3"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
 <style>
 /* Solo lo propio de esta herramienta. Las medidas comunes se ajustan con sus variables
    y los colores propios (los de las gráficas) van aquí, con su valor en modo oscuro. */
 :root {
-  --serie-1: #2a5db5; --serie-2: #c2412a }
+  --serie-1: #2a5db5; --serie-2: #c2412a; --serie-3: #6b3fa0 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --serie-1: #74a2f2; --serie-2: #ef7a62 } }
+  --serie-1: #74a2f2; --serie-2: #ef7a62; --serie-3: #b48be8 } }
 :root[data-theme="dark"] {
-  --serie-1: #74a2f2; --serie-2: #ef7a62 }
+  --serie-1: #74a2f2; --serie-2: #ef7a62; --serie-3: #b48be8 }
 </style>
 <body>
 <header class="top"><a class="logo" href="../../../">Cienci<i>fy</i></a><nav aria-label="Subjects"><a href="../../../">Home</a><a href="../../electromagnetismo/">Electromagnetism</a><a href="../" aria-current="page">General physics</a><a href="../../quimica/">Chemistry</a><a href="../../matematicas/">Mathematics</a><a href="../../estadistica/">Statistics</a><a href="../../circuitos/">Circuits</a><a href="../../economia/">Economics</a><a href="../../fenomenos/">Real life</a></nav><a class="foro" href="../../foro/"><span aria-hidden="true">💬</span>Forum</a><form action="../../../" role="search"><input class="buscar" type="search" name="q" placeholder="Search: Biot-Savart, molarity…" aria-label="Search tools (shortcut: / key)" title="Shortcut: / or Ctrl+K"></form><style>
@@ -325,7 +325,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 <main class="wrap"><div class="imp-marca" aria-hidden="true"><div class="mk">Cienci<i>fy</i></div><div class="as">General physics</div></div>
 <nav class="miga" aria-label="You are here"><span class="miga-izq"></span><span class="miga-ico" aria-hidden="true">F</span><a href="../">General physics</a><span aria-hidden="true">›</span><span>Gravitation and orbits</span><span class="miga-der"></span></nav>
 <h1>Gravitation and orbits</h1>
-<p class="lead">Calculate the attraction between two masses, the speed and period of a satellite, the escape velocity of a planet and the distances, speeds and period of an elliptical orbit with Kepler's laws.</p>
+<p class="lead">Calculate the attraction between two masses, the speed and period of a satellite, the escape velocity of a planet, the distances, speeds and period of an elliptical orbit with Kepler’s laws, and the burns needed to move from one orbit to another (Hohmann).</p>
 <div class="layout">
   <div class="card">
     <h2>Data</h2>
@@ -337,7 +337,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
   <div>
     <div class="card destacado"><h2>Results</h2><div class="resumen" id="resumen"></div></div>
     <div class="card"><h2>Graph</h2>
-      <canvas id="grafica" aria-label="Force versus distance, orbital and escape velocities, or the ellipse of a Kepler orbit"></canvas>
+      <canvas id="grafica" aria-label="Force against distance, orbital and escape speeds, the ellipse of a Kepler orbit or the Hohmann transfer ellipse between two orbits"></canvas>
       <p class="leyenda" id="leyenda"></p>
     </div>
     <div class="card pasos"><h2>Working</h2><ol id="pasos"></ol></div>
@@ -350,6 +350,8 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 <p class="m">In a circular orbit gravity is the centripetal force: $G {M m}/r^2 = m v^2/r$, hence $v = √({G M}/r)$ and $T = 2π r/v$. The total energy $E = −{G M m}/{2r}$ is negative because the satellite is bound. To escape, the total energy must be zero: $v_{esc} = √({2 G M}/r) = √2 v$.</p>
 <h2>Kepler's laws</h2>
 <p class="m">First: orbits are ellipses with the central body at one focus, with $r_p = a(1 − e)$ and $r_a = a(1 + e)$. Second: the radius vector sweeps out equal areas in equal times (angular momentum is conserved, hence $r_p v_p = r_a v_a$). Third: $T^2 = {4π^2/{G M}} a^3$. The speed at any point follows from the vis-viva equation, $v^2 = G M (2/r − 1/a)$.</p>
+<h2>Hohmann transfer</h2>
+<p class="m">To move from one circular orbit to another, the cheapest way in fuel is an ellipse tangent to both, with two burns. The first, in the initial orbit, puts the satellite on the ellipse; the second, halfway round, makes the orbit circular again. Since $v = √(μ (2/r − 1/a))$, the burns are $Δv_1 = v_{t1} − v_1$ and $Δv_2 = v_2 − v_{t2}$, and the trip lasts half a period of the ellipse, $t = π √(a_t^3/μ)$, with $a_t = (r_1 + r_2)/2$. Going up costs more than two similar orbits suggest: from 300 km to geostationary you need about 3.9 km/s and almost five and a quarter hours.</p>
 <h2>The geostationary orbit</h2>
 <p class="m">A satellite with the Earth's rotation period (23.9345 h, one sidereal day) and in the equatorial plane appears to stand still over one point. The third law gives $r ≈ 42,164 "km"$ from the centre, about 35,786 km above the equator.</p>
 </section>
@@ -371,7 +373,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 </body>
 <script>
 const Pagina = { carpeta: 'gravitacion', guarda: 'gravitacion-v1' };
-const Version = (() => { const registros = {"web":[{"v":"1.26"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.2"}],"markowitz":[{"v":"0.4"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.2"}],"series":[{"v":"0.3"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.3"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.1"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.2"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.2"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.1"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.3"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.1"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.2"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.2"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.3"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.3"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.4"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.2"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.3"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.2"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.2"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.3"}],"sistemas":[{"v":"0.3"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.3"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.3"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
+const Version = (() => { const registros = {"web":[{"v":"1.27"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.3"}],"markowitz":[{"v":"0.4"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.2"}],"series":[{"v":"0.4"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.3"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.1"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.3"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.2"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.1"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.3"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.2"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.2"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.3"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.3"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.3"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.4"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.2"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.3"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.2"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.2"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.3"}],"sistemas":[{"v":"0.3"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.3"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.3"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
 
 </script>
 <script src="../../../js/en/herramienta.en.e2425303.js"></script>
@@ -385,7 +387,7 @@ const Gravitacion = (() => {
   const K = typeof Calculadora !== 'undefined' ? Calculadora : require('../calculadora.js');
   const SI = typeof Constantes !== 'undefined' ? Constantes.SI : require('../fisica/constantes.js').SI;
   const { lee, f } = K, n = f, G = SI.G, TAU = 2 * Math.PI, RAD = Math.PI / 180;
-  const MODOS = { fuerza: 'Gravitational force and field', satelite: 'Satellite in circular orbit', escape: 'Escape velocity', periodo: 'Orbit from the period', kepler: 'Elliptical orbit (Kepler)' };
+  const MODOS = { fuerza: 'Gravitational force and field', satelite: 'Satellite in circular orbit', escape: 'Escape velocity', periodo: 'Orbit from the period', kepler: 'Elliptical orbit (Kepler)', hohmann: 'Hohmann transfer between two orbits' };
   const CUERPOS = {
     tierra: { nom: 'the Earth', M: 5.972e24, R: 6.371e6 }, luna: { nom: 'the Moon', M: 7.342e22, R: 1.7374e6 }, marte: { nom: 'Mars', M: 6.417e23, R: 3.3895e6 },
     venus: { nom: 'Venus', M: 4.867e24, R: 6.0518e6 }, mercurio: { nom: 'Mercury', M: 3.301e23, R: 2.4397e6 }, jupiter: { nom: 'Jupiter', M: 1.898e27, R: 6.9911e7 },
@@ -465,7 +467,24 @@ const Gravitacion = (() => {
     return { modo: 'kepler', M, mu, a, e, b, rp, ra, T, vp, va, eps, areal, k3, nu, r: rr, v: vv, vesc_p: Math.sqrt((2 * mu) / rp), pasos };
   }
 
-  const R = { fuerza, satelite: (sc) => orbita(sc, 'satelite'), escape: (sc) => orbita(sc, 'escape'), periodo: (sc) => orbita(sc, 'periodo'), kepler };
+  function hohmann(sc) {
+    const c = cuerpo(sc, true), mu = G * c.M, h1 = lee(sc, 'h1', 'the altitude of the initial orbit', { min: 0 }) * 1e3, h2 = lee(sc, 'h2', 'the altitude of the final orbit', { min: 0 }) * 1e3;
+    const r1 = c.R + h1, r2 = c.R + h2;
+    if (r1 === r2) throw new Error('The two orbits are the same: change one of the altitudes');
+    const at = (r1 + r2) / 2, v1 = Math.sqrt(mu / r1), v2 = Math.sqrt(mu / r2), vt1 = Math.sqrt(mu * (2 / r1 - 1 / at)), vt2 = Math.sqrt(mu * (2 / r2 - 1 / at));
+    const d1 = vt1 - v1, d2 = v2 - vt2, dv = Math.abs(d1) + Math.abs(d2), T = Math.PI * Math.sqrt((at * at * at) / mu), E1 = -mu / (2 * r1), E2 = -mu / (2 * r2), sube = r2 > r1;
+    const pasos = [
+      { t: 'Central body and orbits', html: `For ${c.nom}: $μ = G M = ${n(mu, 6)} "m"^3/"s"^2$. Initial orbit: $r_1 = R + h_1 = ${n(c.R / 1e3, 5)} + ${n(h1 / 1e3, 5)} = ${n(r1 / 1e3, 6)} "km"$; final orbit: $r_2 = ${n(r2 / 1e3, 6)} "km"$.` },
+      { t: 'Speeds in the circular orbits', html: `$v_1 = √(μ/r_1) = ${n(v1, 5)} "m/s"$ y $v_2 = √(μ/r_2) = ${n(v2, 5)} "m/s"$.` },
+      { t: 'Transfer ellipse', html: `Its semi-major axis is $a_t = (r_1 + r_2)/2 = ${n(at / 1e3, 6)} "km"$. With the energy equation, $v = √(μ (2/r − 1/a_t))$: at the departure point $v_{t1} = ${n(vt1, 5)} "m/s"$ and at the arrival point $v_{t2} = ${n(vt2, 5)} "m/s"$.` },
+      { t: 'Burns', html: `First burn: $Δv_1 = v_{t1} − v_1 = ${n(d1, 5)} "m/s"$ and second: $Δv_2 = v_2 − v_{t2} = ${n(d2, 5)} "m/s"$. ${sube ? 'To go up you speed up in both (in the direction of motion).' : 'To go down you brake in both (against the direction of motion).'} Total: $Δv = |Δv_1| + |Δv_2| = ${n(dv, 5)} "m/s"$.` },
+      { t: 'Transfer time', html: `It is half a period of the ellipse: $t = π √(a_t^3/μ) = ${n(T, 5)} "s"$ = ${tiempo(T)}.` },
+      { t: 'Energy per unit mass', html: `$ε = −μ/(2r)$: $ε_1 = ${n(E1, 5)} "J/kg"$ and $ε_2 = ${n(E2, 5)} "J/kg"$; you have to ${sube ? 'add' : 'remove'} $|ε_2 − ε_1| = ${n(Math.abs(E2 - E1), 5)} "J/kg"$. ${sube ? 'The higher orbit is slower, even though it has more energy.' : 'The lower orbit is faster, even though it has less energy.'}` },
+    ];
+    return { modo: 'hohmann', c, mu, r1, r2, at, v1, v2, vt1, vt2, d1, d2, dv, T, E1, E2, sube, R: c.R, pasos };
+  }
+
+  const R = { hohmann, fuerza, satelite: (sc) => orbita(sc, 'satelite'), escape: (sc) => orbita(sc, 'escape'), periodo: (sc) => orbita(sc, 'periodo'), kepler };
   const resolver = (sc) => (R[sc.modo] || R.fuerza)(sc);
 
   const ejemplos = [
@@ -475,6 +494,7 @@ const Gravitacion = (() => {
     { clave: 'escape-luna', nombre: 'Escape velocity of the Moon', sc: { modo: 'escape', cuerpo: 'luna', h: '0', m: '1' } },
     { clave: 'geoestacionaria', nombre: 'Geostationary orbit (period of 23.9345 h)', sc: { modo: 'periodo', cuerpo: 'tierra', T: '23,9345' } },
     { clave: 'fobos', nombre: 'Phobos around Mars (7.654 h)', sc: { modo: 'periodo', cuerpo: 'marte', T: '7,654' } },
+    { clave: 'leo-geo', nombre: 'Hohmann: from a 300 km orbit to geostationary', sc: { modo: 'hohmann', cuerpo: 'tierra', h1: '300', h2: '35786' } },
     { clave: 'halley', nombre: 'Halley\'s comet (a = 2.6678·10⁹ km, e = 0.967)', sc: { modo: 'kepler', cuerpo: 'sol', datos: 'ae', a: '2,6678·10^9', e: '0,96714', rp: '', ra: '', nu: '90' } },
     { clave: 'tierra-sol', nombre: 'The Earth: perihelion 1.471·10⁸ km and aphelion 1.521·10⁸ km', sc: { modo: 'kepler', cuerpo: 'sol', datos: 'pa', a: '', e: '', rp: '1,471·10^8', ra: '1,521·10^8', nu: '0' } },
   ];
@@ -503,6 +523,7 @@ const Gravitacion = (() => {
     if (sc.modo === 'satelite') return `A satellite of ${sc.m} kg orbits ${nom(sc)} at a height of ${sc.h} km in a circular orbit. Calculate its speed, its period and its energy.`;
     if (sc.modo === 'escape') return `Calculate the escape velocity at a height of ${sc.h} km above ${nom(sc)} and the energy required for a body of ${sc.m} kg.`;
     if (sc.modo === 'periodo') return `A satellite orbits ${nom(sc)} with a period of ${sc.T} h. At what distance from the centre does it orbit and at what speed?`;
+    if (sc.modo === 'hohmann') return `A satellite moves from a circular orbit at ${sc.h1} km altitude above ${nom(sc)} to another at ${sc.h2} km with a Hohmann transfer. Calculate the two burns, the total Δv and the transfer time.`;
     return sc.datos === 'pa' ? `A body orbits ${nom(sc)} with periapsis ${sc.rp} km and apoapsis ${sc.ra} km. Calculate the period and the speeds at the extremes.` : `A body orbits ${nom(sc)} with semi-major axis ${sc.a} km and eccentricity ${sc.e}. Calculate the period, the extreme distances and the speeds.`;
   };
   const cuerpoCampos = (sc, radio) => [{ k: 'cuerpo', nom: 'Central body', tipo: 'sel', ops: P.NOMBRES },
@@ -517,6 +538,7 @@ const Gravitacion = (() => {
       if (sc.modo === 'fuerza') return [...cs, { k: 'm1', nom: 'Mass 1', un: 'kg' }, { k: 'm2', nom: 'Mass 2', un: 'kg' }, { k: 'r', nom: 'Distance between centres', un: 'km' }];
       if (sc.modo === 'satelite') return [...cs, ...cuerpoCampos(sc, true), { k: 'h', nom: 'Height above the surface', un: 'km' }, { k: 'm', nom: 'Satellite mass', un: 'kg' }];
       if (sc.modo === 'escape') return [...cs, ...cuerpoCampos(sc, true), { k: 'h', nom: 'Height above the surface', un: 'km' }, { k: 'm', nom: 'Body mass', un: 'kg' }];
+      if (sc.modo === 'hohmann') return [...cs, ...cuerpoCampos(sc, true), { k: 'h1', nom: 'Altitude of the initial orbit', un: 'km' }, { k: 'h2', nom: 'Altitude of the final orbit', un: 'km' }];
       if (sc.modo === 'periodo') return [...cs, ...cuerpoCampos(sc, false), { k: 'T', nom: 'Period T', un: 'h' }];
       return [...cs, ...cuerpoCampos(sc, false), { k: 'datos', nom: 'Orbit data', tipo: 'sel', ops: [['ae', 'Semi-major axis and eccentricity'], ['pa', 'Periapsis and apoapsis']] },
         ...(sc.datos === 'pa' ? [{ k: 'rp', nom: 'Periapsis r_p', un: 'km' }, { k: 'ra', nom: 'Apoapsis r_a', un: 'km' }] : [{ k: 'a', nom: 'Semi-major axis a', un: 'km' }, { k: 'e', nom: 'Eccentricity e' }]),
@@ -525,6 +547,7 @@ const Gravitacion = (() => {
     resumen: (s) => {
       if (s.modo === 'fuerza') return [['Force F', `${f(s.F, 5)} N`, true], ['Field of mass 1', `${f(s.g1, 4)} m/s²`], ['Field of mass 2', `${f(s.g2, 4)} m/s²`], ['Potential energy U', `${f(s.U, 4)} J`]];
       if (s.modo === 'satelite') return [['Orbital velocity', `${f(s.v, 5)} m/s`, true], ['Period T', P.tiempo(s.T)], ['Orbital radius', `${fk(s.r)} km`], ['Gravity at that height', `${f(s.gh, 4)} m/s²`], ['Kinetic energy', `${f(s.Ec, 4)} J`], ['Potential energy', `${f(s.Ep, 4)} J`], ['Total energy', `${f(s.E, 4)} J`], ['Escape velocity', `${f(s.vesc, 5)} m/s`]];
+      if (s.modo === 'hohmann') return [['Δv total', `${f(s.dv, 5)} m/s`, true], ['First burn Δv₁', `${f(s.d1, 5)} m/s`], ['Second burn Δv₂', `${f(s.d2, 5)} m/s`], ['Transfer time', P.tiempo(s.T)], ['Semi-major axis of the ellipse', `${fk(s.at)} km`], ['Speed in the initial orbit', `${f(s.v1, 5)} m/s`], ['Speed in the final orbit', `${f(s.v2, 5)} m/s`]];
       if (s.modo === 'escape') return [['Escape velocity', `${f(s.vesc, 5)} m/s`, true], ['In km/s', `${f(s.vesc / 1e3, 5)}`], ['Orbital velocity', `${f(s.v, 5)} m/s`], ['Gravity at that height', `${f(s.gh, 4)} m/s²`], ['Energy to escape', `${f(s.E, 4)} J`]];
       if (s.modo === 'periodo') return [['Orbital radius', `${fk(s.r)} km`, true], ...(s.h != null ? [['Height above the surface', `${fk(s.h)} km`]] : []), ['Orbital velocity', `${f(s.v, 5)} m/s`], ['Escape velocity', `${f(s.vesc, 5)} m/s`]];
       return [['Period T', P.tiempo(s.T), true], ['Periapsis r_p', `${fk(s.rp)} km`], ['Apoapsis r_a', `${fk(s.ra)} km`], ['Speed at periapsis', `${f(s.vp, 5)} m/s`], ['Speed at apoapsis', `${f(s.va, 5)} m/s`], ['Semi-major axis a', `${fk(s.a)} km`], ['Eccentricity e', f(s.e, 5)], ['Areal velocity', `${f(s.areal, 4)} m²/s`], [`At ν = ${f(s.nu / (Math.PI / 180), 4)}°`, `r = ${fk(s.r)} km; v = ${f(s.v, 5)} m/s`, true]];
@@ -533,6 +556,12 @@ const Gravitacion = (() => {
       if (s.modo === 'fuerza') {
         const r0 = s.r / 1e3, pts = []; for (let j = 0; j <= 200; j++) { const rr = r0 * (0.4 + (2.6 * j) / 200); pts.push([rr, s.Fr(rr * 1e3)]); }
         return { x: [r0 * 0.4, r0 * 3], y: [0, s.Fr(s.r * 0.4) * 1.05], fx: (v) => f(v, 3), ejeX: 'Distance r (km)', ejeY: 'Force F (N)', series: [{ pts, color: '--serie-1' }, { tipo: 'puntos', pts: [[r0, s.F]], color: '--serie-2', radio: 6 }] };
+      }
+      if (s.modo === 'hohmann') {
+        const g = Math.max(s.r1, s.r2), a = s.at / g, e = Math.abs(s.r2 - s.r1) / (s.r1 + s.r2), sg = s.r2 > s.r1 ? 1 : -1, circ = (r) => { const q = []; for (let j = 0; j <= 360; j += 3) q.push([(r / g) * Math.cos((j * Math.PI) / 180), (r / g) * Math.sin((j * Math.PI) / 180)]); return q; };
+        const el = []; for (let j = 0; j <= 180; j += 3) { const nu = (j * Math.PI) / 180, rr = (a * (1 - e * e)) / (1 + e * Math.cos(nu)); el.push([sg * rr * Math.cos(nu), rr * Math.sin(nu)]); }
+        const c = document.getElementById('grafica'), w = c.clientWidth || 600, hh = c.clientHeight || 300, pw = Math.max(50, w - 54), ph = Math.max(50, hh - 58), lado = 1.15, k = Math.max(2 * lado / pw, 2 * lado / ph), mx = (pw * k) / 2, my = (ph * k) / 2;
+        return { x: [-mx, mx], y: [-my, my], fx: (v) => f(v, 2), fy: (v) => f(v, 2), ejeX: 'x / larger r (the central body is at the origin)', series: [{ pts: circ(s.r1), color: '--serie-1' }, { pts: circ(s.r2), color: '--serie-3' }, { pts: el, color: '--serie-2' }, { tipo: 'puntos', pts: [[0, 0]], color: '--muted', radio: 7 }, { tipo: 'puntos', pts: [[(s.r1 / g) * sg * 1, 0], [-(s.r2 / g) * sg, 0]], color: '--serie-2', radio: 5 }] };
       }
       if (s.modo === 'kepler') {
         const el = document.getElementById('grafica'), w = el.clientWidth || 600, h = el.clientHeight || 300, a = s.a;
@@ -546,7 +575,7 @@ const Gravitacion = (() => {
       for (let j = 0; j <= 200; j++) { const r = rmin + ((rmax - rmin) * j) / 200; vo.push([r / 1e3, Math.sqrt(s.mu / r) / 1e3]); ve.push([r / 1e3, Math.sqrt((2 * s.mu) / r) / 1e3]); }
       return { x: [rmin / 1e3, rmax / 1e3], y: [0, ve[0][1] * 1.08], fx: (v) => f(v, 3), ejeX: 'Distance from the centre r (km)', ejeY: 'Velocity (km/s)', series: [{ pts: ve, color: '--serie-2' }, { pts: vo, color: '--serie-1' }, { tipo: 'puntos', pts: [[s.r / 1e3, s.v / 1e3]], color: '--serie-1', radio: 6 }] };
     },
-    leyenda: (s) => ({ fuerza: '<b>Curve</b>: F = G m₁m₂/r² versus distance. <b>Point</b>: your case. It falls with the square of the distance.', satelite: '<b>Blue</b>: speed of a circular orbit at each distance. <b>Orange</b>: escape velocity, always √2 times larger. <b>Point</b>: your satellite.', escape: '<b>Blue</b>: speed of a circular orbit at each distance. <b>Orange</b>: escape velocity, always √2 times larger. <b>Point</b>: the circular orbit at that height.', periodo: '<b>Blue</b>: speed of a circular orbit at each distance. <b>Orange</b>: escape velocity. <b>Point</b>: the orbit that gives that period.', kepler: '<b>Ellipse</b>: the orbit, in units of the semi-major axis, with the central body (grey) at one focus. <b>Orange point</b>: the position for the true anomaly ν; the dashed line is the radius vector.' }[s.modo]),
+    leyenda: (s) => ({ hohmann: '<b>Blue</b>: initial orbit. <b>Purple</b>: final orbit. <b>Orange</b>: transfer ellipse, which touches both; the dots are the two burns.', fuerza: '<b>Curve</b>: F = G m₁m₂/r² versus distance. <b>Point</b>: your case. It falls with the square of the distance.', satelite: '<b>Blue</b>: speed of a circular orbit at each distance. <b>Orange</b>: escape velocity, always √2 times larger. <b>Point</b>: your satellite.', escape: '<b>Blue</b>: speed of a circular orbit at each distance. <b>Orange</b>: escape velocity, always √2 times larger. <b>Point</b>: the circular orbit at that height.', periodo: '<b>Blue</b>: speed of a circular orbit at each distance. <b>Orange</b>: escape velocity. <b>Point</b>: the orbit that gives that period.', kepler: '<b>Ellipse</b>: the orbit, in units of the semi-major axis, with the central body (grey) at one focus. <b>Orange point</b>: the position for the true anomaly ν; the dashed line is the radius vector.' }[s.modo]),
   });
 })();
 

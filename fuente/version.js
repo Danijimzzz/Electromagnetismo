@@ -29,6 +29,8 @@ const Version = (() => {
         ] },
         { icono: '🌍', titulo: 'Idiomas', puntos: [
           'Todo lo nuevo sale también en **inglés, francés y alemán**.',
+        ] },
+      ] },
       { v: '1.26', fecha: '2026-11-29', titulo: 'Estadística y Economía, más a fondo', subtitulo: 'Sin herramientas nuevas: la regresión comprueba sus propios supuestos, la descriptiva compara dos grupos y Markowitz parte de tus precios.', secciones: [
         { icono: '📈', titulo: 'Estadística', puntos: [
           '**Regresión múltiple:** diagnóstico de cada observación (apalancamiento, residuo estudentizado y distancia de Cook) con la gráfica de residuos, y los supuestos sobre los errores (Shapiro-Wilk, Jarque-Bera, Breusch-Pagan y Durbin-Watson).',

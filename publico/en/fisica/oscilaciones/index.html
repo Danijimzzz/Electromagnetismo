@@ -15,7 +15,7 @@
 <meta property="og:locale" content="en">
 <meta property="og:image" content="https://simulaciencia.vercel.app/og/fisica.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Oscillations: SHM, damped and forced","description":"Oscillation calculator online: simple harmonic motion (spring and pendulum), damped oscillator (underdamped, critical and overdamped) and forced oscillator with its resonance, with graph and step-by-step working.","url":"https://simulaciencia.vercel.app/fisica/oscilaciones/","inLanguage":"en","isAccessibleForFree":true,"applicationCategory":"EducationalApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://simulaciencia.vercel.app/"},{"@type":"ListItem","position":2,"name":"General physics","item":"https://simulaciencia.vercel.app/fisica/"},{"@type":"ListItem","position":3,"name":"Oscillations: SHM, damped and forced","item":"https://simulaciencia.vercel.app/fisica/oscilaciones/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How are the frequency and period of an oscillator calculated?","acceptedAnswer":{"@type":"Answer","text":"Spring: ω = √(k/m) and T = 2π√(m/k); simple pendulum: T = 2π√(L/g). With k = 100 N/m and m = 1 kg, ω = 10 rad/s and T ≈ 0.63 s; a 1 m pendulum has T ≈ 2.0 s."}},{"@type":"Question","name":"What is the difference between an underdamped, critically damped and overdamped oscillator?","acceptedAnswer":{"@type":"Answer","text":"With friction b and mass m, if b < 2√(km) the system oscillates with frequency ω′ = √(ω₀² − (b/2m)²) and decreasing amplitude; if b = 2√(km) it returns to equilibrium without oscillating and as fast as possible; if b > 2√(km) it returns slowly. With an external force, there is resonance when ω approaches the natural frequency."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Oscillations: SHM, damped and forced","description":"Oscillations calculator: simple harmonic motion (spring and pendulum), pendulum with large angles and phase plane, damped oscillator (underdamped, critical and overdamped) and forced oscillator with its resonance, with graph and step-by-step working.","url":"https://simulaciencia.vercel.app/fisica/oscilaciones/","inLanguage":"en","isAccessibleForFree":true,"applicationCategory":"EducationalApplication","operatingSystem":"Web browser","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://simulaciencia.vercel.app/"},{"@type":"ListItem","position":2,"name":"General physics","item":"https://simulaciencia.vercel.app/fisica/"},{"@type":"ListItem","position":3,"name":"Oscillations: SHM, damped and forced","item":"https://simulaciencia.vercel.app/fisica/oscilaciones/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How are the frequency and period of an oscillator calculated?","acceptedAnswer":{"@type":"Answer","text":"Spring: ω = √(k/m) and T = 2π√(m/k); simple pendulum: T = 2π√(L/g). With k = 100 N/m and m = 1 kg, ω = 10 rad/s and T ≈ 0.63 s; a 1 m pendulum has T ≈ 2.0 s."}},{"@type":"Question","name":"What is the difference between an underdamped, critically damped and overdamped oscillator?","acceptedAnswer":{"@type":"Answer","text":"With friction b and mass m, if b < 2√(km) the system oscillates with frequency ω′ = √(ω₀² − (b/2m)²) and decreasing amplitude; if b = 2√(km) it returns to equilibrium without oscillating and as fast as possible; if b > 2√(km) it returns slowly. With an external force, there is resonance when ω approaches the natural frequency."}}]}]}</script>
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#0d6b66">
 <script src="../../pwa.js" defer></script>
@@ -57,7 +57,7 @@
 <script src="../../buscador.js" defer></script>
 <script src="../../llama.js" defer></script>
 <title>Oscillation calculator: SHM, damped and resonance · Ciencify</title>
-<meta name="description" content="Oscillation calculator online: simple harmonic motion (spring and pendulum), damped oscillator (underdamped, critical and overdamped) and forced oscillator with its resonance, with graph and step-by-step working.">
+<meta name="description" content="Oscillations calculator: simple harmonic motion (spring and pendulum), pendulum with large angles and phase plane, damped oscillator (underdamped, critical and overdamped) and forced oscillator with its resonance, with graph and step-by-step working.">
 <style>/* =====================================================================
    Hoja de estilos común de todas las herramientas (fuente/<herramienta>/pagina.html).
    diseno.js la mete en cada página, antes de su propio <style>, junto con el color
@@ -258,7 +258,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
   canvas { max-height:9cm; object-fit:contain }
   .cvwrap { height:9cm !important; min-height:0 !important }
   .enun-bloque { border:0 !important; border-left:2pt solid var(--accent) !important; background:none !important; padding:0 0 0 12pt !important; margin:0 0 12pt !important; break-inside:avoid }
-}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/fisica/oscilaciones/\00a0·\00a0v0.1"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
+}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/fisica/oscilaciones/\00a0·\00a0v0.2"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
 <style>
 :root {
   --serie-1: #2a5db5; --serie-2: #c2412a }
@@ -323,7 +323,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 <main class="wrap"><div class="imp-marca" aria-hidden="true"><div class="mk">Cienci<i>fy</i></div><div class="as">General physics</div></div>
 <nav class="miga" aria-label="You are here"><span class="miga-izq"></span><span class="miga-ico" aria-hidden="true">F</span><a href="../">General physics</a><span aria-hidden="true">›</span><span>Oscillations</span><span class="miga-der"></span></nav>
 <h1>Oscillations: SHM, damped and forced</h1>
-<p class="lead">Calculate the period, the energy and the position of a spring or a pendulum, how an oscillator with friction dies out and how much an oscillator driven by a periodic force is amplified near its resonance.</p>
+<p class="lead">Calculate the period, energy and position of a spring or a pendulum (also with large angles), how an oscillator with friction dies out, and how much an oscillator pushed by a periodic force is amplified near its resonance.</p>
 <div class="layout">
   <div class="card">
     <h2>Data</h2>
@@ -335,7 +335,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
   <div>
     <div class="card destacado"><h2>Results</h2><div class="resumen" id="resumen"></div></div>
     <div class="card"><h2>Graph</h2>
-      <canvas id="grafica" aria-label="Position against time of an oscillator, or amplitude against the frequency of the force in the forced oscillator"></canvas>
+      <canvas id="grafica" aria-label="Position over time of an oscillator, phase plane of the pendulum, or amplitude against the frequency of the force in the forced oscillator"></canvas>
       <p class="leyenda" id="leyenda"></p>
     </div>
     <div class="card pasos"><h2>Working</h2><ol id="pasos"></ol></div>
@@ -346,6 +346,8 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 <p class="m">A body of mass $m$ attached to a spring of constant $k$ experiences a force $F = −k x$, and its equation $m x″ = −k x$ has the solution $x = A cos(ω t + φ)$ with $ω = √(k/m)$. The period $T = 2π/ω$ does not depend on the amplitude. The velocity is $v = −A ω sin(ω t + φ)$, the acceleration $a = −ω^2 x$, and the total energy $E = 1/2 k A^2$ passes from kinetic to potential without being lost.</p>
 <h2>The simple pendulum</h2>
 <p class="m">For small angles, $sin θ ≈ θ$ and the pendulum obeys $ω = √(g/L)$, independent of the mass. With large amplitudes the real period is longer; the tool calculates it with the arithmetic–geometric mean and compares it with the approximate one.</p>
+<h2>Pendulum with large angles and phase plane</h2>
+<p class="m">Without approximating the sine, the pendulum obeys $θ'' = −(g/L) sin θ$, which has no simple solution. The tool integrates it step by step with the fourth-order Runge-Kutta method and checks that the period matches the exact one, $T = T_0/"AGM"(1, cos(θ_0/2))$. The phase plane draws the angular velocity $θ'$ against the angle $θ$: with small angles it is an ellipse; as the amplitude grows it flattens and stretches towards the separatrix, the curve that separates oscillations from full turns.</p>
 <h2>Damped oscillator</h2>
 <p class="m">With a friction $−b v$ the equation is $m x″ + b x′ + k x = 0$. With $γ = b/2m$ and $ω_0 = √(k/m)$ there are three cases: if $γ < ω_0$ it oscillates with $ω_d = √(ω_0^2 − γ^2)$ inside an envelope $e^{−γ t}$; if $γ = ω_0$ it is critical and returns to equilibrium as fast as possible without oscillating (this is how door dampers are designed); if $γ > ω_0$ it is overdamped and returns slowly. The quality factor $Q = ω_0/(2γ)$ measures how lightly damped it is.</p>
 <h2>Forced oscillator and resonance</h2>
@@ -369,7 +371,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 </body>
 <script>
 const Pagina = { carpeta: 'oscilaciones', guarda: 'oscilaciones-v1' };
-const Version = (() => { const registros = {"web":[{"v":"1.26"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.2"}],"markowitz":[{"v":"0.4"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.2"}],"series":[{"v":"0.3"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.3"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.1"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.2"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.2"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.1"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.3"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.1"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.2"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.2"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.3"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.3"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.4"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.2"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.3"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.2"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.2"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.3"}],"sistemas":[{"v":"0.3"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.3"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.3"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
+const Version = (() => { const registros = {"web":[{"v":"1.27"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.3"}],"markowitz":[{"v":"0.4"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.2"}],"series":[{"v":"0.4"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.3"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.1"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.3"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.2"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.1"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.3"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.2"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.2"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.3"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.3"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.3"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.4"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.2"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.3"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.2"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.2"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.3"}],"sistemas":[{"v":"0.3"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.3"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.3"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
 
 </script>
 <script src="../../../js/en/herramienta.en.e2425303.js"></script>
@@ -381,7 +383,7 @@ const Version = (() => { const registros = {"web":[{"v":"1.26"}],"control":[{"v"
 const Oscilaciones = (() => {
   const K = typeof Calculadora !== 'undefined' ? Calculadora : require('../calculadora.js');
   const { lee, f } = K, n = f, RAD = Math.PI / 180;
-  const MODOS = { mas: 'Simple harmonic motion', amortiguado: 'Damped oscillator', forzado: 'Forced oscillator and resonance' };
+  const MODOS = { mas: 'Simple harmonic motion', amortiguado: 'Damped oscillator', forzado: 'Forced oscillator and resonance', pendulo: 'Pendulum with large angles (phase plane)' };
   const SISTEMAS = { muelle: 'Mass on a spring', pendulo: 'Simple pendulum' };
 
   const agm = (a, b) => { for (let i = 0; i < 30 && Math.abs(a - b) > 1e-15; i++) [a, b] = [(a + b) / 2, Math.sqrt(a * b)]; return a; };
@@ -482,19 +484,48 @@ const Oscilaciones = (() => {
     return { modo: 'forzado', m, k, b, F0, w, w0, gm, Q, A, delta, hayRes, wr, Amax, est, P, amp, pasos };
   }
 
-  const R = { mas, amortiguado, forzado };
+  const R = { pendulo, mas, amortiguado, forzado };
   const resolver = (sc) => (R[sc.modo] || mas)(sc);
 
   const ejemplos = [
     { clave: 'muelle', nombre: '0.5 kg mass on a 200 N/m spring', sc: { modo: 'mas', sistema: 'muelle', m: '0,5', k: '200', ini: 'af', A: '0,1', fase: '0', t: '0,05' } },
     { clave: 'muelle-xv', nombre: 'Spring released from x₀ = 4 cm with v₀ = 0.6 m/s', sc: { modo: 'mas', sistema: 'muelle', m: '0,5', k: '200', ini: 'xv', x0: '0,04', v0: '0,6', t: '0,1' } },
     { clave: 'pendulo', nombre: '1 m pendulum released from 10°', sc: { modo: 'mas', sistema: 'pendulo', m: '0,2', L: '1', g: '9,8', A: '10', fase: '0', t: '0,5' } },
+    { clave: 'pendulo-grande', nombre: '1 m pendulum released from 120°: large angles', sc: { modo: 'pendulo', L: '1', g: '9,8', A: '120', t: '1' } },
     { clave: 'sub', nombre: 'Underdamped: m = 1 kg, k = 100 N/m, b = 2 kg/s', sc: { modo: 'amortiguado', m: '1', k: '100', b: '2', x0: '0,2', v0: '0' } },
     { clave: 'critico', nombre: 'Critical damping (b = 20 kg/s)', sc: { modo: 'amortiguado', m: '1', k: '100', b: '20', x0: '0,2', v0: '0' } },
     { clave: 'sobre', nombre: 'Overdamped (b = 50 kg/s)', sc: { modo: 'amortiguado', m: '1', k: '100', b: '50', x0: '0,2', v0: '0' } },
     { clave: 'resonancia', nombre: 'Forced oscillator exactly at ω = ω₀', sc: { modo: 'forzado', m: '1', k: '100', b: '2', F0: '5', w: '10' } },
     { clave: 'fuera', nombre: 'Forced oscillator well below resonance', sc: { modo: 'forzado', m: '1', k: '100', b: '2', F0: '5', w: '5' } },
   ];
+
+  const rk4 = (w02, y, h) => {
+    const F = (u) => [u[1], -w02 * Math.sin(u[0])], k1 = F(y), k2 = F([y[0] + (h / 2) * k1[0], y[1] + (h / 2) * k1[1]]), k3 = F([y[0] + (h / 2) * k2[0], y[1] + (h / 2) * k2[1]]), k4 = F([y[0] + h * k3[0], y[1] + h * k3[1]]);
+    return [y[0] + (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), y[1] + (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])];
+  };
+  function pendulo(sc) {
+    const L = lee(sc, 'L', 'the length', { min: 0, minEx: true }), g = lee(sc, 'g', 'gravity', { min: 0, minEx: true, def: 9.8 }), A = lee(sc, 'A', 'the angular amplitude', { min: 0, minEx: true }), t = lee(sc, 't', 'the instant', { min: 0, def: 0 });
+    if (A >= 180) throw new Error('The angular amplitude must be less than 180°');
+    const th0 = A * RAD, w0 = Math.sqrt(g / L), T0 = (2 * Math.PI) / w0, T = T0 * factorPendulo(th0), w02 = w0 * w0, pasos = [];
+    if (t > 100 * T) throw new Error(`Use a time shorter than 100 periods (${n(100 * T, 4)} s)`);
+    const h = T / 2000;
+    let y = [th0, 0], tt = 0, cuarto = null; const fase = [[th0 / RAD, 0]], lin = [];
+    for (let i = 0; i < 2000; i++) {
+      const y2 = rk4(w02, y, h);
+      if (cuarto === null && y2[0] <= 0) cuarto = tt + (h * y[0]) / (y[0] - y2[0]);
+      y = y2; tt += h; if (i % 20 === 19) fase.push([y[0] / RAD, y[1]]);
+    }
+    for (let j = 0; j <= 100; j++) { const q = (2 * Math.PI * j) / 100; lin.push([A * Math.cos(q), -A * RAD * w0 * Math.sin(q)]); }
+    const Tnum = 4 * cuarto;
+    y = [th0, 0]; const N = Math.max(1, Math.ceil(t / h)), h2 = t / N; if (t > 0) for (let i = 0; i < N; i++) y = rk4(w02, y, h2);
+    const thT = y[0], omT = y[1], pq = th0 * Math.cos(w0 * t), wmax = Math.sqrt(2 * w02 * (1 - Math.cos(th0))), vmax = L * wmax, E = g * L * (1 - Math.cos(th0));
+    pasos.push({ t: 'Frequency for small angles', html: `$ω_0 = √(g/L) = √({${n(g)}}/{${n(L)}}) = ${n(w0, 5)} "rad/s"$ y $T_0 = 2π/ω_0 = ${n(T0, 5)} "s"$.` });
+    pasos.push({ t: 'Exact period', html: `$T = T_0 / "MAG"(1, cos(θ_0/2)) = ${n(T, 6)} "s"$ (MAG is the arithmetic-geometric mean), which with $θ_0 = ${n(A, 4)}°$ is ${n(100 * (T / T0 - 1), 4)} % longer than $T_0$. The Runge-Kutta method gives $T = 4 t_{1/4} = ${n(Tnum, 6)} "s"$.` });
+    pasos.push({ t: 'Energy and speed at the lowest point', html: `The energy per unit mass, $ε = g L (1 − cos θ_0) = ${n(E, 5)} "J/kg"$, is conserved; at the bottom it is all kinetic: $ω_{máx} = √(2 (g/L)(1 − cos θ_0)) = ${n(wmax, 5)} "rad/s"$ and $v_{máx} = L ω_{máx} = ${n(vmax, 5)} "m/s"$.` });
+    pasos.push({ t: `Position at t = ${n(t)} s`, html: `Integrating $θ'' = −(g/L) sin θ$: $θ = ${n(thT / RAD, 5)}°$ and $θ' = ${n(omT, 5)} "rad/s"$. With the small-angle approximation, $θ_0 cos(ω_0 t) = ${n(pq / RAD, 5)}°$: ${Math.abs(thT - pq) / RAD < 0.05 ? 'practically the same.' : `it is off by ${n(Math.abs(thT - pq) / RAD, 4)}°.`}` });
+    pasos.push({ t: 'Phase plane', html: `Each point $(θ, θ')$ is a state of the pendulum and the oscillation traces a closed curve. With small angles it would be an ellipse; with $θ_0 = ${n(A, 4)}°$ it is ${A > 90 ? 'very ' : ''}flattened at the ends. For $θ_0 → 180°$ the curve approaches the separatrix, which passes through the unstable equilibrium at the top.` });
+    return { modo: 'pendulo', L, g, th0, A, w0, T0, T, Tnum, thT, omT, pq, wmax, vmax, E, t, fase, lin, pasos };
+  }
 
   const azar = () => {
     const r = (a, b, d = 1) => (Math.round((a + Math.random() * (b - a)) * 10 ** d) / 10 ** d).toString().replace('.', '.');
@@ -514,6 +545,7 @@ const Oscilaciones = (() => {
   const O = Oscilaciones, { f } = O, TAU = 2 * Math.PI;
   const enunciado = (sc, s) => {
     if (sc.modo === 'mas') return sc.sistema === 'pendulo' ? `A simple pendulum of ${sc.L} m and ${sc.m} kg is released from ${sc.A}°. Calculate its period and its maximum speed.` : `A mass of ${sc.m} kg attached to a spring of ${sc.k} N/m oscillates with amplitude ${sc.A} m. Calculate the period, the maximum speed and the energy.`;
+    if (sc.modo === 'pendulo') return `A ${sc.L} m pendulum is released from ${sc.A}° with no initial speed. Calculate its exact period without approximating, its maximum speed and its position at ${sc.t} s, and compare it with the small-angle one.`;
     if (sc.modo === 'amortiguado') return `An oscillator of ${sc.m} kg and ${sc.k} N/m has a damping coefficient of ${sc.b} kg/s and starts from rest at x₀ = ${sc.x0} m. What type of motion does it perform?`;
     return `An oscillator of ${sc.m} kg, ${sc.k} N/m and b = ${sc.b} kg/s is subjected to a force of ${sc.F0} N with ω = ${sc.w} rad/s. Calculate the amplitude and the phase shift.`;
   };
@@ -522,6 +554,7 @@ const Oscilaciones = (() => {
     nota: 'You can enter 0.05, 5e-2 or 5·10^-2. The pendulum uses the small-angle approximation; it is compared with the exact period.',
     campos: (sc) => {
       const cs = [{ k: 'modo', nom: 'Calculate', tipo: 'sel', ops: Object.entries(O.MODOS) }];
+      if (sc.modo === 'pendulo') return [...cs, { k: 'L', nom: 'Length L', un: 'm' }, { k: 'g', nom: 'Gravity g', un: 'm/s²' }, { k: 'A', nom: 'Angular amplitude θ₀', un: '°' }, { k: 't', nom: 'Time t', un: 's' }];
       if (sc.modo === 'amortiguado') return [...cs, { k: 'm', nom: 'Mass m', un: 'kg' }, { k: 'k', nom: 'Constant k', un: 'N/m' }, { k: 'b', nom: 'Damping b', un: 'kg/s' }, { k: 'x0', nom: 'Initial position x₀', un: 'm' }, { k: 'v0', nom: 'Initial velocity v₀', un: 'm/s' }];
       if (sc.modo === 'forzado') return [...cs, { k: 'm', nom: 'Mass m', un: 'kg' }, { k: 'k', nom: 'Constant k', un: 'N/m' }, { k: 'b', nom: 'Damping b', un: 'kg/s' }, { k: 'F0', nom: 'Maximum force F₀', un: 'N' }, { k: 'w', nom: 'Force frequency ω', un: 'rad/s' }];
       const pen = sc.sistema === 'pendulo';
@@ -534,11 +567,16 @@ const Oscilaciones = (() => {
     resumen: (s) => {
       if (s.modo === 'mas') return [['Period T', `${f(s.T, 5)} s`, true], ['Frequency f', `${f(s.fr, 5)} Hz`], ['Angular frequency ω', `${f(s.w, 5)} rad/s`], ['Amplitude', `${f(s.A, 4)} m`], ['Maximum speed', `${f(s.vmax, 4)} m/s`], ['Maximum acceleration', `${f(s.amax, 4)} m/s²`], ['Total energy', `${f(s.E, 4)} J`],
         [`x at t = ${f(s.t)} s`, `${f(s.x, 4)} m`], ...(s.Texacto ? [['Exact period', `${f(s.Texacto, 5)} s`]] : [])];
+      if (s.modo === 'pendulo') return [['Exact period T', `${f(s.T, 6)} s`, true], ['Small-angle period T₀', `${f(s.T0, 6)} s`], ['Difference', `${f(100 * (s.T / s.T0 - 1), 4)} %`], ['Maximum speed', `${f(s.vmax, 5)} m/s`], [`Angle at t = ${f(s.t)} s`, `${f(s.thT / (Math.PI / 180), 5)}°`], ['With small angles', `${f(s.pq / (Math.PI / 180), 5)}°`]];
       if (s.modo === 'amortiguado') return [['Motion', { sub: 'subamortiguado', crit: 'critical', sobre: 'sobreamortiguado' }[s.caso], true], ['Relaxation time τ', `${f(s.tau, 4)} s`], ['ω₀', `${f(s.w0, 5)} rad/s`], ['γ = b/2m', `${f(s.gm, 4)} s⁻¹`], ['Critical damping coefficient', `${f(s.bc, 4)} kg/s`],
         ...(s.caso === 'sub' ? [['Frequency ω_d', `${f(s.wd, 5)} rad/s`], ['Period T_d', `${f(s.Td, 5)} s`], ['Quality factor Q', f(s.Q, 4)], ['Logarithmic decrement', f(s.dl, 4)]] : [])];
       return [['Amplitude A', `${f(s.A, 5)} m`, true], ['Phase shift δ', `${f(s.delta / (Math.PI / 180), 4)}°`], ['ω₀', `${f(s.w0, 5)} rad/s`], ['Quality factor Q', f(s.Q, 4)], ['Maximum amplitude', `${f(s.Amax, 4)} m`], ['Resonance frequency', s.hayRes ? `${f(s.wr, 5)} rad/s` : 'no maximum'], ['Average power', `${f(s.P, 4)} W`]];
     },
     grafica: (s) => {
+      if (s.modo === 'pendulo') {
+        const ymax = Math.max(s.wmax, s.w0 * s.A * Math.PI / 180) * 1.2, xmax = s.A * 1.15;
+        return { x: [-xmax, xmax], y: [-ymax, ymax], fx: (v) => f(v, 3), ejeX: 'Angle θ (°)', ejeY: 'Angular velocity θ′ (rad/s)', series: [{ pts: s.lin, color: '--muted', discontinua: true }, { pts: s.fase, color: '--serie-1' }, { tipo: 'puntos', pts: [[s.thT / (Math.PI / 180), s.omT]], color: '--serie-2', radio: 6 }] };
+      }
       if (s.modo === 'forzado') {
         const wmax = Math.max(s.w, s.w0) * 1.8, pts = []; let ymax = s.Amax;
         for (let j = 0; j <= 300; j++) { const w = (wmax * j) / 300; pts.push([w, s.amp(w)]); }
@@ -554,7 +592,7 @@ const Oscilaciones = (() => {
       const pts = [], tmax = 2 * s.T; for (let j = 0; j <= 300; j++) { const t = (tmax * j) / 300; pts.push([t, s.A * Math.cos(s.w * t + s.phi)]); }
       return { x: [0, tmax], y: [-s.A * 1.15, s.A * 1.15], fx: (v) => f(v, 3), ejeX: 'Time (s)', ejeY: 'Position x (m)', series: [{ pts, color: '--serie-1' }, { tipo: 'puntos', pts: [[Math.min(s.t, tmax), s.A * Math.cos(s.w * Math.min(s.t, tmax) + s.phi)]], color: '--serie-2', radio: 6 }], horizontales: [{ y: 0 }] };
     },
-    leyenda: (s) => ({ mas: '<b>Curve</b>: x(t) = A cos(ωt + φ) over two periods. <b>Point</b>: the chosen instant.', amortiguado: s.caso === 'sub' ? '<b>Curve</b>: the position. <b>Dashed lines</b>: the envelope e<sup>−γt</sup>, which decreases even while the body keeps oscillating.' : '<b>Curve</b>: the position. It does not cross equilibrium more than once.', forzado: '<b>Curve</b>: steady-state amplitude versus the frequency of the force. <b>Point</b>: your case. The dashed line marks ω₀.' }[s.modo]),
+    leyenda: (s) => ({ pendulo: '<b>Blue curve</b>: phase plane of the real pendulum (angle against angular velocity). <b>Dashed ellipse</b>: the small-angle approximation. <b>Point</b>: the state at the chosen instant.', mas: '<b>Curve</b>: x(t) = A cos(ωt + φ) over two periods. <b>Point</b>: the chosen instant.', amortiguado: s.caso === 'sub' ? '<b>Curve</b>: the position. <b>Dashed lines</b>: the envelope e<sup>−γt</sup>, which decreases even while the body keeps oscillating.' : '<b>Curve</b>: the position. It does not cross equilibrium more than once.', forzado: '<b>Curve</b>: steady-state amplitude versus the frequency of the force. <b>Point</b>: your case. The dashed line marks ω₀.' }[s.modo]),
   });
 })();
 
