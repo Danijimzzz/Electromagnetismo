@@ -59,6 +59,17 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
       // el riesgo calculado con la fórmula general de la varianza coincide
       const w = m2.obj.w; cerca(m2.obj.sg, Math.sqrt(w[0] ** 2 * 0.04 + w[1] ** 2 * 0.01 + 2 * w[0] * w[1] * 0.2 * 0.1), 1e-12, 'varianza con ρ = 1 por la fórmula general'); }
     // errores
+    // desde una serie de precios (ECO.MK-5), a mano: A = 100, 110, 99, 108,9 → +10 %, −10 %, +10 %; B = 100, 105, 99,75, 99,75 → +5 %, −5 %, 0
+    { const d = C.desdePrecios('A B\n100 100\n110 105\n99 99,75\n108,9 99,75', 12, 'simple');
+      cerca(d.mr[0], 0.1 / 3, 1e-12, 'precios: rentabilidad media de A'); cerca(d.sd[0], Math.sqrt(0.02666666666666667 / 2), 1e-12, 'precios: desviación de A'); cerca(d.sd[1], 0.05, 1e-12, 'precios: desviación de B');
+      cerca(d.mu[0], 12 * 0.1 / 3, 1e-12, 'precios: rentabilidad anualizada ×12'); cerca(d.sg[1], 0.05 * Math.sqrt(12), 1e-12, 'precios: volatilidad anualizada ×√12');
+      cerca(d.rho[0][1], Math.sqrt(3) / 2, 1e-12, 'precios: correlación √3/2'); cerca(d.rho[1][0], d.rho[0][1], 0, 'precios: matriz simétrica'); if (d.nombres.join() !== 'A,B') mal(`${N}: nombres de los precios ${d.nombres}`);
+      const lg = C.desdePrecios('100 100\n110 105\n99 99,75\n108,9 99,75', 252, 'log'); cerca(lg.mr[0], Math.log(108.9 / 100) / 3, 1e-12, 'precios: media logarítmica de A (el último entre el primero)'); if (lg.nombres[0] !== 'Activo 1') mal(`${N}: sin cabecera el nombre es ${lg.nombres[0]}`);
+      // lo que sale del botón es lo que se usa: resolver con esas cadenas funciona y respeta las rentabilidades
+      const r = C.resolver({ ...C.ejemplos.find((e) => e.clave === 'dos').sc, activos: d.activos, corr: d.corr }); cerca(r.mu[0], d.mu[0], 1e-4, 'precios: la rentabilidad pasa al modelo'); }
+    error({ ...C.ejemplos.find((e) => e.clave === 'precios').sc, precios: 'A B\n100 100\n110 105' }, 'pocas fechas');
+    error({ ...C.ejemplos.find((e) => e.clave === 'precios').sc, precios: 'A B\n100 100\n110 -5\n99 99\n100 100' }, 'precio negativo');
+    error({ ...C.ejemplos.find((e) => e.clave === 'precios').sc, precios: 'A B\n100 100\n110 100\n99 100\n100 100' }, 'columna constante');
     const b0 = C.ejemplos[0].sc;
     error({ ...C.ejemplos.find((e) => e.clave === 'tres').sc, corr: '1 1 1\n1 1 1\n1 1 1' }, 'correlación 1 con tres activos (matriz singular)'); error({ ...b0, corr: '1 0,3\n0,4 1' }, 'matriz no simétrica'); error({ ...b0, corr: '1 1,2\n1,2 1' }, 'correlación mayor que 1');
     error({ ...b0, corr: '1 0,3 0,1\n0,3 1 0\n0,1 0 1' }, 'matriz de tamaño distinto'); error({ ...b0, activos: 'Solo; 5; 10' }, 'un único activo'); error({ ...b0, activos: 'A; 5; 0\nB; 6; 10' }, 'volatilidad 0');

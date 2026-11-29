@@ -1,5 +1,5 @@
 <title>Calculadora de regresión lineal múltiple · Ciencify</title>
-<meta name="description" content="Calculadora de regresión lineal múltiple en español: coeficientes por mínimos cuadrados con su error, t y p-valor, R², R² ajustado, F global, tabla ANOVA, residuos y predicción, paso a paso.">
+<meta name="description" content="Calculadora de regresión lineal múltiple en español: coeficientes por mínimos cuadrados con su error, t y p-valor, R², R² ajustado, F global, tabla ANOVA, diagnóstico de residuos (apalancamiento, Cook), supuestos, variables ficticias y predicción, paso a paso.">
 <style>
 .tabla-eco { border-collapse: collapse; font: 13.5px var(--f-ui); width: 100%; font-variant-numeric: tabular-nums }
 .tabla-eco th, .tabla-eco td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap }
@@ -33,6 +33,11 @@
       <canvas id="grafica" aria-label="Valores observados frente a ajustados"></canvas>
       <p class="leyenda" id="leyenda"></p>
     </div>
+    <div class="card"><h2>Diagnóstico de los residuos y supuestos</h2>
+      <canvas id="grafica2" aria-label="Residuos estudentizados frente a los valores ajustados, con las rayas en 2 y −2"></canvas>
+      <p class="leyenda" id="leyenda2"></p>
+      <div class="tabla-scroll" id="tabla2"></div>
+    </div>
     <div class="card pasos"><h2>Desarrollo</h2><ol id="pasos"></ol></div>
   </div>
 </div>
@@ -45,6 +50,12 @@
 <p class="m">con $X$ la matriz con una columna de unos y una columna por variable. La varianza residual es $s^2 = SC_R/(n − p − 1)$ y el error de cada coeficiente, $s √([(X^T X)^{-1}]_{jj})$.</p>
 <h2>Ajuste y contrastes</h2>
 <p class="m">$R^2 = 1 − SC_R/SC_T$ nunca baja al añadir variables; el $R^2$ ajustado, $1 − (1 − R^2)(n − 1)/(n − p − 1)$, penaliza las que no aportan. Cada $t_j = β̂_j/EE(β̂_j)$ contrasta $β_j = 0$ y la $F$ global contrasta que <i>todos</i> los $β_j$ (menos la constante) valgan cero a la vez.</p>
+<h2>Variables de texto: las variables ficticias</h2>
+<p class="m">Si una columna de las X tiene texto (zona: norte, sur, este), la herramienta crea una variable $0/1$ por cada categoría menos la primera, que queda como <b>referencia</b>. El coeficiente de «sur» es la diferencia media de $Y$ entre el sur y el norte con las demás variables constantes. Se omite una categoría porque, si estuvieran todas, sus columnas sumarían la constante y habría multicolinealidad perfecta (la «trampa de las ficticias»). Para cambiar la referencia basta con poner antes la fila de la categoría que quieras comparar.</p>
+<h2>Diagnóstico de cada observación</h2>
+<p class="m">El <b>apalancamiento</b> $h_i = 1/n + d_i^T S^{-1} d_i$ mide lo raro que es el valor de las $X$ de la observación $i$; los $h_i$ suman $p + 1$ y se mira con atención si $h_i > 2(p+1)/n$. El <b>residuo estudentizado</b> $r_i = e_i/(s √(1 − h_i))$ tiene en cuenta que los residuos de las observaciones con mucha palanca son más pequeños; la versión externa calcula $s$ sin esa observación. Una observación con $|r_i| > 2$ es un posible atípico. La <b>distancia de Cook</b> $D_i = r_i^2 h_i/((1 − h_i)(p + 1))$ resume cuánto cambiaría el ajuste entero si se quitara la fila $i$: sospecha por encima de $4/n$ y, si pasa de 1, la observación manda sobre el modelo.</p>
+<h2>Supuestos sobre los errores</h2>
+<p class="m">Los contrastes $t$ y $F$ suponen errores normales, de varianza constante e independientes. Se comprueban con los residuos: <b>Shapiro-Wilk</b> y <b>Jarque-Bera</b> para la normalidad, <b>Breusch-Pagan</b> (versión de Koenker: $LM = nR^2$ de la regresión de $e^2$ sobre las $X$, con $χ^2_p$) para la varianza constante y <b>Durbin-Watson</b> $d = ∑(e_t − e_{t−1})^2/∑ e_t^2$ para la autocorrelación (cerca de 2 es lo esperable; solo vale si las filas están en orden de tiempo). Si falla la normalidad con pocos datos, los intervalos son aproximados; si falla la varianza constante, los errores típicos de los coeficientes dejan de ser fiables.</p>
 <h2>Cuidado</h2>
 <p class="m">Si dos variables explicativas están muy relacionadas (multicolinealidad) los errores de sus coeficientes se disparan y los signos pueden ser engañosos. Hacen falta más observaciones que coeficientes: $n > p + 1$.</p>
 </section>

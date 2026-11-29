@@ -165,6 +165,7 @@ const Calculadora = (() => {
       }
       $('#pasos').innerHTML = sol.pasos.map((p) => `<li><strong>${Mates.html(p.t)}</strong>${Mates.html(p.html)}</li>`).join('');
       const tb = $('#tabla'); if (tb) { const h = o.tabla ? o.tabla(sol) : ''; tb.innerHTML = h; tb.closest('.card').hidden = !h; }
+      const tb2 = $('#tabla2'); if (tb2) { const h = o.tabla2 ? o.tabla2(sol) : ''; tb2.innerHTML = h; tb2.closest('.card').hidden = !h; }
       $('#leyenda').innerHTML = o.leyenda ? o.leyenda(sol) : '';
       dibuja();
     }

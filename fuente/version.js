@@ -12,6 +12,17 @@
 const Version = (() => {
   const registros = {
     web: [
+      { v: '1.26', fecha: '2026-11-29', titulo: 'Estadística y Economía, más a fondo', subtitulo: 'Sin herramientas nuevas: la regresión comprueba sus propios supuestos, la descriptiva compara dos grupos y Markowitz parte de tus precios.', secciones: [
+        { icono: '📈', titulo: 'Estadística', puntos: [
+          '**Regresión múltiple:** diagnóstico de cada observación (apalancamiento, residuo estudentizado y distancia de Cook) con la gráfica de residuos, y los supuestos sobre los errores (Shapiro-Wilk, Jarque-Bera, Breusch-Pagan y Durbin-Watson).',
+          '**Variables de texto:** una columna como «zona» o «sexo» se convierte sola en variables ficticias, con la primera categoría como referencia.',
+          '**Estadística descriptiva:** escribe una segunda variable y se dibujan las **cajas en paralelo** con una comparación de centro, dispersión y solapamiento.',
+          '**Probabilidad:** con dos sucesos (sucesos y tabla 2 × 2) puedes cambiar el dibujo a **diagrama de árbol**.',
+        ] },
+        { icono: '💶', titulo: 'Economía', puntos: [
+          '**Markowitz:** pega una serie de precios (diaria, semanal, mensual…) y la herramienta calcula las rentabilidades, las volatilidades anuales y la matriz de correlaciones.',
+        ] },
+      ] },
       { v: '1.25', fecha: '2026-11-21', titulo: 'Google encuentra mejor cada página', subtitulo: 'Un mapa del sitio más preciso, con la fecha real de cada cambio y los cuatro idiomas bien enlazados.', secciones: [
         { icono: '🔎', titulo: 'Búsqueda', puntos: [
           'El mapa del sitio que lee Google lleva ahora la **fecha real de la última modificación** de cada página.',
@@ -781,6 +792,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-11-02', cambios: ['Primera versión: cinco modos. Dos niveles (con degeneraciones), oscilador de Einstein, niveles propios (un rotor, un átomo…) con su función de partición, poblaciones de Boltzmann, energía, entropía, energía libre y capacidad calorífica, y la entropía S = k ln Ω de un sólido de Einstein y de dos sólidos que se reparten la energía, con su desarrollo paso a paso.'] },
     ],
     markowitz: [
+      { v: '0.4', fecha: '2026-11-29', cambios: ['Desde una serie de precios pegada (diaria, semanal, mensual, trimestral o anual): rentabilidades simples o logarítmicas, rentabilidad y volatilidad anualizadas y matriz de correlaciones, que se pasan a los activos con un botón.'] },
       { v: '0.3', fecha: '2026-11-11', cambios: ['Modo práctica propio: ejercicios al azar de esta herramienta, con su enunciado y la corrección de lo que escribes.'] },
       { v: '0.2', fecha: '2026-11-08', cambios: ['Dos activos con correlación +1 o −1 (con cartera sin riesgo y aviso de arbitraje); modo sin ventas en corto por defecto, indicado en los resultados; botón para usar la rentabilidad de la cartera tangente como objetivo.'] },
       { v: '0.1', fecha: '2026-11-02', cambios: ['Primera versión: frontera eficiente de Markowitz con de 2 a 6 activos y su matriz de correlaciones (con o sin ventas en corto), cartera de mínima varianza, cartera tangente con ratio de Sharpe y línea del mercado de capitales, cartera para una rentabilidad objetivo, y CAPM con beta, rentabilidad exigida, alfa y línea del mercado de valores. Con tabla de pesos y desarrollo paso a paso.'] },
@@ -830,6 +842,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-11-02', cambios: ['Primera versión: U de Mann-Whitney para dos muestras independientes y test de Wilcoxon de los rangos con signo, para datos apareados o para la mediana de una muestra, bilaterales o unilaterales. Da la tabla de rangos (con la media de los rangos en los empates), el p-valor exacto si hay pocos datos y no hay empates o por aproximación normal con la corrección de empates y de continuidad, la gráfica y la conclusión paso a paso. Con 4 ejemplos de clase, modo práctica y enlace para compartir.'] },
     ],
     'regresion-multiple': [
+      { v: '0.3', fecha: '2026-11-29', cambios: ['Diagnóstico de cada observación: apalancamiento, residuo estudentizado (interno y externo) y distancia de Cook, con la gráfica de residuos frente a ajustados y los umbrales marcados.', 'Supuestos sobre los residuos: Shapiro-Wilk, Jarque-Bera, Breusch-Pagan (varianza constante) y Durbin-Watson.', 'Columnas de texto como variables ficticias: una variable 0/1 por cada categoría menos la primera, que queda de referencia.'] },
       { v: '0.2', fecha: '2026-11-10', cambios: ['Los datos casi colineales (como los clásicos de Longley, con VIF de más de 1000) ya se calculan bien: antes se rechazaban como multicolinealidad perfecta.', 'Paso nuevo de multicolinealidad con el VIF de cada variable y un aviso cuando es fuerte.', 'Dos ejemplos clásicos: las pérdidas de una planta química (stack loss) y el empleo de Longley.'] },
       { v: '0.1', fecha: '2026-11-02', cambios: ['Primera versión: regresión lineal con hasta 6 variables explicativas por mínimos cuadrados, con los datos pegados desde una hoja de cálculo. Da el plano ajustado, los coeficientes con su error típico, t, p-valor e intervalo de confianza, R² y R² ajustado, el contraste F global con la tabla ANOVA, el VIF para detectar multicolinealidad, los valores observados frente a ajustados y una predicción con el intervalo de la media y el de un valor individual, paso a paso. Con 3 ejemplos de clase, modo práctica y enlace para compartir.'] },
     ],
@@ -960,6 +973,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: entalpía de una reacción a partir de las entalpías de formación (con una tabla de unas 60 sustancias y calor para una masa dada), ley de Hess que calcula por cuánto hay que multiplicar o dar la vuelta a cada reacción, y energía libre de Gibbs con la temperatura de equilibrio, con el diagrama de entalpías y el desarrollo paso a paso.'] },
     ],
     probabilidad: [
+      { v: '0.3', fecha: '2026-11-29', cambios: ['Diagrama de árbol también para dos sucesos (sucesos y tabla 2 × 2), a elegir entre el árbol y el diagrama de áreas.'] },
       { v: '0.2', fecha: '2026-11-10', cambios: ['Variable aleatoria discreta: con la tabla de valores y probabilidades salen la esperanza, la varianza, la desviación típica, la función de distribución F(x), las probabilidades en un punto y el cambio Y = aX + b; si falta una probabilidad, se calcula para que sumen 1.', 'Tabla 2 × 2 de dos sucesos: con los casos (o las probabilidades) de cada casilla da los totales, la unión, la intersección, las condicionadas y si son independientes.'] },
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: combinatoria (variaciones, permutaciones y combinaciones, con o sin repetición), probabilidad de la unión, la intersección y la condicionada de dos sucesos, y probabilidad total con el teorema de Bayes y su diagrama de árbol.'] },
     ],
@@ -1085,6 +1099,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-10-27', cambios: ['Primera versión: capital final, capital inicial, tipo de interés y tiempo en capitalización simple y compuesta (anual, semestral, trimestral, mensual o diaria), el paso del TIN a la TAE y al revés, la comparación simple frente a compuesta año a año y su gráfica.'] },
     ],
     descriptiva: [
+      { v: '0.3', fecha: '2026-11-29', cambios: ['Segunda variable opcional: diagramas de caja en paralelo con la misma escala y una comparación de medianas, dispersión y solapamiento de las cajas.'] },
       { v: '0.2', fecha: '2026-11-10', cambios: ['Medias geométrica y armónica, con la desigualdad H ≤ G ≤ x̄ y cuándo toca cada una.', 'Media ponderada: una lista de pesos (créditos, porcentajes) junto a los datos.', '«Usar en…»: lleva la media, la desviación y N al intervalo de confianza y al contraste de la media, y la lista de datos a Wilcoxon.'] },
       { v: '0.1', fecha: '2026-10-27', cambios: ['Primera versión: con una lista de datos, una tabla de frecuencias o datos agrupados en intervalos, saca la tabla de frecuencias, la media, la mediana, la moda, los cuartiles y cualquier percentil, la varianza y la desviación típica (de la población o de una muestra), el coeficiente de variación, la asimetría, la curtosis y los atípicos, con el histograma y el diagrama de caja.'] },
     ],

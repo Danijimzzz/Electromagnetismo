@@ -8,6 +8,7 @@
      nctCdf(t, nu, d), nctPdf(t, nu, d)    t de Student no central (potencia)
      holm(ps), bonferroni(ps)              p-valores ajustados
      supuestos(grupos)                     resumen de los supuestos para un ANOVA
+     supuestosRegresion(res, X)            normalidad, varianza constante (Breusch-Pagan) y Durbin-Watson de los residuos
    El rango studentizado se integra con Gauss-Legendre (la fórmula de Tukey
    para la distribución del rango de k normales con una s² independiente) y se
    contrasta en pruebas/herramientas/anova.js con scipy.stats.studentized_range.
@@ -219,6 +220,37 @@ const Inferencia = (() => {
     return { levene: lev, shapiro: sh, bartlett: grupos.every((x) => x.length >= 2) ? bartlett(grupos) : null, normalidadOk: nok, varianzasOk: vok };
   }
 
-  return { spearman, kendall, rangosDe, nctCdf, nctPdf, ptukey, qtukey, rangoNormales, levene, bartlett, welch, shapiro, jarqueBera, ppnd, holm, bonferroni, supuestos, media, ssq, mediana, suma, integra };
+  /* ---------- Supuestos de una regresión múltiple ---------- */
+  // R² de la regresión de y sobre las columnas de X (con constante): ecuaciones normales con todo centrado y escalado
+  function r2(y, X) {
+    const n = y.length, p = X[0].length, mx = Array.from({ length: p }, (_, j) => media(X.map((r) => r[j]))), my = media(y);
+    const sd = Array.from({ length: p }, (_, j) => Math.sqrt(suma(X.map((r) => (r[j] - mx[j]) ** 2))));
+    if (sd.some((v) => !(v > 0))) return NaN;
+    const Z = X.map((r) => r.map((v, j) => (v - mx[j]) / sd[j])), yc = y.map((v) => v - my), syy = suma(yc.map((v) => v * v));
+    if (!(syy > 0)) return NaN;
+    const A = Array.from({ length: p }, (_, j) => [...Array.from({ length: p }, (_, k) => suma(Z.map((r) => r[j] * r[k]))), suma(Z.map((r, i) => r[j] * yc[i]))]);
+    for (let c = 0; c < p; c++) {
+      let q = c; for (let r = c + 1; r < p; r++) if (Math.abs(A[r][c]) > Math.abs(A[q][c])) q = r;
+      if (Math.abs(A[q][c]) < 1e-12) return NaN;
+      [A[c], A[q]] = [A[q], A[c]];
+      for (let r = 0; r < p; r++) if (r !== c) { const g = A[r][c] / A[c][c]; for (let j = c; j <= p; j++) A[r][j] -= g * A[c][j]; }
+    }
+    const b = A.map((r, j) => r[p] / r[j]);
+    return suma(b.map((v, j) => v * suma(Z.map((r, i) => r[j] * yc[i])))) / syy;
+  }
+  // Breusch-Pagan en la versión de Koenker: LM = n·R² de la regresión de e² sobre las X, χ² con p g. l.
+  function breuschPagan(res, X) {
+    const n = res.length, p = X[0].length, R = r2(res.map((e) => e * e), X);
+    if (!isFinite(R)) return { LM: NaN, p: NaN, gl: p };
+    const LM = n * R; return { LM, p: D.chi2.sf({ k: p }, LM), gl: p, R2: R };
+  }
+  // Durbin-Watson: ∑(e_t − e_{t−1})² / ∑ e_t²  (las filas en el orden de los datos)
+  const durbinWatson = (res) => { let a = 0; for (let i = 1; i < res.length; i++) a += (res[i] - res[i - 1]) ** 2; return a / suma(res.map((e) => e * e)); };
+  function supuestosRegresion(res, X, alfa = 0.05) {
+    const sh = res.length >= 3 ? shapiro(res) : null, jb = res.length >= 4 ? jarqueBera(res) : null, bp = breuschPagan(res, X);
+    return { shapiro: sh, jarqueBera: jb, bp, dw: durbinWatson(res), normalidadOk: sh && isFinite(sh.p) ? sh.p >= alfa : null, varianzasOk: isFinite(bp.p) ? bp.p >= alfa : null };
+  }
+
+  return { spearman, kendall, rangosDe, nctCdf, nctPdf, ptukey, qtukey, rangoNormales, levene, bartlett, welch, shapiro, jarqueBera, ppnd, holm, bonferroni, supuestos, supuestosRegresion, breuschPagan, durbinWatson, media, ssq, mediana, suma, integra };
 })();
 if (typeof module !== 'undefined') module.exports = Inferencia;

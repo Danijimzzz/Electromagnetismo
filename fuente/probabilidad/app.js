@@ -18,7 +18,8 @@
   const opciones = (obj, v) => Object.entries(obj).map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('');
   const fila = (k, nom, un) => `<label for="f-${k}">${nom}${un ? ` <small>(${un})</small>` : ''}</label><input id="f-${k}" class="in" data-k="${k}" value="${esc(sc[k] ?? '')}" inputmode="decimal" autocomplete="off">`;
   function formulario() {
-    document.querySelectorAll('.modos button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.modo === sc.modo)));
+    $('#dibujo').addEventListener('change', (e) => { sc.dibujo = e.target.value; calcula(); });
+  document.querySelectorAll('.modos button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.modo === sc.modo)));
     let h = '', nota = '';
     if (sc.modo === 'comb') {
       h = `<label for="f-ctipo">Tipo</label><select id="f-ctipo" class="in" data-k="ctipo">${opciones(P.TIPOS, sc.ctipo)}</select>`;
@@ -99,8 +100,11 @@
     $('#tarjeta-tabla').hidden = !tb;
     $('#titulo-tabla').textContent = sol.modo === 'va' ? 'Tabla de la variable' : 'Tabla con los totales';
     $('#tabla').innerHTML = tb ? `<table class="tabla"><thead><tr>${tb.cab.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${tb.filas.map((r) => `<tr>${r.map((v, i) => (i === 0 && sol.modo === 'tabla' ? `<th scope="row">${esc(v)}</th>` : celda(v))).join('')}</tr>`).join('')}</tbody><tfoot><tr>${tb.pie.map((v, i) => (i === 0 ? `<th scope="row">${esc(v)}</th>` : celda(v))).join('')}</tr></tfoot></table>` : '';
-    $('#titulo-grafica').textContent = sol.modo === 'bayes' ? 'Diagrama de árbol' : sol.modo === 'va' ? 'Función de probabilidad y de distribución' : 'Diagrama de áreas';
-    $('#leyenda').textContent = sol.modo === 'bayes'
+    const dosSucesos = sol.modo === 'suc' || sol.modo === 'tabla', arbolDos = dosSucesos && sc.dibujo === 'arbol';
+    $('#fila-dibujo').hidden = !dosSucesos; $('#dibujo').value = arbolDos ? 'arbol' : 'areas';
+    $('#titulo-grafica').textContent = sol.modo === 'bayes' || arbolDos ? 'Diagrama de árbol' : sol.modo === 'va' ? 'Función de probabilidad y de distribución' : 'Diagrama de áreas';
+    $('#leyenda').textContent = arbolDos ? `Primero ${sol.modo === 'tabla' ? sol.na : 'A'} o su contrario y, dentro de cada rama, ${sol.modo === 'tabla' ? sol.nb : 'B'} o su contrario. Cada rama lleva su probabilidad (la segunda es condicionada a la primera) y al final, la del camino completo: la multiplicación de las dos.`
+      : sol.modo === 'bayes'
       ? `Cada rama lleva su probabilidad; al final, la del camino completo. La causa más probable sabiendo que ${sol.obs === 'si' ? '' : 'no '}ha ocurrido ${sol.nb} es ${sol.may.n}.`
       : sol.modo === 'va' ? 'Las barras son las probabilidades de cada valor; la línea escalonada es F(x), que acumula hasta 1; la línea discontinua marca la esperanza μ.'
       : sol.modo === 'tabla' ? `El cuadrado vale 1: el ancho reparte ${sol.na} y su contrario, y el alto reparte ${sol.nb} dentro de cada uno. Las áreas son las probabilidades.`
@@ -111,8 +115,14 @@
   /* ---------- Gráfica ---------- */
   function colores() { const cs = getComputedStyle(document.documentElement); for (const k of ['--ink', '--muted', '--line', '--accent', '--accent-soft', '--panel', '--rama', '--rama2']) col[k] = cs.getPropertyValue(k).trim(); }
   const num = (x) => txt(P.p(x));
+  // el árbol de la probabilidad total (sol.filas) o, con dos sucesos, el de A y después B dentro de A y de no A
+  function filasArbol() {
+    if (sol.modo === 'bayes') return { fs: sol.filas, nb: sol.nb };
+    const nA = sol.modo === 'tabla' ? sol.na : 'A', nB = sol.modo === 'tabla' ? sol.nb : 'B', pa = sol.pa, pb = sol.pb, pi = sol.pi;
+    return { nb: nB, fs: [{ n: nA, p: pa, l: pa > 0 ? pi / pa : 0, j: pi, jn: pa - pi }, { n: `${nA}̄`, p: 1 - pa, l: pa < 1 ? (pb - pi) / (1 - pa) : 0, j: pb - pi, jn: 1 - pa - pb + pi }] };
+  }
   function arbol(g, w, h) {
-    const fs = sol.filas, n = fs.length, nb = sol.nb, nbn = nb + '̄';
+    const { fs, nb } = filasArbol(), n = fs.length, nbn = nb + '̄';
     const x0 = 14, x1 = Math.min(w * 0.36, 190), x2 = Math.min(w * 0.7, x1 + 240), top = 14, alto = h - 28, filaH = alto / (2 * n);
     g.font = '12px system-ui, sans-serif'; g.textBaseline = 'middle'; g.lineWidth = 1.8;
     const raiz = [x0 + 4, top + alto / 2];
@@ -177,7 +187,7 @@
   function dibuja() {
     const { g, w, h } = lienzo('#grafica');
     if (!sol || !w || !h || sol.modo === 'comb') return;
-    if (sol.modo === 'bayes') arbol(g, w, h); else if (sol.modo === 'va') barras(g, w, h); else areas(g, w, h);
+    if (sol.modo === 'bayes' || ((sol.modo === 'suc' || sol.modo === 'tabla') && sc.dibujo === 'arbol')) arbol(g, w, h); else if (sol.modo === 'va') barras(g, w, h); else areas(g, w, h);
   }
   window.addEventListener('resize', dibuja);
   // tema.js también avisa a este oyente al pulsar el botón claro/oscuro

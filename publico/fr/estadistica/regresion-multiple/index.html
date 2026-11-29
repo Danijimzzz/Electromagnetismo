@@ -15,7 +15,7 @@
 <meta property="og:locale" content="fr">
 <meta property="og:image" content="https://simulaciencia.vercel.app/og/estadistica.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Régression linéaire multiple","description":"Calculatrice de régression linéaire multiple en français : coefficients par moindres carrés avec leur erreur, t et p-valeur, R², R² ajusté, F global, tableau d’ANOVA, résidus et prévision, pas à pas.","url":"https://simulaciencia.vercel.app/estadistica/regresion-multiple/","inLanguage":"fr","isAccessibleForFree":true,"applicationCategory":"EducationalApplication","operatingSystem":"Navigateur web","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://simulaciencia.vercel.app/"},{"@type":"ListItem","position":2,"name":"Statistique","item":"https://simulaciencia.vercel.app/estadistica/"},{"@type":"ListItem","position":3,"name":"Régression linéaire multiple","item":"https://simulaciencia.vercel.app/estadistica/regresion-multiple/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Comment calcule-t-on les coefficients d’une régression linéaire multiple ?","acceptedAnswer":{"@type":"Answer","text":"Par moindres carrés, en résolvant les équations normales (XᵀX)β = Xᵀy, c’est-à-dire β̂ = (XᵀX)⁻¹Xᵀy. Chaque coefficient est la variation moyenne de Y quand cette variable augmente d’une unité, les autres restant constantes."}},{"@type":"Question","name":"Quelle différence y a-t-il entre R² et R² ajusté ?","acceptedAnswer":{"@type":"Answer","text":"R² = 1 − SC_R/SC_T ne diminue jamais quand on ajoute des variables ; R² ajusté = 1 − (1 − R²)(n − 1)/(n − p − 1) pénalise celles qui n’apportent rien. La F globale teste que tous les coefficients (sauf la constante) valent 0 à la fois."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Régression linéaire multiple","description":"Calculatrice de régression linéaire multiple en français : coefficients par moindres carrés avec leur erreur, t et p-valeur, R², R² ajusté, F global, tableau d’ANOVA, diagnostic des résidus (effet de levier, Cook), hypothèses, variables indicatrices et prévision, pas à pas.","url":"https://simulaciencia.vercel.app/estadistica/regresion-multiple/","inLanguage":"fr","isAccessibleForFree":true,"applicationCategory":"EducationalApplication","operatingSystem":"Navigateur web","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://simulaciencia.vercel.app/"},{"@type":"ListItem","position":2,"name":"Statistique","item":"https://simulaciencia.vercel.app/estadistica/"},{"@type":"ListItem","position":3,"name":"Régression linéaire multiple","item":"https://simulaciencia.vercel.app/estadistica/regresion-multiple/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Comment calcule-t-on les coefficients d’une régression linéaire multiple ?","acceptedAnswer":{"@type":"Answer","text":"Par moindres carrés, en résolvant les équations normales (XᵀX)β = Xᵀy, c’est-à-dire β̂ = (XᵀX)⁻¹Xᵀy. Chaque coefficient est la variation moyenne de Y quand cette variable augmente d’une unité, les autres restant constantes."}},{"@type":"Question","name":"Quelle différence y a-t-il entre R² et R² ajusté ?","acceptedAnswer":{"@type":"Answer","text":"R² = 1 − SC_R/SC_T ne diminue jamais quand on ajoute des variables ; R² ajusté = 1 − (1 − R²)(n − 1)/(n − p − 1) pénalise celles qui n’apportent rien. La F globale teste que tous les coefficients (sauf la constante) valent 0 à la fois."}},{"@type":"Question","name":"Comment utiliser une colonne de texte, comme la zone, dans une régression multiple ?","acceptedAnswer":{"@type":"Answer","text":"Elle devient des variables indicatrices 0/1 : une par catégorie sauf la première, qui sert de référence. Avec les zones nord, sud et est (nord en référence) on obtient « zona=sur » et « zona=este », et le coefficient de chacune est la différence moyenne de Y par rapport au nord, les autres variables restant constantes. Si les trois y étaient, leurs colonnes totaliseraient 1 et il y aurait une multicolinéarité parfaite."}},{"@type":"Question","name":"Que disent l’effet de levier, le résidu studentisé et la distance de Cook ?","acceptedAnswer":{"@type":"Answer","text":"L’effet de levier h mesure à quel point une observation est inhabituelle en X (la somme vaut p + 1 ; on regarde si h > 2(p + 1)/n), le résidu studentisé r = e/(s√(1 − h)) signale les valeurs aberrantes si |r| > 2, et la distance de Cook D = r²h/((1 − h)(p + 1)) indique de combien le modèle changerait sans cette ligne (suspecte si D > 4/n). Avec l’exemple des ventes, la première observation a h = 0,4231, r = 2,2209 et D = 1,206 : elle pèse beaucoup sur le plan ajusté."}}]}]}</script>
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#0d6b66">
 <script src="../../pwa.js" defer></script>
@@ -57,7 +57,7 @@
 <script src="../../buscador.js" defer></script>
 <script src="../../llama.js" defer></script>
 <title>Calculatrice de régression linéaire multiple · Ciencify</title>
-<meta name="description" content="Calculatrice de régression linéaire multiple en français : coefficients par moindres carrés avec leur erreur, t et p-valeur, R², R² ajusté, F global, tableau d’ANOVA, résidus et prévision, pas à pas.">
+<meta name="description" content="Calculatrice de régression linéaire multiple en français : coefficients par moindres carrés avec leur erreur, t et p-valeur, R², R² ajusté, F global, tableau d’ANOVA, diagnostic des résidus (effet de levier, Cook), hypothèses, variables indicatrices et prévision, pas à pas.">
 <style>/* =====================================================================
    Hoja de estilos común de todas las herramientas (fuente/<herramienta>/pagina.html).
    diseno.js la mete en cada página, antes de su propio <style>, junto con el color
@@ -258,7 +258,7 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
   canvas { max-height:9cm; object-fit:contain }
   .cvwrap { height:9cm !important; min-height:0 !important }
   .enun-bloque { border:0 !important; border-left:2pt solid var(--accent) !important; background:none !important; padding:0 0 0 12pt !important; margin:0 0 12pt !important; break-inside:avoid }
-}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/estadistica/regresion-multiple/\00a0·\00a0v0.2"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
+}@page { size:A4; margin:1.4cm 1.5cm 1.8cm; @bottom-left { content :"simulaciencia.vercel.app/estadistica/regresion-multiple/\00a0·\00a0v0.3"; font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } @bottom-right { content :counter(page) " / " counter(pages); font:7pt "IBM Plex Mono", ui-monospace, monospace; color:#666 } }</style>
 <style>
 .tabla-eco { border-collapse: collapse; font: 13.5px var(--f-ui); width: 100%; font-variant-numeric: tabular-nums }
 .tabla-eco th, .tabla-eco td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap }
@@ -344,6 +344,11 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
       <canvas id="grafica" aria-label="Valeurs observées contre valeurs ajustées"></canvas>
       <p class="leyenda" id="leyenda"></p>
     </div>
+    <div class="card"><h2>Diagnostic des résidus et hypothèses</h2>
+      <canvas id="grafica2" aria-label="Résidus studentisés en fonction des valeurs ajustées, avec des traits à 2 et −2"></canvas>
+      <p class="leyenda" id="leyenda2"></p>
+      <div class="tabla-scroll" id="tabla2"></div>
+    </div>
     <div class="card pasos"><h2>Développement</h2><ol id="pasos"></ol></div>
   </div>
 </div>
@@ -356,6 +361,12 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 <p class="m">avec $X$ la matrice ayant une colonne de uns et une colonne par variable. La variance résiduelle est $s^2 = SC_R/(n − p − 1)$ et l’erreur de chaque coefficient, $s √([(X^T X)^{-1}]_{jj})$.</p>
 <h2>Ajustement et tests</h2>
 <p class="m">$R^2 = 1 − SC_R/SC_T$ ne diminue jamais quand on ajoute des variables ; le $R^2$ ajusté, $1 − (1 − R^2)(n − 1)/(n − p − 1)$, pénalise celles qui n’apportent rien. Chaque $t_j = β̂_j/EE(β̂_j)$ teste $β_j = 0$ et la $F$ globale teste que <i>tous</i> les $β_j$ (sauf la constante) valent zéro à la fois.</p>
+<h2>Variables de texte : les variables indicatrices</h2>
+<p class="m">Si une colonne des X contient du texte (zone : nord, sud, est), l’outil crée une variable $0/1$ par catégorie sauf la première, qui reste la <b>référence</b>. Le coefficient de « sur » est la différence moyenne de $Y$ entre le sud et le nord, les autres variables restant constantes. On omet une catégorie car, si toutes y étaient, leurs colonnes totaliseraient la constante et il y aurait une multicolinéarité parfaite (le « piège des variables indicatrices »). Pour changer la référence, il suffit de placer en premier la ligne de la catégorie que vous voulez comparer.</p>
+<h2>Diagnostic de chaque observation</h2>
+<p class="m">L’<b>effet de levier</b> $h_i = 1/n + d_i^T S^{-1} d_i$ mesure à quel point les valeurs de $X$ de l’observation $i$ sont inhabituelles ; les $h_i$ ont pour somme $p + 1$ et on les examine de près si $h_i > 2(p+1)/n$. Le <b>résidu studentisé</b> $r_i = e_i/(s √(1 − h_i))$ tient compte du fait que les résidus des observations à fort effet de levier sont plus petits ; la version externe calcule $s$ sans cette observation. Une observation avec $|r_i| > 2$ est une valeur aberrante possible. La <b>distance de Cook</b> $D_i = r_i^2 h_i/((1 − h_i)(p + 1))$ résume de combien l’ajustement entier changerait si l’on retirait la ligne $i$ : suspecte au-delà de $4/n$ et, si elle dépasse 1, l’observation domine le modèle.</p>
+<h2>Hypothèses sur les erreurs</h2>
+<p class="m">Les tests $t$ et $F$ supposent des erreurs normales, de variance constante et indépendantes. On les vérifie avec les résidus : <b>Shapiro-Wilk</b> et <b>Jarque-Bera</b> pour la normalité, <b>Breusch-Pagan</b> (version de Koenker : $LM = nR^2$ de la régression de $e^2$ sur les $X$, avec $χ^2_p$) pour la variance constante et <b>Durbin-Watson</b> $d = ∑(e_t − e_{t−1})^2/∑ e_t^2$ pour l’autocorrélation (proche de 2 est ce qu’on attend ; cela n’a de sens que si les lignes sont dans l’ordre du temps). Si la normalité échoue avec peu de données, les intervalles sont approchés ; si la variance constante échoue, les erreurs types des coefficients ne sont plus fiables.</p>
 <h2>Attention</h2>
 <p class="m">Si deux variables explicatives sont très liées (multicolinéarité), les erreurs de leurs coefficients explosent et les signes peuvent être trompeurs. Il faut plus d’observations que de coefficients : $n > p + 1$.</p>
 </section>
@@ -365,6 +376,10 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 <p>Par moindres carrés, en résolvant les équations normales (XᵀX)β = Xᵀy, c’est-à-dire β̂ = (XᵀX)⁻¹Xᵀy. Chaque coefficient est la variation moyenne de Y quand cette variable augmente d’une unité, les autres restant constantes.</p>
 <h3>Quelle différence y a-t-il entre R² et R² ajusté ?</h3>
 <p>R² = 1 − SC_R/SC_T ne diminue jamais quand on ajoute des variables ; R² ajusté = 1 − (1 − R²)(n − 1)/(n − p − 1) pénalise celles qui n’apportent rien. La F globale teste que tous les coefficients (sauf la constante) valent 0 à la fois.</p>
+<h3>Comment utiliser une colonne de texte, comme la zone, dans une régression multiple ?</h3>
+<p>Elle devient des variables indicatrices 0/1 : une par catégorie sauf la première, qui sert de référence. Avec les zones nord, sud et est (nord en référence) on obtient « zona=sur » et « zona=este », et le coefficient de chacune est la différence moyenne de Y par rapport au nord, les autres variables restant constantes. Si les trois y étaient, leurs colonnes totaliseraient 1 et il y aurait une multicolinéarité parfaite.</p>
+<h3>Que disent l’effet de levier, le résidu studentisé et la distance de Cook ?</h3>
+<p>L’effet de levier h mesure à quel point une observation est inhabituelle en X (la somme vaut p + 1 ; on regarde si h &gt; 2(p + 1)/n), le résidu studentisé r = e/(s√(1 − h)) signale les valeurs aberrantes si |r| &gt; 2, et la distance de Cook D = r²h/((1 − h)(p + 1)) indique de combien le modèle changerait sans cette ligne (suspecte si D &gt; 4/n). Avec l’exemple des ventes, la première observation a h = 0,4231, r = 2,2209 et D = 1,206 : elle pèse beaucoup sur le plan ajusté.</p>
 </section>
 <section class="relacionadas" aria-label="Outils associés"><h2>Outils associés</h2>
 <a href="../no-parametricos/"><b>Tests non paramétriques →</b><span>U de Mann-Whitney, Wilcoxon, Kruskal-Wallis avec Dunn, test des signes, Spearman et Kendall, avec rangs, ex æquo, p-valeur exacte, taille d’effet et Hodges-Lehmann.</span></a>
@@ -377,19 +392,21 @@ body.bib-ejemplos select[id^="ejemplo"] { display:none }
 </body>
 <script>
 const Pagina = { carpeta: 'regresion-multiple', guarda: 'regresion-multiple-v1' };
-const Version = (() => { const registros = {"web":[{"v":"1.25"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.2"}],"markowitz":[{"v":"0.3"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.2"}],"series":[{"v":"0.3"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.2"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.1"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.2"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.2"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.1"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.2"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.1"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.2"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.2"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.2"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.3"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.4"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.2"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.3"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.2"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.2"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.3"}],"sistemas":[{"v":"0.3"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.3"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.3"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
+const Version = (() => { const registros = {"web":[{"v":"1.26"}],"control":[{"v":"0.2"}],"termo-estadistica":[{"v":"0.2"}],"markowitz":[{"v":"0.4"}],"cavidades":[{"v":"0.2"}],"organica":[{"v":"0.3.1"}],"transformada-z":[{"v":"0.2"}],"semiconductores":[{"v":"0.2"}],"relatividad":[{"v":"0.2"}],"osc-acopladas":[{"v":"0.2"}],"solubilidad":[{"v":"0.2"}],"lagrange":[{"v":"0.2"}],"series":[{"v":"0.3"}],"no-parametricos":[{"v":"0.3"}],"regresion-multiple":[{"v":"0.3"}],"anova":[{"v":"0.3"}],"black-scholes":[{"v":"0.3"}],"bonos":[{"v":"0.3"}],"solow":[{"v":"0.3"}],"integrales-multiples":[{"v":"0.1"}],"formulacion":[{"v":"0.2.1"}],"balance":[{"v":"0.2"}],"redox":[{"v":"0.2"}],"lineas-transmision":[{"v":"0.3"}],"superficies":[{"v":"0.2"}],"vsepr":[{"v":"0.2"}],"maxwell":[{"v":"0.3"}],"fresnel":[{"v":"0.2"}],"gravitacion":[{"v":"0.2"}],"convolucion":[{"v":"0.2"}],"laplace-numerica":[{"v":"0.2"}],"imagenes":[{"v":"0.2.1"}],"guias-onda":[{"v":"0.2"}],"antena":[{"v":"0.2"}],"bode":[{"v":"0.3"}],"optica":[{"v":"0.2"}],"simulador":[{"v":"0.4"}],"teoria-juegos":[{"v":"0.2"}],"puertas-logicas":[{"v":"0.4"}],"multiplicador":[{"v":"0.3"}],"is-lm":[{"v":"0.3"}],"choques":[{"v":"0.1"}],"termoquimica":[{"v":"0.3"}],"probabilidad":[{"v":"0.3"}],"unidades":[{"v":"0.2"}],"equilibrio":[{"v":"0.2"}],"oscilaciones":[{"v":"0.1"}],"beneficio":[{"v":"0.3"}],"costes":[{"v":"0.3"}],"sistemas-numericos":[{"v":"0.2"}],"excedentes":[{"v":"0.2"}],"oferta-demanda":[{"v":"0.2"}],"chi2-bondad":[{"v":"0.2"}],"contrastes":[{"v":"0.2"}],"errores":[{"v":"0.2"}],"graficador":[{"v":"0.2"}],"metodos-numericos":[{"v":"0.2"}],"fisica-moderna":[{"v":"0.2"}],"lorenz-gini":[{"v":"0.2"}],"phillips-okun":[{"v":"0.3"}],"tipos-cambio":[{"v":"0.3"}],"elasticidades":[{"v":"0.3"}],"pib-ipc":[{"v":"0.2"}],"numeros-indice":[{"v":"0.2"}],"ratios":[{"v":"0.2"}],"punto-muerto":[{"v":"0.2"}],"ahorro":[{"v":"0.3"}],"van-tir":[{"v":"0.3"}],"amortizacion-inmovilizado":[{"v":"0.2"}],"prestamos":[{"v":"0.3"}],"rentas":[{"v":"0.3"}],"interes":[{"v":"0.3"}],"descriptiva":[{"v":"0.3"}],"regresion-economia":[{"v":"0.2"}],"ajustador":[{"v":"0.2.1"}],"electrostatica":[{"v":"0.11"}],"magnetostatica":[{"v":"0.4"}],"tabla-periodica":[{"v":"0.2"}],"trabajo-y-energia":[{"v":"0.3"}],"masa-molar":[{"v":"0.2"}],"configuracion-electronica":[{"v":"0.2"}],"condensadores":[{"v":"0.4"}],"tiro-parabolico":[{"v":"0.4"}],"disoluciones":[{"v":"0.2"}],"calorimetria":[{"v":"0.2"}],"induccion":[{"v":"0.4"}],"matrices":[{"v":"0.3"}],"derivadas":[{"v":"0.3"}],"laplace":[{"v":"0.2"}],"interferencia":[{"v":"0.2"}],"ondas-em":[{"v":"0.4"}],"intervalos":[{"v":"0.3"}],"fuerza":[{"v":"0.3"}],"campos":[{"v":"0.2.1"}],"cinetica":[{"v":"0.2"}],"edos":[{"v":"0.2"}],"fourier":[{"v":"0.2"}],"taylor":[{"v":"0.3"}],"complejos":[{"v":"0.3"}],"sistemas":[{"v":"0.3"}],"regresion":[{"v":"0.3"}],"estadistica":[{"v":"0.3"}],"dinamica":[{"v":"0.3"}],"solido-rigido":[{"v":"0.3"}],"ondas":[{"v":"0.3"}],"gases":[{"v":"0.6"}],"ciclos":[{"v":"0.2"}],"ph":[{"v":"0.4"}],"fluidos":[{"v":"0.3"}],"doppler":[{"v":"0.2"}],"resistencias":[{"v":"0.3"}],"faraday":[{"v":"0.4"}],"fenomenos":[{"v":"0.9"}]}; const de = (h) => ({ current: registros[h][0].v, log: registros[h] }); return { registros, de }; })();
 
 </script>
 <script src="../../../js/fr/herramienta.fr.8886d3c4.js"></script>
 <script src="../../../js/fr/imprimir.fr.4a9fb719.js"></script>
 <script src="../../../js/fr/enunciado.fr.f7925f83.js"></script>
 <script src="../../../js/fr/mates.fr.15d27dbf.js"></script>
-<script src="../../../js/fr/calculadora.fr.94c2fd3d.js"></script>
+<script src="../../../js/fr/calculadora.fr.d498d55c.js"></script>
 <script src="../../../js/fr/estadistica-calculo.fr.0f2de596.js"></script>
+<script src="../../../js/fr/estadistica-inferencia.fr.bc46edf7.js"></script>
 <script>
 const RegresionMultiple = (() => {
   const ES = typeof Estadistica !== 'undefined' ? Estadistica : require('../estadistica/calculo.js');
   const K = typeof Calculadora !== 'undefined' ? Calculadora : require('../calculadora.js');
+  const IN = typeof Inferencia !== 'undefined' ? Inferencia : require('../estadistica/inferencia.js');
   const { f, lee, leeNum } = K, D = ES.DIST;
   const suma = (v) => v.reduce((a, b) => a + b, 0);
   const MAX_P = 6;
@@ -401,18 +418,29 @@ const RegresionMultiple = (() => {
     let nombres = null, i0 = 0;
     const p0 = parte(lin[0]);
     if (p0.some((t) => /[a-zñáéíóú]/i.test(t.replace(/e[+-]?\d/gi, '')) )) { nombres = p0; i0 = 1; }
-    const fl = lin.slice(i0).map((l, i) => {
-      const tk = parte(l), v = tk.map(leeNum);
-      if (v.some((x) => !isFinite(x))) throw new Error(`Ligne ${i + 1} : « ${l} » ne sont pas des nombres`);
-      return v;
-    });
-    if (!fl.length) throw new Error('Les lignes de données sont manquantes');
-    const m = fl[0].length;
-    fl.forEach((r, i) => { if (r.length !== m) throw new Error(`La ligne ${i + 1} a ${r.length} nombres et la première ${m} : toutes doivent en avoir autant`); });
-    if (m < 2) throw new Error('Il faut au moins deux colonnes : une variable X et le Y');
-    if (m - 1 > MAX_P) throw new Error(`Au plus ${MAX_P} variables explicatives`);
-    if (nombres && nombres.length !== m) throw new Error(`La ligne des noms a ${nombres.length} mots et les données ${m} colonnes`);
-    return { nombres, filas: fl };
+    const raw = lin.slice(i0).map(parte);
+    if (!raw.length) throw new Error('Les lignes de données sont manquantes');
+    const m0 = raw[0].length;
+    raw.forEach((r, i) => { if (r.length !== m0) throw new Error(`La ligne ${i + 1} contient ${r.length} nombres et la première ${m0} : toutes doivent en avoir autant`); });
+    if (m0 < 2) throw new Error('Il faut au moins deux colonnes : une variable X et le Y');
+    if (nombres && nombres.length !== m0) throw new Error(`La ligne des noms contient ${nombres.length} mots et les données ${m0} colonnes`);
+    const esTexto = Array.from({ length: m0 }, (_, j) => raw.some((r) => !isFinite(leeNum(r[j]))));
+    if (esTexto[m0 - 1]) { const i = raw.findIndex((r) => !isFinite(leeNum(r[m0 - 1]))); throw new Error(`Ligne ${i + 1} : « ${raw[i][m0 - 1]} » n’est pas un nombre (Y, la dernière colonne, doit être numérique)`); }
+    const nom0 = nombres || [...Array.from({ length: m0 - 1 }, (_, j) => `X${j + 1}`), 'Y'], cols = [], nn = [], ficticias = [];
+    for (let j = 0; j < m0 - 1; j++) {
+      if (!esTexto[j]) { cols.push(raw.map((r) => leeNum(r[j]))); nn.push(nom0[j]); continue; }
+      const niv = [...new Set(raw.map((r) => r[j]))];
+      if (niv.length < 2) throw new Error(`La colonne « ${nom0[j]} » n’a qu’une seule valeur de texte (« ${niv[0]} ») : on ne peut pas estimer son effet`);
+      if (niv.length > 8) throw new Error(`La colonne « ${nom0[j]} » contient ${niv.length} valeurs de texte différentes : s’il s’agit de nombres, vérifiez qu’il n’y a pas de lettres ; s’il s’agit de catégories, il en faut moins de 9`);
+      ficticias.push({ col: nom0[j], niveles: niv, ref: niv[0] });
+      niv.slice(1).forEach((v) => { cols.push(raw.map((r) => (r[j] === v ? 1 : 0))); nn.push(`${nom0[j]}=${v}`); });
+    }
+    cols.push(raw.map((r) => leeNum(r[m0 - 1]))); nn.push(nom0[m0 - 1]);
+    const m = cols.length;
+    const extraP = ficticias.length ? ' (chaque catégorie d’une colonne de texte, sauf la première, compte pour une)' : '';
+    if (m - 1 > MAX_P) throw new Error(`Au plus ${MAX_P} variables explicatives${extraP}`);
+    const fl = raw.map((_, i) => cols.map((c) => c[i]));
+    return { nombres: nombres || ficticias.length ? nn : null, filas: fl, ficticias };
   }
 
   function inversa(A) {
@@ -429,7 +457,7 @@ const RegresionMultiple = (() => {
 
   function resolver(sc) {
     const alfa = lee(sc, 'alfa', 'le niveau de signification α', { min: 0, minEx: true, max: 0.5, maxEx: true }), nivel = lee(sc, 'nivel', 'le niveau de confiance', { min: 50, minEx: true, max: 100, maxEx: true });
-    const { nombres, filas } = tabla(sc.datos), n = filas.length, m = filas[0].length, p = m - 1;
+    const { nombres, filas, ficticias } = tabla(sc.datos), n = filas.length, m = filas[0].length, p = m - 1;
     const nv = nombres || [...Array.from({ length: p }, (_, j) => `X${j + 1}`), 'Y'], X = filas.map((r) => r.slice(0, p)), y = filas.map((r) => r[p]);
     const gl = n - p - 1;
     if (gl < 1) throw new Error(`Avec ${p} variable${p > 1 ? 's' : ''}, il faut au moins ${p + 2} observations et il y en a ${n}`);
@@ -449,6 +477,14 @@ const RegresionMultiple = (() => {
     const q0 = 1 / n + suma(xm.map((a, j) => suma(xm.map((e, k) => a * Si[j][k] * e)))), se = [Math.sqrt(s2 * q0), ...bs.map((_, j) => Math.sqrt(s2 * Si[j][j]))];
     const tcrit = ES.cuantil(D.t, { nu: gl }, 1 - (1 - nivel / 100) / 2);
     const coefs = b.map((v, j) => { const t = v / se[j], pv = Math.min(1, 2 * D.t.sf({ nu: gl }, Math.abs(t))); return { nom: j ? nv[j - 1] : 'Constante', b: v, se: se[j], t, p: pv, lo: v - tcrit * se[j], hi: v + tcrit * se[j], sig: pv < alfa, vif: j ? S[j - 1][j - 1] * Si[j - 1][j - 1] : null }; });
+    const diag = res.map((e, i) => {
+      const d = Xc[i], h = 1 / n + suma(d.map((a, j) => suma(d.map((g, k) => a * Si[j][k] * g)))), q = 1 - h, ok = q > 1e-9;
+      const r = ok ? e / (s * Math.sqrt(q)) : NaN, te = ok && gl > 1 ? r * Math.sqrt((gl - 1) / (gl - r * r)) : NaN;
+      return { i: i + 1, y: y[i], yh: ajust[i], e, h, r, te, cook: ok ? (r * r * h) / (q * (p + 1)) : NaN };
+    });
+    const umbral = { h: (2 * (p + 1)) / n, cook: 4 / n };
+    diag.forEach((q) => { q.atip = Math.abs(q.r) > 2 || Math.abs(q.te) > 2; q.palanca = q.h > umbral.h; q.influye = q.cook > umbral.cook; });
+    const sup = IN.supuestosRegresion(res, X, alfa);
     let pred = null;
     if (String(sc.x0 ?? '').trim() !== '') {
       const v = String(sc.x0).trim().split(/[\s;]+/).map(leeNum);
@@ -467,14 +503,28 @@ const RegresionMultiple = (() => {
     pasos.push({ t: 'Test de chaque coefficient', html: `$EE(β̂_j) = s √((S^{-1})_{jj})$ et $t_j = β̂_j/EE(β̂_j)$ avec $${gl}$ degrés de liberté (teste $β_j = 0$ avec les autres variables dans le modèle) :<br>${coefs.slice(1).map((q, j) => `${tx(j + 1)}: $EE = ${f(q.se)}$, $t = ${f(q.t)}$, $p = ${ES.prob(q.p)}$${q.sig ? ' (significativo)' : ' (no significativo)'}`).join('<br>')}<br>Intervalle de confiance à ${f(nivel)} % : $β̂_j ± t_{${gl}; ${f(1 - (1 - nivel / 100) / 2)}} EE(β̂_j)$ avec $t = ${f(tcrit)}$.` });
     const vifMax = Math.max(...coefs.slice(1).map((q) => q.vif));
     if (p > 1) pasos.push({ t: 'Multicolinéarité (VIF)', html: `$"VIF"_j = 1/{1 − R_j^2}$, avec $R_j^2$ celui de la régression de $X_j$ sur les autres variables explicatives : ${coefs.slice(1).map((q, j) => `$"VIF"_${j + 1} = ${f(q.vif, 4)}$`).join(', ')}.<br>${vifMax > 10 ? `<b>Il y a une forte multicolinéarité</b> (un VIF dépasse 10) : les variables explicatives se répètent presque entre elles, donc chaque coefficient pris séparément est peu fiable (grandes erreurs standard et signes pouvant changer avec une donnée de plus), même si le modèle entier prédit bien. L’erreur standard de chaque coefficient est $√("VIF")$ fois plus grande que sans cette relation : jusqu’à ${f(Math.sqrt(vifMax), 3)} fois ici.` : vifMax > 5 ? 'Un VIF dépasse 5 : il y a une certaine multicolinéarité et les coefficients de ces variables sont moins précis.' : 'Tous sont inférieurs à 5 : les variables explicatives ne se répètent pas entre elles.'}` });
+    if (ficticias.length) pasos.splice(1, 0, { t: 'Variables indicatrices', html: ficticias.map((q) => `La colonne « ${q.col} » est de texte, avec les niveaux ${q.niveles.join(', ')} : on crée une variable 0/1 par niveau sauf le premier, « ${q.ref} », qui reste la <b>référence</b>. Le coefficient de chacune est la différence moyenne de Y par rapport à « ${q.ref} », les autres variables restant constantes.`).join('<br>') });
+    const lis = (v) => v.map((q) => q.i).join(', ');
+    const aT = diag.filter((q) => q.atip), aP = diag.filter((q) => q.palanca), aI = diag.filter((q) => q.influye);
+    const dT = aT.length ? `<b>Résidu élevé</b> (|r| > 2) dans les observations : ${lis(aT)}.  ` : 'Aucun résidu studentisé ne dépasse 2. ';
+    const dP = aP.length ? `<b>Effet de levier élevé</b> dans les observations : ${lis(aP)}.  ` : '';
+    const dI = aI.length ? `<b>Distance de Cook élevée</b> dans les observations : ${lis(aI)}. Retirez cette ligne et regardez de combien les coefficients changent.` : 'Aucune distance de Cook ne dépasse le seuil.';
+    pasos.push({ t: 'Diagnostic de chaque observation', html: `Effet de levier $h_i = 1/n + d_i^T S^{-1} d_i$ (le poids de l’observation dans son propre ajustement ; la somme vaut $p + 1 = ${p + 1}$ et le seuil habituel est $2(p+1)/n = ${f(umbral.h)}$). Résidu studentisé $r_i = e_i/(s √(1 − h_i))$ (on regarde si $|r_i| > 2$) et distance de Cook $D_i = r_i^2 h_i/((1 − h_i)(p + 1))$ (suspecte au-delà de $4/n = ${f(umbral.cook)}$).<br>${dT}${dP}${dI}` });
+    const pr = (v) => (isFinite(v) ? ES.prob(v) : '—');
+    const vN = sup.normalidadOk ? 'on ne rejette pas la normalité' : '<b>on rejette la normalité</b>', vV = sup.varianzasOk ? 'on ne rejette pas la variance constante' : '<b>il y a hétéroscédasticité</b> (la variance des erreurs change avec les X)';
+    const tS = sup.shapiro && isFinite(sup.shapiro.p) ? `$W = ${f(sup.shapiro.W, 4)}$, $p = ${pr(sup.shapiro.p)}$ → ${vN}` : 'ne peut pas être calculé';
+    const tJ = sup.jarqueBera && isFinite(sup.jarqueBera.p) ? `; Jarque-Bera $JB = ${f(sup.jarqueBera.JB)}$, $p = ${pr(sup.jarqueBera.p)}$` : '';
+    const tB = sup.bp && isFinite(sup.bp.p) ? `$LM = nR^2 = ${f(sup.bp.LM)}$ avec $${p}$ d.d.l., $p = ${pr(sup.bp.p)}$ → ${vV}` : 'ne peut pas être calculé';
+    pasos.push({ t: 'Hypothèses sur les résidus', html: `Normalité : Shapiro-Wilk ${tS}${tJ}.<br>Variance constante : Breusch-Pagan (version de Koenker) ${tB}.<br>Indépendance : Durbin-Watson $d = ∑(e_t − e_{t−1})^2/∑ e_t^2 = ${f(sup.dw, 4)}$ (proche de 2 : pas d’autocorrélation ; vers 0, positive ; vers 4, négative). Cela n’a de sens que si les lignes sont dans l’ordre du temps.` });
     if (pred) pasos.push({ t: 'Prévision', html: `Pour $(${pred.x0.map((a) => f(a)).join(', ')})$ : $ŷ = ${f(pred.yh)}$.<br>Intervalle pour la <b>moyenne</b> de Y : $ŷ ± t · s √(h) = ${f(pred.yh)} ± ${f(pred.eM)}$, c’est-à-dire (${f(pred.yh - pred.eM)} ; ${f(pred.yh + pred.eM)}).<br>Intervalle pour une <b>valeur individuelle</b> : $ŷ ± t · s √(1 + h) = ${f(pred.yh)} ± ${f(pred.eI)}$, c’est-à-dire (${f(pred.yh - pred.eI)} ; ${f(pred.yh + pred.eI)}), avec $h = 1/n + d^T S^{-1} d = ${f(pred.h)}$.` });
-    return { n, p, nv, X, y, b, coefs, vifMax, ajust, res, SSE, SST, SSR, s, s2, R2, R2aj, Fg, pF, Fcrit, gl, tcrit, nivel, alfa, pred, xm, ym, pasos };
+    return { n, p, nv, X, y, b, coefs, vifMax, ajust, res, diag, umbral, sup, ficticias, SSE, SST, SSR, s, s2, R2, R2aj, Fg, pF, Fcrit, gl, tcrit, nivel, alfa, pred, xm, ym, pasos };
   }
 
   const ejemplos = [
     { clave: 'ventas', nombre: 'Ventes selon la publicité et le prix', sc: { alfa: '0,05', nivel: '95', x0: '6 8', datos: 'publicité prix ventes\n1 9 14,7\n2 7 17,2\n3 10 16,4\n4 6 24,6\n5 9 23,9\n6 5 32,1\n7 8 31,3\n8 6 36,6' } },
     { clave: 'notas', nombre: 'Note selon les heures d’étude, de sommeil et l’assiduité', sc: { alfa: '0,05', nivel: '95', x0: '', datos: 'étude sommeil assiduité note\n10 7 90 7,5\n5 6 70 4,5\n12 8 95 8,6\n3 5 60 3,2\n8 7 85 6,8\n15 6 98 9,1\n6 8 75 5,5\n9 5 80 6,6\n4 7 65 4,1\n11 6 92 8,0' } },
     { clave: 'tendencia', nombre: 'Les années comme variable : consommation avec tendance et température', sc: { alfa: '0,05', nivel: '95', x0: '', datos: 'année température consommation\n2015 14,2 100,5\n2016 14,8 101,1\n2017 14,1 104,3\n2018 15,0 104,9\n2019 15,3 107,2\n2020 14,6 108,0\n2021 15,1 111,4\n2022 15,8 112,2\n2023 15,4 115,6\n2024 16,0 116,1' } },
+    { clave: 'zonas', nombre: 'Avec une colonne de texte : revenu selon l’âge et la zone (variables indicatrices)', sc: { alfa: '0,05', nivel: '95', x0: '', datos: 'âge zone revenu\n20 nord 10,1\n25 sud 14,2\n30 nord 15,3\n35 sud 19,8\n40 est 22,4\n45 est 26,9\n50 nord 25,7\n55 sud 33,0\n60 est 34,5\n22 sud 12,2\n38 nord 19,1\n48 est 29,0' } },
     { clave: 'stackloss', nombre: 'Classique : pertes d’une usine chimique (stack loss, 21 jours)', sc: { alfa: '0,05', nivel: '95', x0: '60 20 85', datos: 'air température acide pertes\n80 27 89 42\n80 27 88 37\n75 25 90 37\n62 24 87 28\n62 22 87 18\n62 23 87 18\n62 24 93 19\n62 24 93 20\n58 23 87 15\n58 18 80 14\n58 18 89 14\n58 17 88 13\n58 18 82 11\n58 19 93 12\n50 18 89 8\n50 18 86 7\n50 19 72 8\n50 19 79 8\n50 20 80 9\n56 20 82 15\n70 20 91 15' } },
     { clave: 'longley', nombre: 'Presque colinéaire : emploi de Longley (6 variables, 16 ans)', sc: { alfa: '0,05', nivel: '95', x0: '', datos: 'déflateur PNB chômeurs armée population année emploi\n83 234289 2356 1590 107608 1947 60323\n88,5 259426 2325 1456 108632 1948 61122\n88,2 258054 3682 1616 109773 1949 60171\n89,5 284599 3351 1650 110929 1950 61187\n96,2 328975 2099 3099 112075 1951 63221\n98,1 346999 1932 3594 113270 1952 63639\n99 365385 1870 3547 115094 1953 64989\n100 363112 3578 3350 116219 1954 63761\n101,2 397469 2904 3048 117388 1955 66019\n104,6 419180 2822 2857 118734 1956 67857\n108,4 442769 2936 2798 120445 1957 68169\n110,8 444546 4681 2637 121950 1958 66513\n112,6 482704 3813 2552 123366 1959 68655\n114,2 502601 3931 2514 125368 1960 69564\n115,7 518173 4806 2572 127852 1961 69331\n116,9 554894 4007 2827 130081 1962 70551' } },
   ];
@@ -514,7 +564,32 @@ const RegresionMultiple = (() => {
       const cab = ['Variable', 'Coefficient', 'Erreur standard', 't', 'p-valor', `IC ${f(s.nivel)} %`, 'VIF'];
       const cuerpo = s.coefs.map((q) => fila([q.nom, f(q.b), f(q.se), f(q.t), `${f(q.p)}${q.sig ? ' ✱' : ''}`, `(${f(q.lo)}; ${f(q.hi)})`, q.vif === null ? '' : f(q.vif, 3)])).join('');
       const ano = `<table class="tabla-eco" style="margin-top:14px"><thead>${fila(['Source', 'Somme des carrés', 'g. l.', 'Carré moyen', 'F', 'p-valor'], 'th')}</thead><tbody>${fila(['Régression', f(s.SSR), String(s.p), f(s.SSR / s.p), f(s.Fg), f(s.pF)])}${fila(['Résidus', f(s.SSE), String(s.gl), f(s.s2), '', ''])}</tbody><tfoot>${fila(['Total', f(s.SST), String(s.n - 1), '', '', ''])}</tfoot></table>`;
-      return `<table class="tabla-eco"><thead>${fila(cab, 'th')}</thead><tbody>${cuerpo}</tbody></table><p class="leyenda">✱ significatif avec α = ${f(s.alfa)}. VIF = facteur d’inflation de la variance : au-dessus de 5–10, il y a multicolinéarité.</p>${ano}`;
+      const dummies = s.ficticias.length ? `<p class="leyenda">Variables indicatrices (colonne → catégorie de référence) : ${s.ficticias.map((q) => `${q.col} → ${q.ref}`).join('; ')}.</p>` : '';
+      return `<table class="tabla-eco"><thead>${fila(cab, 'th')}</thead><tbody>${cuerpo}</tbody></table><p class="leyenda">✱ significatif avec α = ${f(s.alfa)}. VIF = facteur d’inflation de la variance : au-dessus de 5–10, il y a multicolinéarité.</p>${dummies}${ano}`;
+    },
+    tabla2: (s) => {
+      const q = s.sup, pr = (v) => (isFinite(v) ? Estadistica.prob(v) : '—'), si = (ok) => (ok === null ? 'Impossible à vérifier' : ok ? 'Oui' : '<b>Non</b>');
+      const sup = `<table class="tabla-eco"><thead>${fila(['Hypothèse', 'Test', 'Statistique', 'p-valor', 'Respectée ?'], 'th')}</thead><tbody>`
+        + fila(['Normalité des résidus', 'Shapiro-Wilk', q.shapiro && isFinite(q.shapiro.W) ? `W = ${f(q.shapiro.W, 4)}` : '—', pr(q.shapiro && q.shapiro.p), si(q.normalidadOk)])
+        + fila(['Normalité des résidus', 'Jarque-Bera', q.jarqueBera && isFinite(q.jarqueBera.JB) ? `JB = ${f(q.jarqueBera.JB)}` : '—', pr(q.jarqueBera && q.jarqueBera.p), q.jarqueBera && isFinite(q.jarqueBera.p) ? si(q.jarqueBera.p >= s.alfa) : '—'])
+        + fila(['Variance constante', 'Breusch-Pagan', isFinite(q.bp.LM) ? `LM = ${f(q.bp.LM)}` : '—', pr(q.bp.p), si(q.varianzasOk)])
+        + fila(['Indépendance (lignes dans l’ordre)', 'Durbin-Watson', `d = ${f(q.dw, 4)}`, '—', q.dw > 1.5 && q.dw < 2.5 ? 'Oui (d proche de 2)' : '<b>À vérifier</b> (d loin de 2)'])
+        + '</tbody></table>';
+      const marca = (t, c) => (c ? `<b>${t}</b>` : t), ord = s.n > 40 ? [...s.diag].sort((a, b) => (b.cook || 0) - (a.cook || 0)).slice(0, 40) : s.diag;
+      const filas = ord.map((d) => fila([String(d.i), f(d.y), f(d.yh), f(d.e), marca(f(d.h, 3), d.palanca), marca(f(d.r, 3), Math.abs(d.r) > 2), marca(f(d.te, 3), Math.abs(d.te) > 2), marca(f(d.cook, 3), d.influye)])).join('');
+      const obs = `<table class="tabla-eco" style="margin-top:14px"><thead>${fila(['Obs.', 'y', 'ŷ', 'Résidu e', 'Levier h', 'Student. interne r', 'Student. externe t', 'Cook D'], 'th')}</thead><tbody>${filas}</tbody></table>`;
+      const mas = s.n > 40 ? `Les 40 observations ayant la plus grande distance de Cook sur ${s.n} sont affichées.` : '';
+      return `${sup}<p class="leyenda">Les lignes en gras dépassent les seuils habituels : h &gt; 2(p+1)/n = ${f(s.umbral.h)}, |r| &gt; 2 et D &gt; 4/n = ${f(s.umbral.cook)}. ${mas}</p>${obs}`;
+    },
+    grafica2: (s) => {
+      const ok = s.diag.filter((d) => isFinite(d.r)), ex = (d) => Math.abs(d.r) > 2, v = ok.map((d) => d.yh), lo = Math.min(...v), hi = Math.max(...v), aire = (hi - lo || 1) * 0.08, ym = Math.max(3, ...ok.map((d) => Math.abs(d.r))) * 1.1;
+      return { x: [lo - aire, hi + aire], y: [-ym, ym], ejeX: 'Valeur ajustée ŷ', ejeY: 'Résidu studentisé r',
+        series: [{ pts: [[lo - aire, 2], [hi + aire, 2]], color: '--serie-2', discontinua: true, grosor: 1.2 }, { pts: [[lo - aire, -2], [hi + aire, -2]], color: '--serie-2', discontinua: true, grosor: 1.2 }, { pts: [[lo - aire, 0], [hi + aire, 0]], color: '--muted', grosor: 1 },
+          { tipo: 'puntos', pts: ok.filter((d) => !ex(d)).map((d) => [d.yh, d.r]), color: '--serie-1', radio: 4.5 }, { tipo: 'puntos', pts: ok.filter(ex).map((d) => [d.yh, d.r]), color: '--serie-2', radio: 5.5 }] };
+    },
+    leyenda2: (s) => {
+      const k = s.diag.filter((d) => Math.abs(d.r) > 2).length, fin = k === 0 ? 'Aucun ne dépasse 2.' : k === 1 ? 'Le point rouge dépasse 2.' : `Les ${k} points rouges dépassent 2.`;
+      return `Chaque point est une observation : valeur ajustée (horizontale) et résidu studentisé (verticale). Si le modèle est adéquat, les points forment un nuage sans forme entre les traits |r| = 2 ; une courbe indique une relation non linéaire et un éventail, que la variance change. ${fin}`;
     },
     grafica: (s) => {
       const v = [...s.y, ...s.ajust], lo = Math.min(...v), hi = Math.max(...v), aire = (hi - lo || 1) * 0.08;

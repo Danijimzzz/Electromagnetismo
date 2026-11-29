@@ -126,7 +126,38 @@ const Markowitz = (() => {
   }
 
   /* ---------- Resolver ---------- */
+  /* ---------- De una serie de precios a los datos de partida (ECO.MK-5) ---------- */
+  // texto: cabecera con los nombres (opcional) y una fila por fecha, en orden del tiempo, con una columna de precios por activo.
+  // k = periodos por año (252 diarios, 52 semanales, 12 mensuales…); tipo 'simple' (P₁/P₀ − 1) o 'log' (ln P₁/P₀).
+  // Rentabilidad esperada = media de las rentabilidades · k; volatilidad = desviación típica muestral · √k; correlación de Pearson.
+  function desdePrecios(texto, k, tipo) {
+    const lin = String(texto ?? '').split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+    const parte = (l) => (/[;\t]/.test(l) ? l.split(/\s*[;\t]\s*/) : l.split(/\s+/)).filter((t) => t !== '');
+    if (!lin.length) throw new Error('Precios: pega una columna por activo y una fila por fecha, con los nombres arriba (opcional)');
+    let nombres = null, i0 = 0; const p0 = parte(lin[0]);
+    if (p0.some((t) => !isFinite(K.leeNum(t)))) { nombres = p0.map((t) => t.replace(/[$<>&]/g, '')); i0 = 1; }
+    const fl = lin.slice(i0).map((l, i) => { const v = parte(l).map(K.leeNum); if (v.some((x) => !isFinite(x))) throw new Error(`Precios, fila ${i + 1}: «${l}» no son números`); return v; });
+    const m = fl.length ? fl[0].length : 0;
+    if (m < 2) throw new Error('Precios: hacen falta al menos 2 columnas (2 activos)');
+    if (m > 6) throw new Error('Precios: como máximo 6 activos (columnas)');
+    fl.forEach((r, i) => { if (r.length !== m) throw new Error(`Precios, fila ${i + 1}: tiene ${r.length} números y la primera ${m}`); if (r.some((x) => !(x > 0))) throw new Error(`Precios, fila ${i + 1}: los precios deben ser mayores que 0`); });
+    if (nombres && nombres.length !== m) throw new Error(`Precios: la fila de nombres tiene ${nombres.length} palabras y hay ${m} columnas`);
+    if (fl.length < 4) throw new Error(`Precios: pega al menos 4 filas de precios (mejor 30 o más); hay ${fl.length}`);
+    if (!(k > 0)) throw new Error('Los periodos por año deben ser un número positivo');
+    const T = fl.length - 1, r = Array.from({ length: m }, (_, j) => Array.from({ length: T }, (_, t) => (tipo === 'log' ? Math.log(fl[t + 1][j] / fl[t][j]) : fl[t + 1][j] / fl[t][j] - 1)));
+    const med = (v) => v.reduce((a, b) => a + b, 0) / v.length, mr = r.map(med);
+    const cov = (a, b) => r[a].reduce((s, x, t) => s + (x - mr[a]) * (r[b][t] - mr[b]), 0) / (T - 1);
+    const sd = r.map((_, j) => Math.sqrt(cov(j, j)));
+    if (sd.some((x) => !(x > 0))) throw new Error('Precios: una columna no cambia nunca de valor, así que su volatilidad es 0');
+    const rho = r.map((_, a) => r.map((__, b) => (a === b ? 1 : Math.max(-1, Math.min(1, cov(a, b) / (sd[a] * sd[b]))))));
+    const nom = nombres || Array.from({ length: m }, (_, j) => `Activo ${j + 1}`), mu = mr.map((x) => x * k), sg = sd.map((x) => x * Math.sqrt(k));
+    const c = (x, d = 4) => x.toFixed(d).replace('.', ',');
+    return { nombres: nom, T, mu, sg, rho, mr, sd,
+      activos: nom.map((q, j) => `${q}; ${c(100 * mu[j])}; ${c(100 * sg[j])}`).join('\n'), corr: rho.map((f) => f.map((x) => c(x)).join(' ')).join('\n') };
+  }
+
   function resolver(sc) {
+    if (!K.vacio(sc.precios)) desdePrecios(sc.precios, K.leeNum(sc.periodos || '12'), sc.tipoR === 'log' ? 'log' : 'simple');
     const act = activos(sc.activos), n = act.length;
     if (n < 2) throw new Error('Escribe al menos 2 activos (uno por línea)');
     if (n > 6) throw new Error('Como máximo 6 activos');
@@ -213,6 +244,7 @@ const Markowitz = (() => {
     { clave: 'rho-menos-uno', nombre: 'Correlación −1: una cartera sin riesgo', sc: { activos: 'Activo X; 12; 20\nActivo Y; 6; 10', corr: '1 -1\n-1 1', rf: '2', ventas: 'no', objetivo: '9', mercado: '', grafico: 'frontera' } },
     { clave: 'rho-uno', nombre: 'Correlación +1: no hay diversificación', sc: { activos: 'Activo X; 12; 20\nActivo Y; 6; 10', corr: '1 1\n1 1', rf: '2', ventas: 'no', objetivo: '9', mercado: '', grafico: 'frontera' } },
     { clave: 'negativa', nombre: 'Correlación negativa: diversificar de verdad', sc: { activos: 'Oro; 5; 15\nBolsa; 9; 18', corr: '1 -0,5\n-0,5 1', rf: '1', ventas: 'no', objetivo: '', mercado: '', grafico: 'frontera' } },
+    { clave: 'precios', nombre: 'Desde precios: tres fondos con 13 cierres mensuales', sc: { precios: 'Bolsa Bonos Oro\n100 100 100\n103 100,4 99\n101 100,9 102\n106 101,1 104\n108 101,2 101\n105 101,8 103\n110 102,0 107\n113 102,3 105\n111 102,9 108\n115 103,0 112\n118 103,1 110\n116 103,8 113\n121 104,0 115', periodos: '12', tipoR: 'simple', activos: 'Bolsa; 19,6648; 9,9536\nBonos; 3,931; 0,7436\nOro; 14,3733; 8,3079', corr: '1 -0,8408 -0,18\n-0,8408 1 0,3437\n-0,18 0,3437 1', rf: '1', ventas: 'no', objetivo: '', mercado: '', grafico: 'frontera' } },
     { clave: 'capm', nombre: 'CAPM con pesos de mercado y la SML', sc: { activos: 'Alfa SA; 11; 22\nBeta SA; 8; 14\nGamma SA; 6; 9', corr: '1 0,6 0,3\n0,6 1 0,4\n0,3 0,4 1', rf: '2,5', ventas: 'si', objetivo: '', mercado: '50 30 20', grafico: 'sml' } },
   ];
 
@@ -224,6 +256,6 @@ const Markowitz = (() => {
   }, (sc) => sc.grafico === 'frontera' && !sc.mercado && sc.ventas === 'no' && !sc.activos.includes('-1'), (sc) => resolver(sc));
   const enunciado = (sc) => `Tienes ${sc.activos.split('\n').length} activos (nombre; rentabilidad esperada en %; volatilidad en %): ${sc.activos.split('\n').join(' · ')}, con la matriz de correlaciones de la tabla y un tipo sin riesgo del ${sc.rf} %. Sin ventas en corto, calcula la cartera de mínima varianza, la cartera tangente, su ratio de Sharpe y el riesgo mínimo para una rentabilidad del ${sc.objetivo} %.`;
 
-  return { azar, enunciado, resolver, ejemplos, f, modelo };
+  return { azar, enunciado, resolver, ejemplos, f, modelo, desdePrecios };
 })();
 if (typeof module !== 'undefined') module.exports = Markowitz;
