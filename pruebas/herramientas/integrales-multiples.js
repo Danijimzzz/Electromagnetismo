@@ -12,7 +12,7 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     const T = [
       ['rectangulo', 3, 2, true], ['parabola', 1 / 24, 1 / 6, true], ['cambio-orden', (Math.E - 1) / 2, 0.5, true],
       ['disco', 8 * Math.PI, 4 * Math.PI, true], ['corona', 14 / 3, 1.5 * Math.PI, true], ['gauss', Math.PI * (1 - 1 / Math.E), Math.PI, true], ['cardioide', 1.5 * Math.PI, 1.5 * Math.PI, true],
-      ['caja', 1 / 8, 1, true], ['tetraedro', 1 / 24, 1 / 6, true],
+      ['mejor-orden', (Math.E - 1) / 2, 0.5, false], ['dos-trozos', 5 / 12, 7 / 6, true], ['caja', 1 / 8, 1, true], ['tetraedro', 1 / 24, 1 / 6, true],
       ['cilindro', Math.PI, 2 * Math.PI, true], ['cono', Math.PI / 3, Math.PI / 3, true],
       ['esfera', (4 * Math.PI) / 5, (4 * Math.PI) / 3, true], ['hemisferio', Math.PI / 4, (2 * Math.PI) / 3, true],
     ];
@@ -20,6 +20,23 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
       const s = r(c);
       cerca(s.I, I, 1e-8, `${c}: integral`); cerca(s.medida, med, 1e-8, `${c}: área o volumen`);
       if (s.completo !== completo) mal(`IntegralesMultiples · ${c}: el desarrollo ${s.completo ? 'sale' : 'no sale'} entero a mano`);
+    }
+    {
+      // IM-1: qué orden tiene primitiva. e^(y²) en dy dx no sale; en dx dy sí, con los límites 0 ≤ y ≤ 1, 0 ≤ x ≤ y
+      const a = r('mejor-orden').alternativa;
+      if (!a || !a.mejor || !a.sc || a.sc.orden !== 'xy' || a.sc.a !== '0' || a.sc.b !== '1' || a.sc.g1 !== '0' || a.sc.g2 !== 'y') mal(`IntegralesMultiples · mejor-orden: ${JSON.stringify(a && a.sc)}`);
+      else cerca(C.resolver(a.sc).I, (Math.E - 1) / 2, 1e-8, 'mejor-orden: el orden sugerido da la misma integral');
+      if (!/Conviene cambiar/.test(r('mejor-orden').pasos.map((p) => p.t).join())) mal('IntegralesMultiples: no sugiere cambiar el orden de e^(y²)');
+      // el orden bueno se queda como está, y la región con dos trozos al cambiar suma lo mismo
+      const b = r('cambio-orden').alternativa; if (!b || b.mejor || !/orden elegido/.test(b.paso.t)) mal('IntegralesMultiples: cambio-orden debería quedarse con su orden');
+      const d = r('dos-trozos').alternativa; if (!d || d.bandas.length !== 2 || d.sc !== null) mal(`IntegralesMultiples · dos-trozos: ${d && d.bandas.length} bandas`);
+      else cerca(d.total, 5 / 12, 1e-8, 'dos-trozos: suma de las dos bandas');
+      // la inversa de x², √x, 2x + 1, e^x y ln x (límites del otro orden)
+      for (const [g1, v] of [['x^2', 'sqrt'], ['2x+1', 'lin'], ['e^x', 'ln'], ['x^3', 'cub']]) {
+        const sc = { modo: 'cart2', orden: 'yx', f: 'x', a: '0', b: '1', g1, g2: '9' }, al = C.resolver(sc).alternativa;
+        if (!al) { mal(`IntegralesMultiples: sin otro orden para y desde ${g1}`); continue; }
+        cerca(al.total, C.resolver(sc).I, 1e-6, `otro orden para y desde ${g1}`);
+      }
     }
     if (r('disco').exacto !== '8 π') mal(`IntegralesMultiples · el disco no sale exacto: ${r('disco').exacto}`);
     if (r('esfera').exacto !== '{4 π}/{5}') mal(`IntegralesMultiples · la esfera no sale exacta: ${r('esfera').exacto}`);

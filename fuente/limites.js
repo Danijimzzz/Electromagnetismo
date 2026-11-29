@@ -6,6 +6,23 @@
    (su carpeta). Al cambiar una herramienta para que haga algo de esto, hay que quitar la línea.
    ===================================================================== */
 const LIMITES = {
+  sistemas: [
+    'Con dos parámetros el sistema tiene que ser cuadrado (hasta 4 × 4) y |A| no puede ser 0 para todos los valores. Solo se factorizan |A| en factores de a, de b, de la forma a = αb + β y lo que queda; si un factor da una curva (como ab = 2) se comprueba el rango en un punto racional de ella, y las raíces que no son racionales no se sustituyen.',
+    'El dibujo de los planos es para sistemas de tres incógnitas con coeficientes reales y sin letras.'
+  ],
+  matrices: [
+    'Con un parámetro k, los valores propios se dan hasta 4 × 4 y solo cuando el polinomio característico se parte en factores de primer grado y de segundo grado: con un factor de grado 3 o más, hay que darle un valor a k. No se calculan los vectores propios en función de k.'
+  ],
+  complejos: [
+    'Las funciones de variable compleja dan el valor principal (con las demás ramas dichas en el desarrollo); los ángulos son siempre radianes, y la función se calcula con decimales, sin forma exacta.'
+  ],
+  graficador: [
+    'Una función a trozos tiene que ser toda la función, como si(x<0, 0, x) o si(x<0, -1, si(x<2, x, 2)); las condiciones comparan x con números, se unen con «y» y no admiten «o». De ella no se sacan asíntotas ni puntos de inflexión, y los cortes y extremos se buscan numéricamente dentro de la ventana.'
+  ],
+  'integrales-multiples': [
+    'El otro orden de integración solo se propone en la integral doble en cartesianas, cuando los límites son lineales, potencias, exponenciales o logaritmos que se pueden despejar; si no se puede escribir, no se sugiere.',
+    'El desarrollo a mano usa las reglas de integración de la herramienta: si no hay primitiva con ellas la integral sigue en numérico, aunque tenga primitiva con otros métodos.'
+  ],
   organica: [
     'Moléculas de C, H, N, O, F, S, Cl, Br e I con cadenas y, como mucho, un anillo (cicloalcanos, cicloalquenos o benceno), escritas en SMILES; la fórmula semidesarrollada es solo para cadenas. Dos o más anillos (bicíclicos, naftaleno, bifenilo), los heterociclos y otros elementos se rechazan o no se nombran, con un aviso.',
     'En un anillo con dos o más sustituyentes el cis/trans se saca de @ y @@ del SMILES (con centros en los dos), no de un dibujo; los grupos «-ilideno» (doble enlace entre el anillo y una cadena) todavía no se nombran.',

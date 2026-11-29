@@ -12,6 +12,27 @@
 const Version = (() => {
   const registros = {
     web: [
+      { v: '1.32', fecha: '2026-11-29', titulo: 'Matemáticas: parámetros, planos y funciones a trozos', subtitulo: 'Sistemas con dos parámetros y sus planos, valores propios con k, funciones complejas, gráficas a trozos, el mejor orden de integración y el espectro bilateral de Fourier.', secciones: [
+        { icono: '∑', titulo: 'Álgebra', puntos: [
+          '#matematicas/sistemas',
+          '**Sistemas:** discusión con dos parámetros (a y b), con cada recta, relación o curva que anula el determinante, y dibujo de los planos de un sistema 3 × 3, que se gira arrastrando.',
+          '#matematicas/matrices',
+          '**Matrices:** valores propios según un parámetro k, con la fórmula si queda un segundo grado, los valores de k en los que coinciden y si sigue siendo diagonalizable.',
+          '#matematicas/complejos',
+          '**Complejos:** sen, cos, tg, senh, cosh, tgh y sus inversas con z complejo, con la fórmula y las demás ramas.',
+        ] },
+        { icono: 'f(x)', titulo: 'Funciones e integrales', puntos: [
+          '#matematicas/graficador',
+          '**Graficador:** funciones a trozos con si(x<0, 0, x): cada tramo con su color, extremos abiertos o cerrados y el estudio de los saltos.',
+          '#matematicas/integrales-multiples',
+          '**Integrales múltiples:** dice qué orden de integración tiene primitiva, escribe la región con el otro orden (también en dos trozos) y permite cambiar con un botón.',
+          '#matematicas/fourier',
+          '**Fourier:** espectro bilateral con |cₙ| y fase, y la tabla de cₙ con su módulo y su ángulo.',
+        ] },
+        { icono: '🌍', titulo: 'Idiomas', puntos: [
+          'Todo lo nuevo sale también en **inglés, francés y alemán**.',
+        ] },
+      ] },
       { v: '1.31', fecha: '2026-11-29', titulo: 'Más Física: rozamiento en rizos, potenciales, rebotes y sólidos nuevos', subtitulo: 'Cuántas vueltas da un rizo o un péndulo con rozamiento, la curva de energía potencial, planos inclinados y rebotes, choques con radios y ejes de giro girados.', secciones: [
         { icono: '🔭', titulo: 'Física general', puntos: [
           '#fisica/trabajo-y-energia',
@@ -949,6 +970,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-11-02', cambios: ['Primera versión: estado estacionario, regla de oro, velocidad de convergencia y semivida, y trayectoria del capital desde el valor inicial en el modelo de Solow con función Cobb-Douglas, con el diagrama de Solow, la tabla año a año y el desarrollo paso a paso.'] },
     ],
     'integrales-multiples': [
+      { v: '0.2', fecha: '2026-11-29', cambios: ['Dice qué orden de integración tiene primitiva y escribe la región con el otro orden, en una o varias bandas, con un botón para cambiar.'] },
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: integrales dobles (en cartesianas, con dy dx o dx dy, y en polares) y triples (en cartesianas, cilíndricas y esféricas) sobre la región que escribas con sus límites, de fuera adentro. Dibuja la región o el sólido en perspectiva, que se gira arrastrando; escribe el cambio de variables con su jacobiano, el integrando transformado y cada integral iterada de dentro afuera con su primitiva (y la numérica si alguna no sale), y da el valor exacto, el área o volumen de la región y el valor medio. Con 13 ejemplos de clase, modo práctica y enlace para compartir.'] },
     ],
     formulacion: [
@@ -1110,6 +1132,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-10-28', cambios: ['Primera versión: la incertidumbre de una magnitud calculada con las derivadas parciales (suma cuadrática o cota lineal), el error relativo, lo que pesa cada medida y el resultado redondeado como en el laboratorio; también el error de una serie de medidas repetidas.'] },
     ],
     graficador: [
+      { v: '0.3', fecha: '2026-11-29', cambios: ['Funciones a trozos con si(condición, a, b), también anidadas: cada tramo de un color, extremos abiertos o cerrados, saltos en la gráfica y estudio de la continuidad en los puntos de cambio.'] },
       { v: '0.2', fecha: '2026-11-08', cambios: ['Estudio completo de funciones con valor absoluto, y descarga de la gráfica en PNG con sus datos.'] },
       { v: '0.1', fecha: '2026-10-28', cambios: ['Primera versión: dibuja hasta tres funciones a la vez, se mueve arrastrando y se acerca con la rueda o los botones, y da el dominio, los cortes con los ejes, las asíntotas, los máximos y mínimos y la inflexión de f, los cortes entre las curvas y una tabla de valores, con el desarrollo.'] },
     ],
@@ -1279,6 +1302,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-10-23', cambios: ['Primera versión: coeficiente de autoinducción de solenoides (con núcleo), toroides de sección rectangular y circular, cables coaxiales y líneas bifilares, con el desarrollo desde la ley de Ampère.', 'Inducción mutua entre dos solenoides, dos espiras, un hilo y una espira, y una bobina sobre un toroide, o a partir de L₁, L₂ y k, con el coeficiente de acoplamiento.', 'Flujo, energía magnética y fem inducida si das la corriente o cómo cambia.', 'Circuito RL al cerrar el interruptor o al quitar la fuente: constante de tiempo, corriente y tensión en la bobina en cualquier instante y su gráfica.'] },
     ],
     matrices: [
+      { v: '0.4', fecha: '2026-11-29', cambios: ['Valores propios con un parámetro k: factores λ = αk + β, fórmula con √Δ(k), cuándo son reales, cuándo coinciden y si sigue siendo diagonalizable.'] },
       { v: '0.3', fecha: '2026-11-10', cambios: ['Núcleo, imagen y subespacios: bases, dimensión y ecuaciones paramétricas e implícitas desde la escalonada reducida, con el teorema del rango.', 'Vectores propios de los valores no racionales: numéricos con cuatro cifras y, en 2 × 2, también con radicales.', 'Las casillas aceptan cuentas que den una fracción exacta, como sqrt(4), e^(iπ) o cos(π), y enseñan el valor leído.', 'Arreglo: con números enormes en la matriz, los valores propios ya no dejan la página colgada, y una letra en las casillas de Jordan o de la diagonalización ortogonal avisa en vez de fallar.'] },
       { v: '0.2', fecha: '2026-10-25', cambios: ['Matrices con un parámetro (k, a, m…): el determinante y el rango discutidos según su valor, y la inversa cuando existe.', 'Ecuaciones matriciales AX = B, XA = B y AX + B = C, paso a paso.', 'Aⁿ por diagonalización (P·Dⁿ·P⁻¹), también para potencias grandes.', 'Nuevas operaciones: matriz adjunta y de cofactores, descomposición LU, diagonalización ortogonal de matrices simétricas y forma de Jordan en 2×2 y 3×3.', 'Comparte el ejercicio con un enlace (lleva los datos), cópialo como texto o en LaTeX para tus apuntes, o imprímelo o guárdalo en PDF solo con los resultados y el desarrollo.'] },
       { v: '0.1.1', fecha: '2026-10-24', cambios: ['Las fórmulas de la teoría se ven como en los libros: fracciones, raíces, exponentes y subíndices de verdad.'] },
@@ -1330,6 +1354,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-10-24', cambios: ['Primera versión: ecuaciones de primer orden y′ = f(x, y) con el campo de pendientes, el método de Euler (con su tabla) y RK4, y la solución exacta cuando es lineal con coeficiente constante.', 'Ecuaciones lineales de segundo orden con coeficientes constantes: ecuación característica, solución homogénea, particular por coeficientes indeterminados (también con resonancia) y constantes por las condiciones iniciales.', 'Sistemas x′ = f(x, y), y′ = g(x, y): puntos críticos con su tipo (silla, nodo, foco o centro) por los autovalores del jacobiano, solución exacta si es lineal y diagrama de fases con trayectorias.', 'Gráfica animada; tocándola se cambia el punto inicial.'] },
     ],
     fourier: [
+      { v: '0.4', fecha: '2026-11-29', cambios: ['Espectro bilateral de amplitud y fase (n de −N a N) y tabla de los cₙ con módulo y ángulo; la descarga incluye la parte real e imaginaria.'] },
       { v: '0.3', fecha: '2026-11-29', cambios: ['Gráfica del espectro de fase de cada armónico, con descarga.'] },
       { v: '0.2', fecha: '2026-10-25', cambios: ['Arreglo: avisa si la función no es integrable (1/x en [−1, 1]) en vez de dar coeficientes sin sentido.', 'Arreglo: en el móvil las fórmulas largas ya no se salen de la pantalla.', 'Término general en más casos: eˣ, |sen x| o funciones trapezoidales.', 'Los huecos entre tramos se rellenan con 0.', 'Forma compleja (cₙ) y forma amplitud-fase, con el espectro de fase.', 'Suma de series numéricas con Parseval o con un punto (Σ 1/n² = π²/6).', 'Comparte el ejercicio con un enlace (lleva los datos), cópialo como texto o en LaTeX para tus apuntes, o imprímelo o guárdalo en PDF solo con los resultados y el desarrollo.', 'Aviso junto a los datos: ln es el logaritmo neperiano y log, el decimal.'] },
       { v: '0.1', fecha: '2026-10-24', cambios: ['Primera versión: serie de Fourier de una función periódica dada hasta en cuatro tramos (1, x, x^2, |x|, sen x…), o desarrollo en senos o en cosenos de una función en [0, L].', 'Coeficientes a₀, aₙ y bₙ exactos (con π) y su término general cuando siguen una ley, como 2(1 − (−1)ⁿ)/(nπ), con la paridad de la función.', 'Convergencia en los saltos (a la media de los límites laterales), suma parcial en un punto e igualdad de Parseval.', 'Gráfica de la función y de la suma parcial, que se puede ver sumando armónicos uno a uno, y el espectro de amplitudes.'] },
@@ -1341,11 +1366,13 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-10-24', cambios: ['Primera versión: polinomio de Taylor o de Maclaurin de cualquier grado hasta 15 de una función escrita como en papel (e^x, sen x, ln(1+x), √x, arctg x…) en un punto que puede llevar π, con cada derivada, su valor exacto y los coeficientes.', 'Aproximación de f(x₀) con el error cometido y la cota del resto de Lagrange.', 'Reconoce los desarrollos conocidos (e^x, sen x, cos x, ln(1+x), la serie geométrica, arctg x y la binómica) y da su término general y dónde convergen.', 'Gráfica de la función con los polinomios de cada grado, que se pueden recorrer o ver acercarse uno tras otro.'] },
     ],
     complejos: [
+      { v: '0.4', fecha: '2026-11-29', cambios: ['Funciones de variable compleja: sen, cos, tg, senh, cosh, tgh, arcsen, arccos y arctg, con su fórmula y las otras ramas.'] },
       { v: '0.3', fecha: '2026-11-10', cambios: ['Entrada flexible: además de las cuatro formas de siempre, se puede escribir cualquier cuenta, como sqrt(-4), e^(iπ) + 1, i^i o (2 + 3i)/(1 − i); se calcula y se enseña el valor leído.'] },
       { v: '0.2', fecha: '2026-10-25', cambios: ['Arreglo: ya entiende raíces en forma binómica, como 1 + √3 i.', 'Arreglo: la exponencial sale como e^{−iπ/2}, la trigonométrica con paréntesis y la polar con el módulo exacto (5√2).', 'Logaritmo complejo, eᶻ y potencias con exponente fraccionario o complejo (z^{1/2}, iⁱ).', 'Ecuaciones polinómicas de grado 3 y 4, y zⁿ = w directamente.', 'Regiones del plano dibujadas: |z − 1| < 2, Re z > 0, arg z entre dos ángulos…', 'Comparte el ejercicio con un enlace (lleva los datos), cópialo como texto o en LaTeX para tus apuntes, o imprímelo o guárdalo en PDF solo con los resultados y el desarrollo.'] },
       { v: '0.1', fecha: '2026-10-24', cambios: ['Primera versión: escribe un complejo en forma binómica, polar, trigonométrica o exponencial y obtén las otras, con el módulo exacto y el argumento en su cuadrante.', 'Suma, resta, producto y cociente con fracciones exactas, potencias con De Moivre, raíces n-ésimas y ecuaciones de segundo grado.', 'Plano complejo con los afijos, el paralelogramo de la suma y el polígono de las raíces.'] },
     ],
     sistemas: [
+      { v: '0.4', fecha: '2026-11-29', cambios: ['Discusión con dos parámetros (a y b): |A| factorizado y cada recta, relación o curva que lo anula, con el sistema sustituido en cada caso.', 'Interpretación geométrica en 3 × 3: los planos recortados por una caja, con el punto o la recta de la solución, que se giran arrastrando.'] },
       { v: '0.3', fecha: '2026-10-25', cambios: ['Discusión de un sistema según un parámetro (Rouché): los valores especiales de k con SCD, SCI o SI en cada caso.', 'Las ecuaciones se pueden escribir como texto, «2x + y − z = 8», además de con la rejilla de coeficientes.', 'Interpretación geométrica: las rectas en el plano o los planos en el espacio, y cómo se cortan.', 'Sistemas incompatibles con más ecuaciones que incógnitas: solución por mínimos cuadrados.', 'Comparte el ejercicio con un enlace (lleva los datos), cópialo como texto o en LaTeX para tus apuntes, o imprímelo o guárdalo en PDF solo con los resultados y el desarrollo.'] },
       { v: '0.2', fecha: '2026-10-24', cambios: ['Métodos de reducción, igualación y sustitución para sistemas de 2 o 3 ecuaciones con solución única, con cada ecuación numerada y cada paso explicado.'] },
       { v: '0.1.1', fecha: '2026-10-24', cambios: ['Las fórmulas de la teoría se ven como en los libros: fracciones, raíces, exponentes y subíndices de verdad.'] },

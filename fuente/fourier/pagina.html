@@ -44,8 +44,9 @@
       <canvas id="grafica" aria-label="Gráfica de la función periódica y de la suma parcial de su serie de Fourier"></canvas>
       <div class="masc"><label for="armonicos">Armónicos sumados: <b id="vk">1</b></label><input type="range" id="armonicos" min="1" max="10" step="1" value="10"><button class="btn" id="animar" type="button">▶ Sumar armónicos</button></div>
       <p class="nota" id="leyenda"></p>
+      <div class="masc"><label for="esp-modo">Espectro</label><select id="esp-modo" class="in"><option value="uni">Unilateral: Aₙ, n ≥ 0</option><option value="bi">Bilateral: |cₙ|, n de −N a N</option></select></div>
       <canvas id="espectro" aria-label="Espectro: amplitud de cada armónico"></canvas>
-      <p class="nota">Espectro: la amplitud de cada armónico, √(aₙ² + bₙ²); la barra 0 es el valor medio a₀/2.</p>
+      <p class="nota">Espectro: la amplitud de cada armónico, √(aₙ² + bₙ²); la barra 0 es el valor medio a₀/2. En el bilateral cada barra es |cₙ| = Aₙ/2 y sale simétrico, porque c₋ₙ es el conjugado de cₙ.</p>
       <canvas id="fase" aria-label="Espectro de fase: ángulo de cada armónico"></canvas>
       <p class="nota">Fase: el ángulo φₙ de cada armónico, con f ∼ a₀/2 + Σ Aₙ cos(n ω₀ x + φₙ); es el argumento de cₙ en la forma compleja. Solo se dibujan los armónicos con amplitud no nula.</p></div>
     <div class="card pasos"><h2>Desarrollo</h2><ol id="pasos"></ol></div>
@@ -72,7 +73,7 @@
   <h2>Forma compleja y forma amplitud-fase</h2>
   <p class="m">Con $e^{iθ} = cos θ + i sen θ$ la serie se escribe con exponenciales, que es como se usa en señales:</p>
   <p class="f m">$f(x) ∼ Σ_{n=−∞}^{∞} c_n e^{i n ω_0 x}$, &ensp; $c_n = {1}/{T} ∫_T f(x) e^{−i n ω_0 x} dx = {a_n − i b_n}/{2}$</p>
-  <p class="m">y $c_{−n}$ es el conjugado de $c_n$ cuando f es real. Juntando el seno y el coseno de cada armónico también queda $f(x) ∼ {a_0}/{2} + Σ A_n cos(n ω_0 x + φ_n)$, con amplitud $A_n = √(a_n^2 + b_n^2) = 2|c_n|$ y fase $φ_n$: las $A_n$ son las barras del espectro.</p>
+  <p class="m">y $c_{−n}$ es el conjugado de $c_n$ cuando f es real: el espectro bilateral de amplitud $|c_n|$ es simétrico y el de fase es impar ($φ_{−n} = −φ_n$). Juntando el seno y el coseno de cada armónico también queda $f(x) ∼ {a_0}/{2} + Σ A_n cos(n ω_0 x + φ_n)$, con amplitud $A_n = √(a_n^2 + b_n^2) = 2|c_n|$ y fase $φ_n$: las $A_n$ son las barras del espectro.</p>
   <h2>Términos generales menos sencillos</h2>
   <p class="m">No siempre sale $1/n$ o $1/n^2$: con $|sen x|$ el denominador es $n^2 − 1$ y la fórmula vale desde n = 2 (el primer coeficiente se calcula aparte), con $e^x$ aparecen $n^2 + 1$ y senh π, y en una onda trapezoidal sale $sen(nπ/2)$, que va 1, 0, −1, 0… Si los tramos dejan un hueco, ahí se toma f = 0.</p>
 </section>

@@ -23,6 +23,20 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     const ec = r('ecuacion'); cz(ec.z1, 1, 2, 'z² − 2z + 5 = 0 (z₁)'); cz(ec.z2, 1, -2, 'z² − 2z + 5 = 0 (z₂)');
     const eq = r('ecuacion-compleja'); for (const z of [eq.z1, eq.z2]) { const z2 = { re: z.re * z.re - z.im * z.im, im: 2 * z.re * z.im }; cz({ re: z2.re + 3 * z.im - 3, im: z2.im - 3 * z.re + 1 }, 0, 0, 'la solución cumple la ecuación compleja'); }
     cz(r('exponencial').z, 1, Math.sqrt(3), '2e^(iπ/3)');
+    {
+      // funciones de variable compleja: valores conocidos (Wolfram) y las identidades sen² + cos² = 1, ch² − sh² = 1 y la ida y vuelta con las inversas
+      const F = (fn, z1) => ComplejosC.resolver({ op: 'funcion', fn, z1, unidad: 'radianes' }).z;
+      const cz4 = (z, a, b, m) => { if (Math.abs(z.re - a) > 1e-4 || Math.abs(z.im - b) > 1e-4) mal(`Complejos · ${m}: (${z.re}, ${z.im}), se esperaba (${a}, ${b})`); };
+      cz4(r('seno').z, 1.29846, 0.63496, 'sen(1 + i)'); cz4(F('cos', '1+i'), 0.83373, -0.98890, 'cos(1 + i)'); cz4(F('senh', '1+i'), 0.63496, 1.29846, 'senh(1 + i)');
+      cz4(F('tan', '1+i'), 0.27175, 1.08392, 'tg(1 + i)'); cz4(F('arcsen', '2'), Math.PI / 2, -1.31696, 'arcsen 2'); cz4(F('arccos', '2'), 0, 1.31696, 'arccos 2'); cz4(F('arctan', '1+2i'), 1.33897, 0.40236, 'arctg(1 + 2i)');
+      for (const z of ['0.3+0.7i', '-1.2+0.4i', '2-3i']) {
+        const s = F('sen', z), c = F('cos', z), s2 = { re: s.re * s.re - s.im * s.im + c.re * c.re - c.im * c.im, im: 2 * s.re * s.im + 2 * c.re * c.im };
+        cz4(s2, 1, 0, `sen² + cos² en ${z}`);
+        const sh = F('senh', z), ch = F('cosh', z); cz4({ re: ch.re * ch.re - ch.im * ch.im - sh.re * sh.re + sh.im * sh.im, im: 2 * ch.re * ch.im - 2 * sh.re * sh.im }, 1, 0, `cosh² − senh² en ${z}`);
+        const w = F('arcsen', z), txt = `${w.re}+${w.im}i`, v = F('sen', txt); cz4(v, ComplejosC.leeZ(z, 'radianes', 'z').z.re, ComplejosC.leeZ(z, 'radianes', 'z').z.im, `sen(arcsen ${z})`);
+      }
+      let ok = false; try { F('tan', '1.5707963267948966'); } catch (e) { ok = /no existe/.test(e.message); } if (!ok) mal('Complejos: tg(π/2) debería dar error');
+    }
     cz(ComplejosC.leeZ('2(cos 60° + i sen 60°)', 'grados', 'z').z, 1, Math.sqrt(3), 'forma trigonométrica'); cz(ComplejosC.leeZ('√2_45', 'grados', 'z').z, 1, 1, 'polar √2_45'); cz(ComplejosC.leeZ('2∠π/2', 'grados', 'z').z, 0, 2, 'polar con π');
     for (const [sc, q] of [[{ op: 'formas', z1: 'hola' }, 'un texto'], [{ op: 'cociente', z1: '1', z2: '0' }, 'dividir entre 0'], [{ op: 'raices', z1: '8', n: '1' }, 'raíz de índice 1'], [{ op: 'ecuacion', a: '0', b: '1', c: '1' }, 'a = 0'], [{ op: 'formas', z1: '2(cos 30° + i sen 60°)' }, 'ángulos distintos en la trigonométrica'], [{ op: 'formas', z1: '-2∠30°' }, 'módulo negativo']]) {
       let ok = false; try { ComplejosC.resolver(sc); } catch (e) { ok = true; }

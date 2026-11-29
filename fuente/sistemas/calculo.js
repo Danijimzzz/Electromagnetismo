@@ -11,6 +11,7 @@ const Sistemas = (() => {
   const CLASICOS = { reduccion: 'reducción', igualacion: 'igualación', sustitucion: 'sustitución' };
   const PARAMS = ['λ', 'μ', 'ν', 'α', 'β', 'γ', 'δ'];
   const P_ = typeof Parametro !== 'undefined' ? Parametro : typeof require !== 'undefined' ? require('../matematicas/parametro.js') : null;
+  const P2 = typeof Parametro2 !== 'undefined' ? Parametro2 : typeof require !== 'undefined' ? require('../matematicas/parametro2.js') : null;
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // nombres propios («I1, I2» → I₁, I₂) o x, y, z, t; con más de cuatro, x₁ … xₙ
   function nombres(n, propios) {
@@ -122,13 +123,15 @@ const Sistemas = (() => {
   function resolver(sc) {
     const m = sc.M.length, n = sc.M[0].length - 1;
     if (n < 1) throw new Error('Hace falta al menos una incógnita');
+    const letras = P2 ? P2.letrasDe(sc.M.flat()) : [];
+    if (letras.length === 2) return resolverParam2(sc, letras);
     const letra = P_ ? P_.letraDe(sc.M.flat()) : null;
     if (letra) return resolverParam(sc, letra);
     return resolverNum(A_.leerMatriz(sc.M), sc);
   }
   function resolverNum(M, sc, evita = null) {
     const m = M.length, n = M[0].length - 1;
-    const PARAM = PARAMS.filter((p) => p !== evita);
+    const PARAM = PARAMS.filter((p) => ![].concat(evita ?? []).includes(p));
     const A = M.map((f) => f.slice(0, n)), vars = nombres(n, sc.vars);
     const metodo = METODOS.some(([k]) => k === sc.metodo) ? sc.metodo : 'gauss';
     const pasos = [{ t: 'Sistema', html: sistemaHtml(M, vars) }, { t: 'Matriz ampliada A* = [A | b]', html: matHtml(M, { barra: n }) }];
@@ -242,8 +245,10 @@ const Sistemas = (() => {
   }
 
   /* ---------- Con un parámetro ---------- */
-  function resolverParam(sc, letra) {
-    const M = P_.leeMatriz(sc.M, letra), m = M.length, n = M[0].length - 1, A = M.map((f) => f.slice(0, n));
+  function resolverParam(sc, letra) { return discuteUni(P_.leeMatriz(sc.M, letra), letra, sc, []); }
+  // la discusión según una letra de un sistema ya leído; «otras» son letras que no se pueden usar como nombre de parámetro libre
+  function discuteUni(M, letra, sc, otras) {
+    const m = M.length, n = M[0].length - 1, A = M.map((f) => f.slice(0, n));
     const vars = nombres(n, sc.vars), mh = (X, o) => P_.matHtml(X, letra, o), fh = (q) => P_.factorHtml(q, letra), vh = P_.raizHtml;
     const pasos = [{ t: `Sistema con el parámetro ${letra}`, html: `A* = [A | b] = ${mh(M, { barra: n })}` }];
     const unicas = (rs) => rs.filter((r, i, xs) => !xs.slice(0, i).some((q) => Math.abs(q.num - r.num) < 1e-9));
@@ -271,7 +276,7 @@ const Sistemas = (() => {
     // cada valor especial: se sustituye y se resuelve
     const casos = rs.map((r) => {
       if (r.exacta) {
-        const S = resolverNum(P_.evaluaM(M, r.valor), sc, letra);
+        const S = resolverNum(P_.evaluaM(M, r.valor), sc, [letra, ...otras]);
         return { r, tipo: S.tipo, txt: S.descripcion, sol: S.tipo === 'SI' ? '' : S.res };
       }
       const ra = P_.rangoF(A, r.num), rm = P_.rangoF(M, r.num), t = ra < rm ? 'SI' : ra === n ? 'SCD' : 'SCI';
@@ -282,6 +287,84 @@ const Sistemas = (() => {
     const res = [linea(casos.length ? `Si ${letra} ≠ ${rs.map(vh).join(', ')}` : `Para todo ${letra}`, generico.txt, generico.sol), ...casos.map((c) => linea(`Si ${letra} = ${vh(c.r)}`, c.txt, c.sol))].join('<br>');
     pasos.push({ t: 'Discusión', html: res });
     return { tipo: 'PARAM', letra, n, m, vars, pasos, res, descripcion: `discutido según el valor de ${letra}`, casos: [{ valor: null, tipo: generico.tipo }, ...casos.map((c) => ({ valor: c.r.num, tipo: c.tipo }))] };
+  }
+
+  /* ---------- Con dos parámetros ---------- */
+  // |A| factorizado (factores solo en a, solo en b, lineales a = αb + β y el resto): cada factor que se anula es un caso
+  function resolverParam2(sc, [la, lb]) {
+    const M = P2.leeMatriz(sc.M, la, lb), m = M.length, n = M[0].length - 1;
+    if (m !== n) throw new Error(`Con dos parámetros el sistema tiene que tener tantas ecuaciones como incógnitas (hay ${m} ecuaciones y ${n} incógnitas)`);
+    if (n > 4) throw new Error('Con dos parámetros se discuten sistemas de hasta 4 × 4');
+    const A = M.map((f) => f.slice(0, n)), col = M.map((f) => f[n]), vars = nombres(n, sc.vars), H = (p) => P2.html(p, la, lb), vh = P_.raizHtml;
+    const pasos = [{ t: `Sistema con los parámetros ${la} y ${lb}`, html: `A* = [A | b] = ${P2.matHtml(M, la, lb, { barra: n })}` }];
+    const D = P2.det(A);
+    if (P2.nulo(D)) throw new Error(`|A| = 0 para todos los valores de ${la} y ${lb}: con dos parámetros solo se discute si el determinante no es idénticamente nulo`);
+    const F = P2.factoriza(D), grupos = P2.agrupa(F.fs, la, lb);
+    // un −1 delante pasa al numerador (de las fracciones)
+    const menos = esUno(neg(F.k)), kh = esUno(F.k) || menos ? '' : A_.htmlP(F.k), prod = (gs) => P2.productoHtml(gs.map((g) => ({ f: g.f, e: g.e })), la, lb);
+    pasos.push({ t: 'Determinante de la matriz de coeficientes', html: `|A| = ${P2.matHtml(A, la, lb, { det: true })} = ${H(D)}${grupos.length ? ` = <b>${kh}${prod(grupos)}</b>` : ''}` });
+    const unicas = (rs) => rs.filter((r, i, xs) => !xs.slice(0, i).some((q) => Math.abs(q.num - r.num) < 1e-9));
+    // cada factor: los valores (o la relación) que anulan |A|
+    const casos = [], desig = [], listado = [];
+    const sub = (Mu, letra, otra) => {
+      if (Mu.some((f) => f.some((q) => !P_.constante(q)))) return discuteUni(Mu, letra, sc, [otra]).res.replace(/<br>/g, '<br>&emsp;');
+      const S = resolverNum(P_.evaluaM(Mu, c0), sc, [la, lb]);
+      return `<b>${S.descripcion}</b>${S.tipo === 'SI' ? '' : ` &nbsp;(${S.res})`}`;
+    };
+    const punto = (f) => {
+      const pts = [];
+      for (const t of [0, 1, -1, 2, -2, 3, -3].map(A_.ent)) {
+        const q = P2.sustY(f.p, P_.cte(t));
+        if (P_.nulo(q)) continue;
+        for (const x of A_.raices(q.slice().reverse()).exactas) if (A_.esReal(x.valor)) { pts.push([x.valor, t]); if (pts.length >= 2) return pts; }
+      }
+      return pts;
+    };
+    for (const g of grupos) {
+      const f = g.f;
+      if (f.eje === 'x' || f.eje === 'y') {
+        const letra = f.eje === 'x' ? la : lb, otra = f.eje === 'x' ? lb : la, rs = unicas(P_.raices(f.u));
+        if (!rs.length) continue;
+        desig.push(`${letra} ≠ ${rs.map(vh).join(', ')}`); listado.push(`${letra} = ${rs.map(vh).join(' o ')}`);
+        for (const r of rs) {
+          if (!r.exacta) { casos.push(`Si ${letra} = ${vh(r)}: este valor no es racional; dale ese valor a ${letra} para estudiarlo.`); continue; }
+          const Mu = f.eje === 'x' ? P2.fijaX(M, P_.cte(r.valor)) : P2.fijaY(M, P_.cte(r.valor));
+          casos.push(`Si ${letra} = ${vh(r)}:<br>&emsp;${sub(Mu, otra, letra)}`);
+        }
+      } else if (f.eje === 'lin') {
+        const rel = P2.html(P2.deY([f.be, f.al]), la, lb);
+        desig.push(`${la} ≠ ${rel}`); listado.push(`${la} = ${rel}`);
+        casos.push(`Si ${la} = ${rel}:<br>&emsp;${sub(P2.fijaX(M, [f.be, f.al]), lb, la)}`);
+      } else {
+        desig.push(`${H(f.p)} ≠ 0`); listado.push(`${H(f.p)} = 0`);
+        const ceroEn = (q, a0, b0) => esCero(P_.pval(P2.sustY(q, P_.cte(b0)), a0));
+        const pts = punto(f).filter(([a0, b0]) => !grupos.some((g2) => g2 !== g && ceroEn(g2.f.p, a0, b0))).map(([a0, b0]) => {
+          const Mv = M.map((r) => r.map((q) => P_.pval(P2.sustY(q, P_.cte(b0)), a0))), S = resolverNum(Mv, sc, [la, lb]);
+          return { a0, b0, tipo: S.tipo, txt: S.descripcion };
+        });
+        const iguales = pts.length && pts.every((q) => q.tipo === pts[0].tipo);
+        casos.push(`Si ${H(f.p)} = 0 (salvo los puntos ya tratados):<br>&emsp;${!pts.length ? 'no se ha encontrado un punto sencillo de la curva para comprobarlo; dale valores a las dos letras' : iguales ? `<b>${pts[0].txt}</b> &nbsp;(comprobado en ${pts.map((q) => `${la} = ${html(q.a0)}, ${lb} = ${html(q.b0)}`).join(' y ')})` : 'depende del punto de la curva; dale valores a las dos letras'}`);
+      }
+    }
+    if (listado.length) pasos.push({ t: '¿Cuándo se anula |A|?', html: `|A| = 0 ⇔ ${listado.join(' &nbsp;o&nbsp; ')}. Para cada caso se sustituye en el sistema y se discute lo que queda.` });
+    // caso general: Cramer, quitando los factores comunes de |A_j| y |A|
+    const sols = vars.map((v, j) => {
+      let N = P2.det(P2.cambiaColumna(A, j, col));
+      if (P2.nulo(N)) return `${v} = 0`;
+      if (menos) N = P2.pneg(N);
+      const den = grupos.map((g) => ({ f: g.f, e: g.e }));
+      for (const d of den) while (d.e > 0) { const q = P2.entre(N, d.f); if (!q) break; N = q; d.e--; }
+      const FN = P2.factoriza(N), solo = !FN.fs.length || (FN.fs.length === 1 && FN.fs[0].eje === 'resto');
+      const num = solo ? H(N) : `${esUno(FN.k) ? '' : esUno(neg(FN.k)) ? '−' : A_.htmlP(FN.k)}${P2.productoHtml(FN.fs.map((f) => ({ f, e: 1 })), la, lb)}`;
+      const dn = `${kh}${prod(den.filter((d) => d.e > 0))}`;
+      return `${v} = ${dn && dn !== '1' ? `<span class="fr"><span>${num}</span><span>${dn}</span></span>` : num}`;
+    });
+    const general = { txt: 'compatible determinado', sol: sols.join(', &nbsp;') };
+    pasos.push({ t: 'Caso general (|A| ≠ 0)', html: `rang(A) = rang(A*) = ${n} = número de incógnitas: <b>compatible determinado</b>. Por Cramer, x<sub>i</sub> = |A<sub>i</sub>| / |A|:<br>${sols.join('<br>')}` });
+    if (casos.length) pasos.push({ t: 'Los casos especiales', html: casos.join('<br>') });
+    const res = [`${desig.length ? `Si ${desig.join(' y ')}` : 'Para todos los valores'}: <b>${general.txt}</b> &nbsp;(${general.sol})`, ...casos].join('<br>');
+    pasos.push({ t: 'Discusión', html: res });
+    return { tipo: 'PARAM', letra: la, letras: [la, lb], n, m, vars, pasos, res, descripcion: `discutido según los valores de ${la} y ${lb}`, casos: [{ valor: null, tipo: 'SCD' }] };
   }
 
   /* ---------- Escribir las ecuaciones como texto ---------- */
@@ -334,6 +417,7 @@ const Sistemas = (() => {
   const S = (...filas) => filas.map((f) => f.split(' '));
   const ejemplos = [
     { clave: 'parametro', nombre: 'Discutir según el parámetro k', sc: { metodo: 'gauss', M: S('1 1 k 1', '1 k 1 1', 'k 1 1 1') } },
+    { clave: 'parametros2', nombre: 'Discutir según a y b (dos parámetros)', sc: { metodo: 'gauss', M: S('a 1 1 1', '1 b 1 1', '1 1 a 1') } },
     { clave: 'parametro2', nombre: 'Discutir un sistema 2×2 con a', sc: { metodo: 'gauss', M: S('a 1 2', '1 a 2') } },
     { clave: 'minimos', nombre: 'Incompatible: mínimos cuadrados', sc: { metodo: 'gauss', M: S('1 1 2', '1 -1 0', '2 1 4') } },
     { clave: 'scd', nombre: 'Compatible determinado 3×3', sc: { metodo: 'gauss', M: S('2 1 -1 8', '-3 -1 2 -11', '-2 1 2 -3') } },

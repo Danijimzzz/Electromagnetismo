@@ -24,6 +24,22 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
       for (const m of ['gauss', 'jordan', 'cramer', 'inversa']) { const o = Sistemas.resolver({ ...e.sc, metodo: m }); if (o.tipo !== r.tipo || o.res !== r.res) mal(`Sistemas · ${e.clave}: el método ${m} da otro resultado`); }
     }
     if (R.sci.param.length !== 1 || R.sci2.param.length !== 2) mal('Sistemas: número de parámetros incorrecto');
+    {
+      // dos parámetros: la discusión de a y b coincide con resolver cada sistema numérico
+      const P2 = R.parametros2, txt = (h) => h.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;|&emsp;/g, ' ');
+      if (!P2 || P2.letras.join() !== 'a,b') mal('Sistemas · parametros2: no detecta las letras a y b');
+      else {
+        const t = txt(P2.res);
+        for (const c of ['a ≠ 1 y ab + b − 2 ≠ 0', 'compatible determinado', 'Si a = 1:', 'Si b = 1: compatible indeterminado: infinitas soluciones con 2 parámetros', 'Si ab + b − 2 = 0']) if (!t.includes(c)) mal(`Sistemas · parametros2: falta «${c}» en la discusión`);
+        const num = (a, b) => Sistemas.resolver({ metodo: 'gauss', M: [[String(a), '1', '1', '1'], ['1', String(b), '1', '1'], ['1', '1', String(a), '1']] }).tipo;
+        const casos = [[2, 5, 'SCD'], [1, 3, 'SCI'], [1, 1, 'SCI'], [-3, -1, 'SI'], [0, 2, 'SI'], [0, 3, 'SCD'], [3, 1, 'SCD']];
+        for (const [a, b, e] of casos) if (num(a, b) !== e) mal(`Sistemas · parametros2: a = ${a}, b = ${b} da ${num(a, b)}, se esperaba ${e}`);
+        const R2 = Sistemas.resolver({ metodo: 'gauss', M: [['a', 'b', '1'], ['b', 'a', '1']] }), t2 = txt(R2.res);
+        for (const c of ['a ≠ b y a ≠ −b', 'Si a = b:', 'Si a = −b:']) if (!t2.includes(c)) mal(`Sistemas · dos parámetros 2×2: falta «${c}»`);
+        let ok = false; try { Sistemas.resolver({ metodo: 'gauss', M: [['a', 'b', '1']] }); } catch (e) { ok = /tantas ecuaciones/.test(e.message); }
+        if (!ok) mal('Sistemas: dos parámetros con un sistema no cuadrado debería avisar');
+      }
+    }
     const malas = [{ M: [['1', 'x y', '2']] }, { M: [['1', '2', '3']], vars: 'a, b, c' }, { M: [['1', '2', '3']], vars: 'a, a' }];
     for (const m of malas) { let ok = false; try { Sistemas.resolver(m); } catch (e) { ok = true; } if (!ok) mal(`Sistemas: ${JSON.stringify(m)} debería dar un error`); }
     if (fallos === antes) console.log(`  ✓ Sistemas: ${Sistemas.ejemplos.length} sistemas bien clasificados, soluciones esperadas que cumplen las ecuaciones, los cuatro métodos coinciden y errores`);

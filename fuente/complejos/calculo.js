@@ -205,8 +205,9 @@ const Complejos = (() => {
     formas: 'Formas de un complejo', suma: 'Suma z₁ + z₂', resta: 'Resta z₁ − z₂', producto: 'Producto z₁ · z₂', cociente: 'Cociente z₁ / z₂',
     potencia: 'Potencia zⁿ (De Moivre)', raices: 'Raíces n-ésimas (zⁿ = w)', ecuacion: 'Ecuación de segundo grado',
     polinomio: 'Ecuación polinómica (grado 3 o más)', logaritmo: 'Logaritmo ln z', exponencial: 'Exponencial e^z', potenciaC: 'Potencia z^w (exponente complejo)',
-    region: 'Región del plano',
+    funcion: 'Función de z (sen, cos, senh, arcsen…)', region: 'Región del plano',
   };
+  const FUNCIONES = { sen: 'sen z', cos: 'cos z', tan: 'tg z', senh: 'senh z', cosh: 'cosh z', tanh: 'tgh z', arcsen: 'arcsen z', arccos: 'arccos z', arctan: 'arctg z' };
 
   /* ---------- Cálculo ---------- */
   function resolver(sc) {
@@ -224,6 +225,7 @@ const Complejos = (() => {
     if (op === 'polinomio') return polinomio(sc, res);
     if (op === 'region') return region(sc, res);
     if (op === 'logaritmo' || op === 'exponencial' || op === 'potenciaC') return trascendente(op, sc, res);
+    if (op === 'funcion') return funcion(sc, res);
     const w1 = leeZ(sc.z1, u, op === 'formas' || op === 'potencia' || op === 'raices' ? 'z' : 'z₁');
     if (op === 'formas') {
       const F = formas(w1, u);
@@ -363,6 +365,47 @@ const Complejos = (() => {
     return res;
   }
 
+  /* ---------- Funciones de variable compleja (CO-2) ---------- */
+  const zraiz = (z) => pol(Math.sqrt(mod(z)), arg(z) / 2), zI = Z(0, 1), zMenosI = Z(0, -1);
+  // sen, cos, tg, senh, cosh, tgh con las fórmulas de a + bi, y arcsen, arccos y arctg con su valor principal (Ln principal)
+  function funcion(sc, res) {
+    const fn = FUNCIONES[sc.fn] ? sc.fn : 'sen', nom = FUNCIONES[fn], w = leeZ(sc.z1, 'radianes', 'z'), z = w.z, a = z.re, b = z.im, pasos = res.pasos, u = res.unidad;
+    const ch = Math.cosh, sh = Math.sinh, c = Math.cos, sn = Math.sin, t = (x) => f(x);
+    const cs = (x, y) => `${t(x)} ${y < 0 ? '−' : '+'} ${t(Math.abs(y))}i`;
+    let val, formula;
+    const sen = Z(sn(a) * ch(b), c(a) * sh(b)), cos = Z(c(a) * ch(b), -sn(a) * sh(b)), senh = Z(sh(a) * c(b), ch(a) * sn(b)), cosh = Z(ch(a) * c(b), sh(a) * sn(b));
+    const lista = [];
+    if (fn === 'sen') { val = sen; formula = `$sen(a + bi) = sen a · cosh b + i · cos a · senh b$`; }
+    else if (fn === 'cos') { val = cos; formula = `$cos(a + bi) = cos a · cosh b − i · sen a · senh b$`; }
+    else if (fn === 'senh') { val = senh; formula = `$senh(a + bi) = senh a · cos b + i · cosh a · sen b$`; }
+    else if (fn === 'cosh') { val = cosh; formula = `$cosh(a + bi) = cosh a · cos b + i · senh a · sen b$`; }
+    else if (fn === 'tan') { if (mod(cos) < 1e-12) throw new Error('tg z no existe: cos z = 0 (z = π/2 + kπ)'); val = zd(sen, cos); formula = `$tg z = sen z / cos z$, con $sen z$ y $cos z$ de arriba`; }
+    else if (fn === 'tanh') { if (mod(cosh) < 1e-12) throw new Error('tgh z no existe: cosh z = 0 (z = iπ/2 + ikπ)'); val = zd(senh, cosh); formula = `$tgh z = senh z / cosh z$`; }
+    else if (fn === 'arcsen' || fn === 'arccos') {
+      const raiz = zraiz(zr(Z(1), zm(z, z))), arcs = zm(zMenosI, zln(zs(zm(zI, z), raiz)));
+      val = fn === 'arcsen' ? arcs : zr(Z(PI / 2), arcs);
+      formula = `$arcsen z = −i · Ln(iz + √(1 − z²))$ (raíz y Ln principales)${fn === 'arccos' ? ' y $arccos z = π/2 − arcsen z$' : ''}`;
+      lista.push(fn === 'arcsen' ? `Hay infinitos valores: $(−1)^k · arcsen z + kπ$. El de arriba es el principal (parte real en [−π/2, π/2]).` : `Hay infinitos valores: $± arccos z + 2kπ$. El de arriba es el principal (parte real en [0, π]).`);
+    } else {
+      if (Math.abs(a) < 1e-12 && Math.abs(Math.abs(b) - 1) < 1e-12) throw new Error('arctg z no existe en z = ±i');
+      const q = zd(zs(Z(1), zm(zI, z)), zr(Z(1), zm(zI, z)));
+      val = zm(Z(0, -0.5), zln(q));
+      formula = `$arctg z = (1 / 2i) · Ln((1 + iz) / (1 − iz))$ (Ln principal)`;
+      lista.push('Hay infinitos valores: $arctg z + kπ$. El de arriba es el principal (parte real en (−π/2, π/2)).');
+    }
+    pasos.push({ t: 'Fórmula', html: `${formula}<br>Los ángulos son siempre radianes.` });
+    if (fn === 'sen' || fn === 'cos') pasos.push({ t: 'Con z = ' + bin(z), html: `$cosh ${t(b)} = ${t(ch(b))}$, $senh ${t(b)} = ${t(sh(b))}$, $sen ${t(a)} = ${t(sn(a))}$, $cos ${t(a)} = ${t(c(a))}$<br>$${nom} = ${cs(val.re, val.im)}$` });
+    else if (fn === 'senh' || fn === 'cosh') pasos.push({ t: 'Con z = ' + bin(z), html: `$senh ${t(a)} = ${t(sh(a))}$, $cosh ${t(a)} = ${t(ch(a))}$, $sen ${t(b)} = ${t(sn(b))}$, $cos ${t(b)} = ${t(c(b))}$<br>$${nom} = ${cs(val.re, val.im)}$` });
+    else pasos.push({ t: 'Con z = ' + bin(z), html: `$${nom} = ${cs(val.re, val.im)}$` });
+    pasos.push({ t: 'Resultado', html: `$${nom}$ = <b>$${bin(val)}$</b>` });
+    if (fn === 'sen' || fn === 'cos') pasos.push({ t: 'No está acotada', html: `En los reales $|sen x| ≤ 1$, pero con $b ≠ 0$ el módulo crece como $e^{|b|}/2$: aquí $|${nom}| = ${t(mod(val))}$.` });
+    for (const x of lista) pasos.push({ t: 'Otras ramas', html: x });
+    const F = formas({ z: val, ex: null }, u, nom);
+    Object.assign(res, { z: val, formas: F });
+    res.puntos = [{ z, n: 'z', c: 1 }, { z: val, n: nom, c: 3 }];
+    return res;
+  }
+
   /* ---------- Ecuaciones polinómicas ---------- */
   function polinomio(sc, res) {
     const P_ = typeof Parametro !== 'undefined' ? Parametro : require('../matematicas/parametro.js'), pasos = res.pasos;
@@ -460,6 +503,9 @@ const Complejos = (() => {
   }
 
   const ejemplos = [
+    { clave: 'seno', nombre: 'Seno complejo sen(1 + i)', sc: { op: 'funcion', fn: 'sen', z1: '1+i', unidad: 'radianes' } },
+    { clave: 'coseno-h', nombre: 'Coseno hiperbólico cosh(2 − iπ/3)', sc: { op: 'funcion', fn: 'cosh', z1: '2-i*pi/3', unidad: 'radianes' } },
+    { clave: 'arcoseno', nombre: 'Arcoseno de 2 (fuera de [−1, 1])', sc: { op: 'funcion', fn: 'arcsen', z1: '2', unidad: 'radianes' } },
     { clave: 'formas', nombre: 'Formas de 3 + 4i', sc: { op: 'formas', z1: '3+4i', unidad: 'grados' } },
     { clave: 'cuadrante', nombre: 'De polar a binómica: 2∠120°', sc: { op: 'formas', z1: '2∠120°', unidad: 'grados' } },
     { clave: 'tercero', nombre: 'Argumento en el tercer cuadrante: −2 − 2i', sc: { op: 'formas', z1: '-2-2i', unidad: 'radianes' } },
@@ -482,6 +528,6 @@ const Complejos = (() => {
     { clave: 'sector', nombre: 'Sector 0 ≤ arg z ≤ 60° con |z| < 3', sc: { op: 'region', cond: '0 <= arg z <= 60°, |z| < 3', unidad: 'grados' } },
   ];
 
-  return { resolver, leeZ, leeReal, formas, piFrac, OPS, ejemplos, mod, arg, bin, f, Z };
+  return { FUNCIONES, resolver, leeZ, leeReal, formas, piFrac, OPS, ejemplos, mod, arg, bin, f, Z };
 })();
 if (typeof module !== 'undefined') module.exports = Complejos;

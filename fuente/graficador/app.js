@@ -34,8 +34,8 @@
   let vista = null; // la última gráfica dibujada: { X, Y, w, h }
   const app = Calculadora.monta({
     C: G, carpeta: 'graficador', app: 'GraficadorApp', colores: ['--serie-3'], azar,
-    enunciado: (sc, s) => Mates.html(`Haz el estudio de $f(x) = ${s ? s.fun[0].txt : sc.f}$: dominio, cortes con los ejes, asíntotas, máximos y mínimos y puntos de inflexión.`),
-    nota: 'Escribe las funciones como en la calculadora: x^3 - 3x, sen(x), e^(-x^2), ln(x)/x, sqrt(4 - x^2), abs(x). Los límites de la ventana admiten pi y e (2pi, -pi/2). Arrastra la gráfica para moverla y usa la rueda o los botones para acercarla.',
+    enunciado: (sc, s) => s && s.fun[0].trozos ? `Haz el estudio de la función a trozos f(x) = ${s.fun[0].txt}: continuidad en los puntos de cambio, cortes con los ejes y máximos y mínimos.` : Mates.html(`Haz el estudio de $f(x) = ${s ? s.fun[0].txt : sc.f}$: dominio, cortes con los ejes, asíntotas, máximos y mínimos y puntos de inflexión.`),
+    nota: 'Escribe las funciones como en la calculadora: x^3 - 3x, sen(x), e^(-x^2), ln(x)/x, sqrt(4 - x^2), abs(x). A trozos: si(x<0, 0, x) (la condición, lo que vale si se cumple y lo que vale si no; se pueden anidar). Los límites de la ventana admiten pi y e (2pi, -pi/2). Arrastra la gráfica para moverla y usa la rueda o los botones para acercarla.',
     campos: () => [
       { k: 'f', nom: 'f(x) =', tipo: 'texto' }, { k: 'g', nom: 'g(x) =', tipo: 'texto', ayuda: 'opcional' }, { k: 'h', nom: 'h(x) =', tipo: 'texto', ayuda: 'opcional' },
       { k: 'xmin', nom: 'x mínimo', sep: 'Ventana' }, { k: 'xmax', nom: 'x máximo' },
@@ -48,7 +48,7 @@
       const lista = (qs, txt) => { const v = qs.filter(ve); return v.length ? v.slice(0, 4).map(txt).join(', ') + (v.length > 4 ? ` y ${v.length - 4} más` : '') : 'ninguno en la ventana'; };
       return [
         ['Dominio de f', Mates.html(`$${e.dom}$`), true],
-        ['Cortes con el eje x', lista(e.cortesX.map((x) => ({ x, y: 0 })), (q) => punto(q.x, 0))],
+        ['Cortes con el eje x', lista(e.cortesX.map((x) => ({ x, y: 0 })), (q) => punto(q.x, 0)) + (e.ceros && e.ceros.length ? `; f = 0 en ${e.ceros.join(' y en ')}` : '')],
         ['Corte con el eje y', e.y0 === null ? 'ninguno' : punto(0, e.y0)],
         ['Asíntotas', as, true],
         ['Máximos y mínimos', lista(e.extremos, (q) => `${q.tipo === 'máximo' ? 'máx.' : 'mín.'} ${punto(q.x, q.y)}`), true],
@@ -62,7 +62,16 @@
       const series = [];
       // asíntotas oblicuas, discontinuas por debajo de las curvas
       for (const q of e.asO) series.push({ pts: [[x0, q.m * x0 + q.n], [x1, q.m * x1 + q.n]], color: '--muted', grosor: 1.2, discontinua: true });
-      for (const q of s.fun) for (const t of trozos(q.ev, x0, x1, y0, y1)) series.push({ pts: t, color: COLOR[q.k] });
+      for (const q of s.fun) {
+        if (!q.trozos) { for (const t of trozos(q.ev, x0, x1, y0, y1)) series.push({ pts: t, color: COLOR[q.k] }); continue; }
+        // cada tramo con su color, los extremos que cuentan llenos y los que no, vacíos, y el salto en gris discontinuo
+        for (const tr of q.trozos.tramos) for (const I of tr.ef) {
+          const a = Math.max(I.lo, x0), b = Math.min(I.hi, x1);
+          if (b > a) for (const t of trozos(tr.ev, a, b, y0, y1)) series.push({ pts: t, color: tr.color });
+          for (const [x, inc] of [[I.lo, I.loI], [I.hi, I.hiI]]) { const y = tr.ev(x); if (isFinite(x) && isFinite(y) && dentro(x, y)) series.push({ tipo: 'puntos', pts: [[x, y]], color: tr.color, radio: 4.5, hueco: !inc }); }
+        }
+        for (const c of q.trozos.cont) if (c.tipo === 'salto' && dentro(c.x, c.L) && dentro(c.x, c.R)) series.push({ pts: [[c.x, c.L], [c.x, c.R]], color: '--muted', grosor: 1.2, discontinua: true });
+      }
       const pts = [...e.extremos, ...e.infl, ...e.cortesX.map((x) => ({ x, y: 0 })), ...(e.y0 === null ? [] : [{ x: 0, y: e.y0 }])].filter((q) => dentro(q.x, q.y));
       series.push({ tipo: 'puntos', pts: pts.map((q) => [q.x, q.y]), color: '--serie-1', radio: 4 });
       series.push({ tipo: 'puntos', pts: s.cortes.filter((q) => dentro(q.x, q.y)).map((q) => [q.x, q.y]), color: '--ink', radio: 4.5 });
@@ -71,7 +80,7 @@
         horizontales: e.asH.filter((q) => q.y > y0 && q.y < y1).map((q) => ({ y: q.y, color: '--muted', texto: `y = ${f(q.y)}` })) };
     },
     despues: (r) => { vista = r; },
-    leyenda: (s) => `${s.fun.map((q) => `<b class="c-${q.k}">${q.k}(x)</b>`).join(', ')}. En gris discontinuo, las asíntotas; los puntos son los cortes con los ejes, los extremos y la inflexión de f${s.fun.length > 1 ? ', y en negro, los cortes entre las curvas' : ''}.`,
+    leyenda: (s) => `${s.fun.map((q) => (q.trozos ? q.trozos.tramos.map((t) => `<b style="color:var(${t.color})">${q.k}: ${t.condTxt}</b>`).join(', ') : `<b class="c-${q.k}">${q.k}(x)</b>`)).join(', ')}. En gris discontinuo, las asíntotas; los puntos son los cortes con los ejes, los extremos y la inflexión de f${s.fun.length > 1 ? ', y en negro, los cortes entre las curvas' : ''}.`,
   });
 
   /* ---------- Mover y acercar la gráfica ---------- */

@@ -154,36 +154,41 @@
     g.fillStyle = col['--accent']; g.font = '600 13px "IBM Plex Sans", system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top';
     g.fillText(`S${sub(k)}(x)`, w - mR - 6, mT + 4);
   }
+  // FO-1: unilateral (Aₙ, n ≥ 0) o bilateral (|cₙ|, n de −N a N, de la forma compleja)
+  let bilateral = false;
+  const indices = (n) => (bilateral ? Array.from({ length: 2 * n + 1 }, (_, i) => i - n) : Array.from({ length: n + 1 }, (_, i) => i));
   function espectro() {
     const { g, w, h } = lienzo('#espectro');
     if (!sol) return;
-    const n = sol.N, A = [Math.abs(sol.an[0] / 2)]; for (let j = 1; j <= n; j++) A.push(Math.hypot(sol.an[j], sol.bn[j]));
-    const mx = Math.max(1e-12, ...A), mL = 40, mR = 10, mT = 14, mB = 22, ancho = (w - mL - mR) / (n + 1);
+    const n = sol.N, js = indices(n), A = js.map((j) => (bilateral ? (j === 0 ? Math.abs(sol.an[0] / 2) : sol.An[Math.abs(j)] / 2) : (j === 0 ? Math.abs(sol.an[0] / 2) : Math.hypot(sol.an[j], sol.bn[j]))));
+    const mx = Math.max(1e-12, ...A), mL = 40, mR = 10, mT = 14, mB = 22, ancho = (w - mL - mR) / js.length;
     const Y = (v) => h - mB - (v / mx) * (h - mT - mB);
     g.font = '11px "IBM Plex Sans", system-ui, sans-serif'; g.strokeStyle = col['--line']; g.fillStyle = col['--muted']; g.textAlign = 'right'; g.textBaseline = 'middle';
     for (const v of marcas(0, mx, 3)) { g.beginPath(); g.moveTo(mL, Y(v)); g.lineTo(w - mR, Y(v)); g.stroke(); g.fillText(txt(fH(v, 2)), mL - 5, Y(v)); }
-    A.forEach((v, j) => {
-      const x = mL + j * ancho + ancho * 0.18;
-      g.fillStyle = j <= k ? col['--accent'] : col['--line']; g.fillRect(x, Y(v), ancho * 0.64, h - mB - Y(v));
-      if (n <= 30 || j % 5 === 0) { g.fillStyle = col['--muted']; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(String(j), x + ancho * 0.32, h - mB + 4); }
+    A.forEach((v, i) => {
+      const j = js[i], x = mL + i * ancho + ancho * 0.18;
+      g.fillStyle = Math.abs(j) <= k ? col['--accent'] : col['--line']; g.fillRect(x, Y(v), ancho * 0.64, h - mB - Y(v));
+      if (js.length <= 31 || j % 5 === 0) { g.fillStyle = col['--muted']; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(String(j).replace('-', '−'), x + ancho * 0.32, h - mB + 4); }
     });
   }
   // espectro de fase: φₙ = arg cₙ de cada armónico con amplitud no nula, entre −π y π
   function fase() {
     const { g, w, h } = lienzo('#fase');
     if (!sol || !sol.fase) return;
-    const n = sol.N, A = sol.An, mx = Math.max(1e-12, ...A), mL = 40, mR = 10, mT = 14, mB = 22, ancho = (w - mL - mR) / (n + 1), PI = Math.PI;
+    const n = sol.N, A = sol.An, js = indices(n), mx = Math.max(1e-12, ...A), mL = 40, mR = 10, mT = 14, mB = 22, ancho = (w - mL - mR) / js.length, PI = Math.PI;
     const Y = (v) => mT + ((PI - v) / (2 * PI)) * (h - mT - mB);
     g.font = '11px "IBM Plex Sans", system-ui, sans-serif'; g.strokeStyle = col['--line']; g.fillStyle = col['--muted']; g.textAlign = 'right'; g.textBaseline = 'middle'; g.lineWidth = 1;
     for (const [v, t] of [[PI, 'π'], [PI / 2, 'π/2'], [0, '0'], [-PI / 2, '−π/2'], [-PI, '−π']]) { g.beginPath(); g.moveTo(mL, Y(v)); g.lineTo(w - mR, Y(v)); g.stroke(); g.fillText(t, mL - 5, Y(v)); }
-    for (let j = 1; j <= n; j++) {
-      if (A[j] < 1e-9 * mx) continue;
-      const x = mL + j * ancho + ancho * 0.5, y = Y(sol.fase[j]);
-      g.strokeStyle = g.fillStyle = j <= k ? col['--accent'] : col['--muted']; g.lineWidth = 2;
+    js.forEach((j, i) => {
+      if (j === 0 || A[Math.abs(j)] < 1e-9 * mx) return;
+      // c₋ₙ es el conjugado de cₙ: su ángulo es −φₙ
+      const x = mL + i * ancho + ancho * 0.5, y = Y(j < 0 ? -sol.fase[-j] : sol.fase[j]);
+      g.strokeStyle = g.fillStyle = Math.abs(j) <= k ? col['--accent'] : col['--muted']; g.lineWidth = 2;
       g.beginPath(); g.moveTo(x, Y(0)); g.lineTo(x, y); g.stroke(); g.beginPath(); g.arc(x, y, 3.2, 0, 2 * PI); g.fill();
-      if (n <= 30 || j % 5 === 0) { g.fillStyle = col['--muted']; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(String(j), x, h - mB + 4); }
-    }
+      if (js.length <= 31 || j % 5 === 0) { g.fillStyle = col['--muted']; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(String(j).replace('-', '−'), x, h - mB + 4); }
+    });
   }
+  $('#esp-modo').addEventListener('change', (e) => { bilateral = e.target.value === 'bi'; espectro(); fase(); });
   let ultimo = performance.now();
   function bucle() {
     const ahora = performance.now(), dt = Math.min(0.1, (ahora - ultimo) / 1000); ultimo = ahora;
@@ -196,7 +201,7 @@
   const ver = $('#ver'); if (ver) ver.textContent = Version.de('fourier').current;
   formulario(); colores(); calcula(); requestAnimationFrame(bucle);
   Herramienta.exportar('#grafica', { nombre: 'fourier', titulo: 'Serie de Fourier', etiqueta: 'Fourier', datos: () => sol && sol.an ? { cab: ['n', 'aₙ', 'bₙ'], filas: sol.an.map((a, n) => [n, a, sol.bn[n]]) } : null });
-  Herramienta.exportar('#fase', { nombre: 'fourier-fase', titulo: 'Espectro de fase', etiqueta: 'fase', datos: () => sol && sol.fase ? { cab: ['n', 'fase φₙ (rad)', 'amplitud'], filas: sol.fase.map((p, n) => [n, p, sol.An[n]]).slice(1) } : null });
+  Herramienta.exportar('#fase', { nombre: 'fourier-fase', titulo: 'Espectro de fase', etiqueta: 'fase', datos: () => sol && sol.fase ? { cab: ['n', 'fase φₙ (rad)', 'amplitud Aₙ', 'Re cₙ', 'Im cₙ', '|cₙ|'], filas: sol.fase.map((p, n) => [n, p, sol.An[n], sol.cn[n].re, sol.cn[n].im, Math.hypot(sol.cn[n].re, sol.cn[n].im)]).slice(1) } : null });
   Herramienta.exportar('#espectro', { nombre: 'fourier-espectro', titulo: 'Espectro de la serie', etiqueta: 'espectro', datos: () => sol && sol.an ? { cab: ['n', 'amplitud', 'aₙ', 'bₙ'], filas: sol.an.map((a, n) => [n, n ? Math.hypot(a, sol.bn[n]) : Math.abs(a / 2), a, sol.bn[n]]) } : null });
   window.FourierApp = { abrirEjemplo, azar, enunciado, resultado: () => sol && { an: sol.an, bn: sol.bn, sx0: sol.sx0, gA: sol.gA, gB: sol.gB }, estado: () => copia(sc), armonicos: (n) => { k = Math.max(1, Math.min(sol ? sol.N : 1, n)); $('#armonicos').value = k; pintaK(); dibuja(); } };
 })();
