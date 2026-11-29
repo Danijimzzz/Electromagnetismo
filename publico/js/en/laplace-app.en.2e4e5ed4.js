@@ -5,11 +5,12 @@
   const sup = (e) => [...e].map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)] || (c === '−' ? '⁻' : c)).join('');
   const txt = (s) => s.replace(/<sup>(.*?)<\/sup>/g, (_, e) => sup(e)).replace(/<[^>]+>/g, '');
   const MODOS = {
-    directa: { nom: 'Directa: f(t) → F(s)', campos: [['f', 'f(t) =', 'función de t']] },
-    inversa: { nom: 'Inversa: F(s) → f(t)', campos: [['F', 'F(s) =', 'cociente de polinomios en s']] },
-    edo: { nom: 'Ecuación diferencial con y(0) e y′(0)', campos: [['a', 'a', 'coeficiente de y″'], ['b', 'b', 'de y′'], ['c', 'c', 'de y'], ['g', 'g(t)', '0 si es homogénea'], ['y0', 'y(0)', ''], ['v0', 'y′(0)', '']] },
-    convolucion: { nom: 'Convolución: (f * g)(t)', campos: [['f', 'f(t) =', ''], ['g', 'g(t) =', '']] },
-    sistema: { nom: 'Sistema: x′ = a₁₁x + a₁₂y + f, y′ = a₂₁x + a₂₂y + g', campos: [['a11', 'a₁₁', 'de x en x′'], ['a12', 'a₁₂', 'de y en x′'], ['f', 'f(t)', '0 si no hay'], ['a21', 'a₂₁', 'de x en y′'], ['a22', 'a₂₂', 'de y en y′'], ['g', 'g(t)', '0 si no hay'], ['x0', 'x(0)', ''], ['y0', 'y(0)', '']] },
+    directa: { nom: 'Direct: f(t) → F(s)', campos: [['f', 'f(t) =', 'function of t']] },
+    inversa: { nom: 'Inverse: F(s) → f(t)', campos: [['F', 'F(s) =', 'quotient of polynomials in s']] },
+    edo: { nom: 'Differential equation with y(0) and y′(0)', campos: [['a', 'a', 'coefficient of y″'], ['b', 'b', 'of y′'], ['c', 'c', 'of y'], ['g', 'g(t)', '0 if homogeneous'], ['y0', 'y(0)', ''], ['v0', 'y′(0)', '']] },
+    convolucion: { nom: 'Convolution: (f * g)(t)', campos: [['f', 'f(t) =', ''], ['g', 'g(t) =', '']] },
+    periodica: { nom: 'Periodic function: f(t + T) = f(t)', campos: [['f', 'f(t) en un periodo', '1 if 0 ≤ t < 1; -1 if 1 ≤ t < 2'], ['T', 'Period T', '2']] },
+    sistema: { nom: 'System: x′ = a₁₁x + a₁₂y + f, y′ = a₂₁x + a₂₂y + g', campos: [['a11', 'a₁₁', 'of x in x′'], ['a12', 'a₁₂', 'of y in x′'], ['f', 'f(t)', '0 if there is none'], ['a21', 'a₂₁', 'of x in y′'], ['a22', 'a₂₂', 'of y in y′'], ['g', 'g(t)', '0 if there is none'], ['x0', 'x(0)', ''], ['y0', 'y(0)', '']] },
   };
   const ANCHOS = ['f', 'F', 'g'];
   const primero = (m) => L.ejemplos.find((e) => e.sc.modo === m);
@@ -22,15 +23,16 @@
   function formulario() {
     $('#modo').innerHTML = Object.entries(MODOS).map(([k, m]) => `<option value="${k}"${sc.modo === k ? ' selected' : ''}>${m.nom}</option>`).join('');
     const uno = sc.modo === 'edo' && sc.orden === '1';
-    let h = sc.modo === 'edo' ? `<label for="f-orden">Orden</label><select id="f-orden" class="in larga" data-c="orden"><option value="2"${uno ? '' : ' selected'}>Segundo: a y″ + b y′ + c y = g(t)</option><option value="1"${uno ? ' selected' : ''}>Primero: b y′ + c y = g(t)</option></select>` : '';
+    let h = sc.modo === 'edo' ? `<label for="f-orden">Order</label><select id="f-orden" class="in larga" data-c="orden"><option value="2"${uno ? '' : ' selected'}>Second: a y″ + b y′ + c y = g(t)</option><option value="1"${uno ? ' selected' : ''}>First: b y′ + c y = g(t)</option></select>` : '';
     h += MODOS[sc.modo].campos.filter(([k]) => !(uno && (k === 'a' || k === 'v0'))).map(([k, et, ay]) => `<label for="f-${k}">${et}${ay ? ` <small>(${ay})</small>` : ''}</label><input id="f-${k}" class="in${ANCHOS.includes(k) ? ' larga' : ''}" data-c="${k}" value="${esc(sc[k] ?? '')}" autocomplete="off" spellcheck="false">`).join('');
     $('#campos').innerHTML = h;
-    const saltos = 'Escalón u(t - a) (o H(t - a)), delta δ(t - a) y funciones a trozos: «t si 0 ≤ t < 2; 4 - t si 2 ≤ t < 4; 0 si t ≥ 4».';
-    $('#nota-datos').innerHTML = sc.modo === 'directa' ? `Sumas de términos c·tⁿ·e^(at)·sen(bt) o cos(bt), también senh, cosh y productos como sen^2(t): 3t^2 + 2e^(-4t), t sen(2t), e^(-t) cos(3t)… ${saltos}`
-      : sc.modo === 'inversa' ? 'Un cociente de polinomios en s, factorizado o no, que puede ir multiplicado por e^(-as): (3s + 7)/((s + 1)(s + 3)), 4/(s(s^2 + 4)), e^(-2s)/(s + 1), (1 - e^(-s))/s^2…'
-        : sc.modo === 'convolucion' ? `Dos funciones de t como en la directa: t, e^(-t), sen(t), u(t - 1)… El resultado es (f * g)(t) = ∫₀ᵗ f(τ) g(t − τ) dτ.`
-          : sc.modo === 'sistema' ? 'Dos ecuaciones de primer orden con coeficientes constantes. f(t) y g(t) pueden ser 0, polinomios, exponenciales, senos y cosenos, escalones o deltas.'
-            : `g(t) puede ser una suma de polinomios, exponenciales, senos y cosenos: 4t, e^(-3t), sen(t), 2 + t e^(-t)… ${saltos}`;
+    const saltos = 'Step u(t - a) (or H(t - a)), delta δ(t - a) and piecewise functions: “t if 0 ≤ t < 2; 4 - t if 2 ≤ t < 4; 0 if t ≥ 4”.';
+    $('#nota-datos').innerHTML = sc.modo === 'directa' ? `Sums of terms c·tⁿ·e^(at)·sin(bt) or cos(bt), also sinh, cosh and products such as sin^2(t): 3t^2 + 2e^(-4t), t sin(2t), e^(-t) cos(3t)… ${saltos}`
+      : sc.modo === 'periodica' ? 'Write only one period, piecewise (“t if 0 ≤ t < 1”) or with steps, and the period T: the function is 0 outside [0, T) and repeats by itself. F(s) = G(s)/(1 − e^(−sT)).'
+      : sc.modo === 'inversa' ? 'A quotient of polynomials in s, factored or not, which may be multiplied by e^(-as): (3s + 7)/((s + 1)(s + 3)), 4/(s(s^2 + 4)), e^(-2s)/(s + 1), (1 - e^(-s))/s^2…'
+        : sc.modo === 'convolucion' ? `Two functions of t as in the direct one: t, e^(-t), sin(t), u(t - 1)… The result is (f * g)(t) = ∫₀ᵗ f(τ) g(t − τ) dτ.`
+          : sc.modo === 'sistema' ? 'Two first-order equations with constant coefficients. f(t) and g(t) can be 0, polynomials, exponentials, sines and cosines, steps or deltas.'
+            : `g(t) can be a sum of polynomials, exponentials, sines and cosines: 4t, e^(-3t), sin(t), 2 + t e^(-t)… ${saltos}`;
   }
   const cambia = () => { $('#ejemplos').value = ''; calcula(); };
   $('#campos').addEventListener('input', (e) => { const t = e.target; if (!t.dataset.c || t.tagName === 'SELECT') return; sc[t.dataset.c] = t.value; cambia(); });
@@ -38,7 +40,7 @@
   $('#modo').addEventListener('change', (e) => { sc = copia(primero(e.target.value).sc); formulario(); cambia(); });
 
   const sel = $('#ejemplos');
-  sel.innerHTML = '<option value="">Ejemplos…</option>' + Object.entries(MODOS).map(([k, m]) => `<optgroup label="${m.nom.split(':')[0].replace(/ con.*/, '')}">${L.ejemplos.filter((e) => e.sc.modo === k).map((e) => `<option value="${e.clave}">${e.nombre}</option>`).join('')}</optgroup>`).join('');
+  sel.innerHTML = '<option value="">Examples…</option>' + Object.entries(MODOS).map(([k, m]) => `<optgroup label="${m.nom.split(':')[0].replace(/ con.*/, '')}">${L.ejemplos.filter((e) => e.sc.modo === k).map((e) => `<option value="${e.clave}">${e.nombre}</option>`).join('')}</optgroup>`).join('');
   sel.addEventListener('change', () => { if (sel.value) abrirEjemplo(sel.value); });
   function abrirEjemplo(clave) {
     const e = L.ejemplos.find((x) => x.clave === clave);
@@ -53,7 +55,7 @@
     const tipos = [
       () => ({ modo: 'directa', f: `${k(nz(-4, 5), `t^${ent(1, 3)}`, true)}${k(nz(-3, 3), `e^(${nz(-4, 3)}t)`)}${k(ent(-5, 5), '')}` }),
       () => ({ modo: 'directa', f: `${k(nz(-3, 4), `sen(${ent(1, 4)}t)`, true)}${k(ent(-3, 3), `cos(${ent(1, 4)}t)`)}` }),
-      () => ({ modo: 'directa', f: `${['t ', ''][ent(0, 1)]}e^(${nz(-3, 2)}t) ${['sen', 'cos'][ent(0, 1)]}(${ent(1, 3)}t)` }),
+      () => ({ modo: 'directa', f: `${['t ', ''][ent(0, 1)]}e^(${nz(-3, 2)}t) ${['sin', 'cos'][ent(0, 1)]}(${ent(1, 3)}t)` }),
       () => { const a = ent(0, 3); let b; do b = ent(1, 5); while (b === a); const A = nz(-4, 4), B = nz(-4, 4); return { modo: 'inversa', F: `(${k(A + B, 's', true)}${k(A * b + B * a, '')})/((${sm(a)})(${sm(b)}))` }; },
       () => { const a = ent(0, 3), A = nz(-3, 3), B = nz(-3, 3); return { modo: 'inversa', F: `(${k(A, 's', true)}${k(A * a + B, '')})/((${sm(a)})^2)` }; },
       () => { const al = ent(0, 3), be = ent(1, 4); return { modo: 'inversa', F: `(${k(nz(-3, 3), 's', true)}${k(ent(-6, 6), '')})/(s^2${k(2 * al, 's')}${k(al * al + be * be, '')})` }; },
@@ -69,16 +71,16 @@
     formulario(); calcula(); sel.value = '';
   }
   const enunciado = () => {
-    if (sc.modo === 'directa') return `Calcula la transformada de Laplace de <b>f(t) = ${esc(sc.f)}</b> y da su valor en s = ${sol ? sol.s1 : 1}.`;
-    if (sc.modo === 'inversa') return `Calcula por fracciones simples la transformada inversa de <b>F(s) = ${esc(sc.F)}</b> y da f(1) y f(2).`;
-    if (sc.modo === 'convolucion') return `Calcula con la transformada de Laplace la convolución <b>(f * g)(t)</b> de f(t) = ${esc(sc.f)} y g(t) = ${esc(sc.g)}, y da su valor en t = 1 y t = 2.`;
+    if (sc.modo === 'directa') return `Compute the Laplace transform of <b>f(t) = ${esc(sc.f)}</b> and give its value at s = ${sol ? sol.s1 : 1}.`;
+    if (sc.modo === 'inversa') return `Compute by partial fractions the inverse transform of <b>F(s) = ${esc(sc.F)}</b> and give f(1) and f(2).`;
+    if (sc.modo === 'convolucion') return `Compute with the Laplace transform the convolution <b>(f * g)(t)</b> of f(t) = ${esc(sc.f)} and g(t) = ${esc(sc.g)}, and give its value at t = 1 and t = 2.`;
     if (sc.modo === 'sistema') {
-      const t2 = (p, q, f) => { const x = (v, l, pr) => { const n = Number(String(v).replace(',', '.')); return !n ? '' : `${n < 0 ? (pr ? '−' : ' − ') : pr ? '' : ' + '}${Math.abs(n) === 1 ? '' : String(Math.abs(n)).replace('.', ',')}${l}`; }; const r = `${x(p, 'x', true)}${x(q, 'y', !Number(String(p).replace(',', '.')))}`; return `${r || '0'}${f && String(f).trim() !== '0' ? ` + ${esc(f)}` : ''}`; };
-      return `Resuelve con la transformada de Laplace el sistema <b>x′ = ${t2(sc.a11, sc.a12, sc.f)}</b>, <b>y′ = ${t2(sc.a21, sc.a22, sc.g)}</b> con x(0) = ${esc(sc.x0)} e y(0) = ${esc(sc.y0)}, y da x(1) e y(1).`;
+      const t2 = (p, q, f) => { const x = (v, l, pr) => { const n = Number(String(v).replace(',', '.')); return !n ? '' : `${n < 0 ? (pr ? '−' : ' − ') : pr ? '' : ' + '}${Math.abs(n) === 1 ? '' : String(Math.abs(n)).replace('.', '.')}${l}`; }; const r = `${x(p, 'x', true)}${x(q, 'y', !Number(String(p).replace(',', '.')))}`; return `${r || '0'}${f && String(f).trim() !== '0' ? ` + ${esc(f)}` : ''}`; };
+      return `Solve with the Laplace transform the system <b>x′ = ${t2(sc.a11, sc.a12, sc.f)}</b>, <b>y′ = ${t2(sc.a21, sc.a22, sc.g)}</b> with x(0) = ${esc(sc.x0)} and y(0) = ${esc(sc.y0)}, and give x(1) and y(1).`;
     }
-    const t = (v, s, p) => { const x = Number(String(v).replace(',', '.')); return !x ? '' : `${x < 0 ? ' − ' : p ? '' : ' + '}${Math.abs(x) === 1 ? '' : String(Math.abs(x)).replace('.', ',')}${s}`; };
+    const t = (v, s, p) => { const x = Number(String(v).replace(',', '.')); return !x ? '' : `${x < 0 ? ' − ' : p ? '' : ' + '}${Math.abs(x) === 1 ? '' : String(Math.abs(x)).replace('.', '.')}${s}`; };
     const ec = sc.orden === '1' ? `${t(sc.b, 'y′', true)}${t(sc.c, 'y')}` : `${t(sc.a, 'y″', true)}${t(sc.b, 'y′')}${t(sc.c, 'y')}`;
-    return `Resuelve con la transformada de Laplace <b>${ec} = ${esc(sc.g || '0')}</b> con y(0) = ${esc(sc.y0)}${sc.orden === '1' ? '' : ` e y′(0) = ${esc(sc.v0)}`}, y da y(1) e y(2).`;
+    return `Solve with the Laplace transform <b>${ec} = ${esc(sc.g || '0')}</b> with y(0) = ${esc(sc.y0)}${sc.orden === '1' ? '' : ` and y′(0) = ${esc(sc.v0)}`}, and give y(1) and y(2).`;
   };
 
   const dato = (t, v, cl = '') => `<div${cl ? ` class="${cl}"` : ''}><span>${t}</span><b>${v}</b></div>`;
@@ -95,35 +97,35 @@
     let h = '';
     if (sol.modo === 'directa') {
       sol.s1 = Math.max(0, Math.floor(isFinite(sol.conv) ? sol.conv : 0)) + 1;
-      h += dato('Transformada', M(`F(s) = ${sol.Ftxt}`), 'ancho');
-      if (!sol.saltos && sol.ts.length > 1) h += dato('Con denominador común', M(`F(s) = ${sol.Ffact}`), 'ancho');
-      h += dato('Existe para', isFinite(sol.conv) ? M(`s > ${L.f(sol.conv)}`) : 'todo s');
+      h += dato('Transform', M(`F(s) = ${sol.Ftxt}`), 'ancho');
+      if (!sol.saltos && sol.ts.length > 1) h += dato('With a common denominator', M(`F(s) = ${sol.Ffact}`), 'ancho');
+      h += dato('It exists for', isFinite(sol.conv) ? M(`s > ${L.f(sol.conv)}`) : 'all s');
       h += dato(`F(${sol.s1})`, fH(Fval(sol, sol.s1), 6), 'num');
     } else if (sol.modo === 'sistema') {
-      h += dato('Solución', M(`x(t) = ${sol.txt}`), 'ancho') + dato('', M(`y(t) = ${sol.txt2}`), 'ancho');
-      h += dato('Transformadas', M(`X(s) = ${sol.Xtxt}`), 'ancho') + dato('', M(`Y(s) = ${sol.Ytxt}`), 'ancho');
+      h += dato('Solution', M(`x(t) = ${sol.txt}`), 'ancho') + dato('', M(`y(t) = ${sol.txt2}`), 'ancho');
+      h += dato('Transforms', M(`X(s) = ${sol.Xtxt}`), 'ancho') + dato('', M(`Y(s) = ${sol.Ytxt}`), 'ancho');
       h += dato('x(1)', fH(sol.f(1), 6), 'num') + dato('y(1)', fH(sol.f2(1), 6), 'num');
     } else if (sol.modo === 'convolucion') {
-      h += dato('Convolución', M(`(f * g)(t) = ${sol.txt}`), 'ancho');
-      h += dato('Producto de transformadas', M(`F(s) G(s) = ${sol.Ffact}`), 'ancho');
+      h += dato('Convolution', M(`(f * g)(t) = ${sol.txt}`), 'ancho');
+      h += dato('Product of transforms', M(`F(s) G(s) = ${sol.Ffact}`), 'ancho');
       h += dato('(f * g)(1)', fH(sol.f(1), 6), 'num') + dato('(f * g)(2)', fH(sol.f(2), 6), 'num');
     } else {
       const y = sol.modo === 'edo' ? 'y' : 'f';
-      h += dato(sol.modo === 'edo' ? 'Solución' : 'Transformada inversa', M(`${y}(t) = ${sol.txt}`), 'ancho');
-      h += dato(sol.modo === 'edo' ? 'Transformada de la solución' : 'Fracciones simples', M(sol.modo === 'edo' ? `Y(s) = ${sol.Ffact}` : `F(s) = ${sol.frac}`), 'ancho');
+      h += dato(sol.modo === 'edo' ? 'Solution' : 'Inverse transform', M(`${y}(t) = ${sol.txt}`), 'ancho');
+      h += dato(sol.modo === 'edo' ? 'Transform of the solution' : 'Partial fractions', M(sol.modo === 'edo' ? `Y(s) = ${sol.Ffact}` : `F(s) = ${sol.frac}`), 'ancho');
       h += dato(`${y}(1)`, fH(sol.f(1), 6), 'num') + dato(`${y}(2)`, fH(sol.f(2), 6), 'num');
-      if (sol.lim) h += dato(`${y}(0⁺)`, isFinite(sol.lim.ini) ? fH(sol.lim.ini) : '∞') + dato('Cuando t → ∞', sol.lim.fin === null ? 'no tiende a un valor' : fH(sol.lim.fin));
-      if (sol.modo === 'edo') h += dato('Función de transferencia', M(`H(s) = ${sol.Htxt}`), 'ancho') + dato('Respuesta al impulso', M(`h(t) = ${sol.htxt}`), 'ancho');
+      if (sol.lim) h += dato(`${y}(0⁺)`, isFinite(sol.lim.ini) ? fH(sol.lim.ini) : '∞') + dato('When t → ∞', sol.lim.fin === null ? 'does not tend to a value' : fH(sol.lim.fin));
+      if (sol.modo === 'edo') h += dato('Transfer function', M(`H(s) = ${sol.Htxt}`), 'ancho') + dato('Impulse response', M(`h(t) = ${sol.htxt}`), 'ancho');
     }
     const ctl = !sol.saltos && (sol.modo === 'directa' || sol.modo === 'inversa') && sol.polos && sol.polos.length ? L.paraControl(sol.F) : null;
-    if (ctl) { sol.estab = L.estabilidad(sol.polos); h += dato('Estabilidad de F(s)', `<b>${sol.estab.estado === 'estable' ? 'Estable' : sol.estab.estado === 'marginal' ? 'Marginalmente estable' : 'Inestable'}</b> <small>${esc(sol.estab.txt.replace(/^[^:]*: /, ''))}</small>`, 'ancho'); }
+    if (ctl) { sol.estab = L.estabilidad(sol.polos); h += dato('Stability of F(s)', `<b>${sol.estab.estado === 'estable' ? 'Stable' : sol.estab.estado === 'marginal' ? 'Marginally stable' : 'Unstable'}</b> <small>${esc(sol.estab.txt.replace(/^[^:]*: /, ''))}</small>`, 'ancho'); }
     $('#resumen').innerHTML = h;
-    { const ue = $('#usar-en'); ue.hidden = !ctl; ue.innerHTML = ctl ? `<a class="btn" data-usar="circuitos/control" href="${esc(Herramienta.enlaceA('circuitos/control', { modo: 'raices', num: ctl.num, den: ctl.den, K: '1' }))}">Usar F(s) como lazo abierto en Control →</a>` : ''; }
+    { const ue = $('#usar-en'); ue.hidden = !ctl; ue.innerHTML = ctl ? `<a class="btn" data-usar="circuitos/control" href="${esc(Herramienta.enlaceA('circuitos/control', { modo: 'raices', num: ctl.num, den: ctl.den, K: '1' }))}">Use F(s) as open loop in Control →</a>` : ''; }
     $('#pasos').innerHTML = sol.pasos.map((p) => `<li><strong>${Mates.html(p.t)}</strong>${Mates.html(p.html)}</li>`).join('');
     const gris = ventanaComp().length > 1 || sol.modo === 'convolucion';
-    const quien = sol.modo === 'edo' ? 'y(t)' : sol.modo === 'sistema' ? 'x(t) y, en el segundo color, y(t)' : sol.modo === 'convolucion' ? '(f * g)(t)' : 'f(t)';
-    $('#leyenda').innerHTML = `En color, ${quien} desde t = 0${gris ? (sol.modo === 'convolucion' ? '; en gris, f(t) y g(t)' : '; en gris, cada término por separado') : ''}${sol.deltas && sol.deltas.length ? '; las flechas son deltas de Dirac' : ''}. Con ▶ Animar un punto la recorre.`;
-    $('#leyenda-s').innerHTML = `× polos, ○ ceros${sol.modo === 'directa' && isFinite(sol.conv) ? `; sombreada, la zona Re(s) > ${fH(sol.conv)} donde existe F(s)` : ''}. Los polos con parte real negativa dan términos que se apagan; en el eje imaginario, oscilaciones que no se paran; a la derecha, términos que crecen.`;
+    const quien = sol.modo === 'edo' ? 'y(t)' : sol.modo === 'sistema' ? 'x(t) and, in the second colour, y(t)' : sol.modo === 'convolucion' ? '(f * g)(t)' : 'f(t)';
+    $('#leyenda').innerHTML = `In colour, ${quien} from t = 0${gris ? (sol.modo === 'convolucion' ? '; in grey, f(t) and g(t)' : '; in grey, each term separately') : ''}${sol.deltas && sol.deltas.length ? '; the arrows are Dirac deltas' : ''}. With ▶ Animate a point travels along it.`;
+    $('#leyenda-s').innerHTML = `× poles, ○ zeros${sol.modo === 'directa' && isFinite(sol.conv) ? `; shaded, the region Re(s) > ${fH(sol.conv)} where F(s) exists` : ''}. Poles with negative real part give terms that die out; on the imaginary axis, oscillations that never stop; on the right, terms that grow.`;
     V = null; if (!anda) u = 1; dibuja();
   }
 
@@ -137,7 +139,7 @@
     if (b - a < 1e-9 * min) { a -= min; b += min; }
     const p = (b - a) * pad; return [a - p, b + p];
   };
-  const evalT = (q) => (t) => q.c * t ** q.k * Math.exp(q.r * t) * (q.p === 'sen' ? Math.sin(q.w * t) : q.p === 'cos' ? Math.cos(q.w * t) : 1);
+  const evalT = (q) => (t) => q.c * t ** q.k * Math.exp(q.r * t) * (q.p === 'sin' ? Math.sin(q.w * t) : q.p === 'cos' ? Math.cos(q.w * t) : 1);
   function ventanaComp() {
     if (sol.modo === 'convolucion') return [sol.f1, sol.g1];
     const terms = sol.ts || sol.terms;
@@ -152,6 +154,7 @@
       if (q.r > 1e-9) T = Math.max(T, 3 / q.r);
       if (q.w > 1e-9) T = Math.max(T, (2.5 * 2 * Math.PI) / q.w);
     }
+    if (sol.periodo) T = Math.max(T, 3.5 * sol.periodo);
     const tope = Math.max(0, ...(sol.piezas || []).map((p) => p.a));
     T = Math.min(30, Math.max(2, T || 5));
     if (tope) T = Math.min(40, Math.max(T, tope * 1.6 + 2));
@@ -232,12 +235,12 @@
     }
   }
   $('#animar').addEventListener('click', () => (anda ? para() : arranca()));
-  function arranca() { if (!sol) return; anda = true; u = 0; $('#animar').textContent = '⏸ Parar'; }
-  function para() { anda = false; u = 1; $('#animar').textContent = '▶ Animar'; dibuja(); }
+  function arranca() { if (!sol) return; anda = true; u = 0; $('#animar').textContent = '⏸ Stop'; }
+  function para() { anda = false; u = 1; $('#animar').textContent = '▶ Animate'; dibuja(); }
   let ultimo = performance.now();
   function bucle() {
     const ahora = performance.now(), dt = Math.min(0.1, (ahora - ultimo) / 1000); ultimo = ahora;
-    if (anda && sol) { u += dt / 4; if (u >= 1) { u = 1; anda = false; $('#animar').textContent = '▶ Animar'; } grafica(); }
+    if (anda && sol) { u += dt / 4; if (u >= 1) { u = 1; anda = false; $('#animar').textContent = '▶ Animate'; } grafica(); }
     requestAnimationFrame(bucle);
   }
   window.addEventListener('resize', () => { dibuja(); });
@@ -245,8 +248,8 @@
 
   const ver = $('#ver'); if (ver) ver.textContent = Version.de('laplace').current;
   formulario(); colores(); calcula(); requestAnimationFrame(bucle);
-  Herramienta.exportar('#grafica', { nombre: 'transformada-de-laplace', titulo: 'Transformada de Laplace', etiqueta: 'f(t)' });
-  Herramienta.exportar('#plano', { nombre: 'plano-s', titulo: 'Plano s: polos y ceros', etiqueta: 'el plano s' });
+  Herramienta.exportar('#grafica', { nombre: 'transformada-de-laplace', titulo: 'Laplace transform', etiqueta: 'f(t)' });
+  Herramienta.exportar('#plano', { nombre: 'plano-s', titulo: 's-plane: poles and zeros', etiqueta: 'the s-plane' });
   window.LaplaceApp = { abrirEjemplo, azar, enunciado, resultado: () => sol && { modo: sol.modo, txt: sol.txt ?? sol.Ftxt, F: sol.Ffact, f1: sol.f(1), f2: sol.f(2), polos: sol.polos.map((q) => [q.p.re, q.p.im, q.m]) }, estado: () => copia(sc) };
 })();
 

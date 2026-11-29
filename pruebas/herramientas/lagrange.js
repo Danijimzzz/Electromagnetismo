@@ -27,6 +27,34 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     x = cuenta('esfera', 2, 'esfera'); cerca(x.max, Math.sqrt(14), 1e-9, 'máx esfera'); cerca(x.min, -Math.sqrt(14), 1e-9, 'mín esfera');
     if (x.puntos[1].tipo !== 'máximo' || x.puntos[0].tipo !== 'mínimo') mal('Lagrange · esfera: mal clasificado');
     // x² + y² + z² con x + y + z = 1: (1/3, 1/3, 1/3), f = 1/3
+    // LA-3 · dos restricciones. A mano: z = 1 − x − y, f = 3 − 2x − y sobre x² + y² = 1 → extremos 3 ± √5 en ∓(2, 1)/√5, con λ = ∓√5/2 y μ = 3
+    {
+      const d = r('cilindro-plano'), s5 = Math.sqrt(5);
+      if (d.puntos.length !== 2) mal(`Lagrange · dos restricciones: ${d.puntos.length} puntos en vez de 2`);
+      else {
+        cerca(d.max, 3 + s5, 1e-9, 'máx con dos restricciones'); cerca(d.min, 3 - s5, 1e-9, 'mín con dos restricciones');
+        cerca(d.puntos[1].p[0], -2 / s5, 1e-9, 'x del máximo'); cerca(d.puntos[1].p[2], 1 + 3 / s5, 1e-9, 'z del máximo'); cerca(d.puntos[1].mu, 3, 1e-9, 'μ'); cerca(d.puntos[1].lambda, s5 / 2, 1e-9, 'λ del máximo');
+        if (d.puntos[1].tipo !== 'máximo' || d.puntos[0].tipo !== 'mínimo') mal('Lagrange · dos restricciones: mal clasificado');
+      }
+      let ok = false; try { C.resolver({ modo: 'dos', f: 'x + y', g: 'x^2 + y^2', c: '1', g2: '', c2: '0' }); } catch (e) { ok = true; } if (!ok) mal('Lagrange · dos restricciones sin la segunda no da error');
+    }
+    // LA-4 · extremos absolutos en una región. A mano: x² + 2y² − x en el disco → mín −1/4 en (1/2, 0) (interior) y máx 9/4 en (−1/2, ±√3/2) (frontera);
+    // x y en x² + y² ≤ 2 → ±1 en la frontera y silla (0, 0) en el interior
+    {
+      const d = r('disco');
+      cerca(d.max, 9 / 4, 1e-9, 'máx absoluto en el disco'); cerca(d.min, -0.25, 1e-9, 'mín absoluto en el disco');
+      const mn = d.puntos.find((q) => q.abs === 'mínimo'), mx = d.puntos.filter((q) => q.abs === 'máximo');
+      if (!mn || !mn.interior || Math.abs(mn.p[0] - 0.5) > 1e-9 || mx.length !== 2 || mx.some((q) => q.interior || Math.abs(q.p[0] + 0.5) > 1e-9)) mal('Lagrange · disco: el mínimo debe estar en el interior y el máximo en dos puntos de la frontera');
+      if (d.acotada !== true) mal('Lagrange · disco: la región x² + y² ≤ 1 es acotada');
+      const e = r('disco-silla');
+      cerca(e.max, 1, 1e-9, 'máx de x y en el disco'); cerca(e.min, -1, 1e-9, 'mín de x y en el disco');
+      if (!e.puntos.some((q) => q.interior && q.tipo === 'silla')) mal('Lagrange · x y en el disco: el origen debe salir como silla del interior');
+      // región no acotada: x² − y² ≤ 1 no se puede asegurar
+      if (C.resolver({ modo: 'region', f: 'x + y', g: 'x^2 - y^2', c: '1' }).acotada !== false) mal('Lagrange · x² − y² ≤ 1 no es acotada y debe avisarse');
+      // sin puntos críticos en el interior: x + y en el disco, solo frontera
+      const l = C.resolver({ modo: 'region', f: 'x + y', g: 'x^2 + y^2', c: '1' });
+      if (l.interiores.length || Math.abs(l.max - Math.SQRT2) > 1e-9) mal('Lagrange · x + y en el disco: sin puntos del interior y con máximo √2');
+    }
     x = cuenta('plano', 1, 'plano'); cerca(x.puntos[0].valor, 1 / 3, 1e-9, 'distancia al plano');
     // x y² con x + y = 3: (1, 2) máximo (f = 4) y (3, 0) mínimo local
     x = cuenta('cubica', 2, 'x y²'); cerca(x.max, 4, 1e-9, 'máx x y²');

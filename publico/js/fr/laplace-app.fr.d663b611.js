@@ -9,6 +9,7 @@
     inversa: { nom: 'Inverse : F(s) → f(t)', campos: [['F', 'F(s) =', 'quotient de polynômes en s']] },
     edo: { nom: 'Équation différentielle avec y(0) et y′(0)', campos: [['a', 'a', 'coefficient de y″'], ['b', 'b', 'de y′'], ['c', 'c', 'de y'], ['g', 'g(t)', '0 si elle est homogène'], ['y0', 'y(0)', ''], ['v0', 'y′(0)', '']] },
     convolucion: { nom: 'Convolution : (f * g)(t)', campos: [['f', 'f(t) =', ''], ['g', 'g(t) =', '']] },
+    periodica: { nom: 'Fonction périodique : f(t + T) = f(t)', campos: [['f', 'f(t) en un periodo', '1 si 0 ≤ t < 1; -1 si 1 ≤ t < 2'], ['T', 'Période T', '2']] },
     sistema: { nom: 'Système : x′ = a₁₁x + a₁₂y + f, y′ = a₂₁x + a₂₂y + g', campos: [['a11', 'a₁₁', 'de x dans x′'], ['a12', 'a₁₂', 'de y dans x′'], ['f', 'f(t)', '0 s’il n’y en a pas'], ['a21', 'a₂₁', 'de x dans y′'], ['a22', 'a₂₂', 'de y dans y′'], ['g', 'g(t)', '0 s’il n’y en a pas'], ['x0', 'x(0)', ''], ['y0', 'y(0)', '']] },
   };
   const ANCHOS = ['f', 'F', 'g'];
@@ -27,6 +28,7 @@
     $('#campos').innerHTML = h;
     const saltos = 'Échelon u(t - a) (ou H(t - a)), delta δ(t - a) et fonctions définies par morceaux : « t si 0 ≤ t < 2; 4 - t si 2 ≤ t < 4; 0 si t ≥ 4 ».';
     $('#nota-datos').innerHTML = sc.modo === 'directa' ? `Sommes de termes c·tⁿ·e^(at)·sin(bt) ou cos(bt), aussi sinh, cosh et produits comme sin^2(t) : 3t^2 + 2e^(-4t), t sin(2t), e^(-t) cos(3t)… ${saltos}`
+      : sc.modo === 'periodica' ? 'Écris une seule période, par morceaux (« t si 0 ≤ t < 1 ») ou avec des échelons, et la période T : la fonction vaut 0 hors de [0, T) et se répète toute seule. F(s) = G(s)/(1 − e^(−sT)).'
       : sc.modo === 'inversa' ? 'Un quotient de polynômes en s, factorisé ou non, qui peut être multiplié par e^(-as) : (3s + 7)/((s + 1)(s + 3)), 4/(s(s^2 + 4)), e^(-2s)/(s + 1), (1 - e^(-s))/s^2…'
         : sc.modo === 'convolucion' ? `Deux fonctions de t comme dans la transformée directe : t, e^(-t), sin(t), u(t - 1)… Le résultat est (f * g)(t) = ∫₀ᵗ f(τ) g(t − τ) dτ.`
           : sc.modo === 'sistema' ? 'Deux équations du premier ordre à coefficients constants. f(t) et g(t) peuvent être 0, des polynômes, des exponentielles, des sinus et des cosinus, des échelons ou des deltas.'
@@ -152,6 +154,7 @@
       if (q.r > 1e-9) T = Math.max(T, 3 / q.r);
       if (q.w > 1e-9) T = Math.max(T, (2.5 * 2 * Math.PI) / q.w);
     }
+    if (sol.periodo) T = Math.max(T, 3.5 * sol.periodo);
     const tope = Math.max(0, ...(sol.piezas || []).map((p) => p.a));
     T = Math.min(30, Math.max(2, T || 5));
     if (tope) T = Math.min(40, Math.max(T, tope * 1.6 + 2));

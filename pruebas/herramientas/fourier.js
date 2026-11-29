@@ -34,6 +34,16 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     if (fallos === antes) console.log(`  ✓ Series de Fourier: ${FourierC.ejemplos.length} ejemplos, coeficientes a mano, términos generales, paridad, extensiones par e impar, saltos, Parseval y errores`);
   }
 
+  // MAT.FO-1 · espectro de fase: φₙ = arg cₙ = atan2(−bₙ, aₙ). A mano: la onda cuadrada de −1 y 1 tiene bₙ = 4/(nπ) en los impares y aₙ = 0, así que φₙ = −π/2 con amplitud 4/(nπ)
+  {
+    const x = require(path.join(fuente, 'fourier', 'calculo.js')).resolver(require(path.join(fuente, 'fourier', 'calculo.js')).ejemplos.find((e) => e.clave === 'cuadrada').sc);
+    for (const n of [1, 3, 5, 7]) {
+      if (Math.abs(x.fase[n] + Math.PI / 2) > 1e-6) mal(`Fourier · fase de la onda cuadrada en n = ${n}: ${x.fase[n]} en vez de −π/2`);
+      if (Math.abs(x.An[n] - 4 / (n * Math.PI)) > 1e-6) mal(`Fourier · amplitud de la onda cuadrada en n = ${n}: ${x.An[n]} en vez de ${4 / (n * Math.PI)}`);
+    }
+    if (x.An[2] > 1e-9) mal('Fourier · la onda cuadrada no tiene armónicos pares');
+  }
+
   return async (browser) => {
     {
       const { page, consola } = await pagina(browser, 1200, 900);

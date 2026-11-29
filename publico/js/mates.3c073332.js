@@ -1,5 +1,5 @@
 const Mates = (() => {
-  const VISTA_FN = Object.fromEntries('sen=sin tg=tan arcsen=arcsin arctg=arctan senh=sinh tgh=tanh máx=max mín=min lím=lim'.split(' ').map((x) => x.split('=')));
+  const VISTA_FN = Object.fromEntries('sen=sen tg=tg arcsen=arcsen arctg=arctg senh=senh tgh=tgh máx=máx mín=mín lím=lím'.split(' ').map((x) => x.split('=')));
   const nombreFn = (f) => VISTA_FN[f] || f;
   const FUNC = new Set(['cos', 'tan', 'ln', 'log', 'exp', 'arccos', 'cosh', 'sin', 'arcsin', 'arctan', 'sinh', 'tanh', 'max', 'min', 'lim', ...Object.keys(VISTA_FN)]);
   const OPS = '+-−=·×÷⇒⇔→←↔≈≠<>≤≥±∓,;:!∝∈∼≡∑∏∫∂∇⊥∥';
@@ -37,7 +37,7 @@ const Mates = (() => {
       let prevOp = true;
       while (p < tk.length && !(cierre && es(cierre))) {
         const k = ver();
-        if (k.t === 's' && OPS.includes(k.v) && !(k.v === '∫' && tk[p + 1] && tk[p + 1].t === 's' && (tk[p + 1].v === '_' || tk[p + 1].v === '^'))) {
+        if (k.t === 's' && OPS.includes(k.v) && !((k.v === '∫' || k.v === '∑' || k.v === '∏') && tk[p + 1] && tk[p + 1].t === 's' && (tk[p + 1].v === '_' || tk[p + 1].v === '^'))) {
           p++;
           const v = k.v === '-' ? '−' : k.v;
           const signo = prevOp && (v === '−' || v === '+' || v === '±');
@@ -122,7 +122,7 @@ const Mates = (() => {
   function pinta(raiz) { if (typeof document === 'undefined') return; for (const el of (raiz || document).querySelectorAll('.m:not([data-m])')) { el.dataset.m = '1'; el.innerHTML = html(el.innerHTML.includes('$') ? el.innerHTML : `$${el.innerHTML}$`); } }
   if (typeof document !== 'undefined') {
     const st = document.createElement('style');
-    st.textContent = '@font-face { font-family: "STIX Two Math"; src: url(../../../fuentes/stix-two-math.woff2) format("woff2"); font-display: swap }\nmath { font-family: "STIX Two Math", "Cambria Math", math; font-size: 1.08em }\nmath mtext { font-family: "STIX Two Text", "STIX Two Math", serif }';
+    st.textContent = '@font-face { font-family: "STIX Two Math"; src: url(../../fuentes/stix-two-math.woff2) format("woff2"); font-display: swap }\nmath { font-family: "STIX Two Math", "Cambria Math", math; font-size: 1.08em }\nmath mtext { font-family: "STIX Two Text", "STIX Two Math", serif }';
     document.head.appendChild(st);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => pinta()); else pinta();
   }

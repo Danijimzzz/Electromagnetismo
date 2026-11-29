@@ -17,8 +17,19 @@
 
   /* ---------- Formulario ---------- */
   const fila = (k, nom, ph) => `<label for="f-${k}">${nom}</label><input id="f-${k}" class="in" data-k="${k}" value="${esc(sc[k] ?? '')}" placeholder="${ph}" autocomplete="off" spellcheck="false">`;
-  function formulario() { $('#campos').innerHTML = fila('f', 'Función f', 'x + y') + fila('g', 'Restricción g', 'x^2 + y^2') + fila('c', 'g es igual a c =', '1'); }
-  $('#campos').addEventListener('input', (e) => { const t = e.target; if (!t.dataset.k) return; sc[t.dataset.k] = t.value; $('#ejemplos').value = ''; calcula(); });
+  const modo = () => (sc.modo === 'region' || sc.modo === 'dos' ? sc.modo : 'una');
+  function formulario() {
+    const m = modo();
+    $('#campos').innerHTML = `<label for="f-modo">Tipo de problema</label><select id="f-modo" class="in" data-k="modo"><option value="una"${m === 'una' ? ' selected' : ''}>Una restricción g = c</option><option value="dos"${m === 'dos' ? ' selected' : ''}>Dos restricciones (tres variables)</option><option value="region"${m === 'region' ? ' selected' : ''}>Extremos absolutos en la región g ≤ c</option></select>`
+      + fila('f', 'Función f', 'x + y') + fila('g', m === 'dos' ? 'Primera restricción g' : 'Restricción g', 'x^2 + y^2') + fila('c', m === 'region' ? 'La región es g ≤ c, con c =' : m === 'dos' ? 'g es igual a c =' : 'g es igual a c =', '1')
+      + (m === 'dos' ? fila('g2', 'Segunda restricción g₂', 'x + y + z') + fila('c2', 'g₂ es igual a c₂ =', '1') : '');
+  }
+  $('#campos').addEventListener('input', (e) => {
+    const t = e.target; if (!t.dataset.k) return;
+    sc[t.dataset.k] = t.value; $('#ejemplos').value = '';
+    if (t.dataset.k === 'modo') { if (t.value === 'una') { delete sc.modo; delete sc.g2; delete sc.c2; } else if (t.value === 'dos') { sc.g2 = sc.g2 ?? ''; sc.c2 = sc.c2 ?? '1'; } formulario(); }
+    calcula();
+  });
 
   /* ---------- Ejemplos ---------- */
   const sel = $('#ejemplos');
@@ -36,7 +47,7 @@
     sc = k === 0 ? { f: 'x^2 + y^2', g: 'x + y', c } : k === 1 ? { f: 'x y', g: '2x + 2y', c: String(4 * ent(1, 6)) } : { f: 'x^2 + 2y^2', g: 'x + y', c: String(3 * ent(1, 4)) };
     formulario(); calcula(); sel.value = '';
   }
-  const enunciado = () => `Halla los extremos de <b>f(x, y) = ${esc(sc.f)}</b> con la restricción <b>${esc(sc.g)} = ${esc(sc.c)}</b>: el punto crítico, el valor de λ y el valor de f.`;
+  const enunciado = () => modo() === 'region' ? `Halla el máximo y el mínimo absolutos de <b>f(x, y) = ${esc(sc.f)}</b> en la región <b>${esc(sc.g)} ≤ ${esc(sc.c)}</b>: los puntos críticos del interior, los de la frontera y el valor de f.` : `Halla los extremos de <b>f(x, y) = ${esc(sc.f)}</b> con la restricción <b>${esc(sc.g)} = ${esc(sc.c)}</b>: el punto crítico, el valor de λ y el valor de f.`;
 
   /* ---------- Cálculo ---------- */
   const dato = (t, v, c = '') => `<div${c ? ` class="${c}"` : ''}><span>${t}</span><b>${v}</b></div>`;
@@ -52,12 +63,14 @@
     if (sol.constante !== null) h = dato('f es constante sobre la restricción', `f = ${f(sol.constante, 6)} en todos sus puntos`, 'ancho num');
     else if (!sol.puntos.length) h = dato('Puntos críticos', 'Ninguno encontrado', 'ancho');
     else {
-      h += sol.puntos.map((q, i) => dato(`Punto ${i + 1}: ${q.tipo}`, `${pt(q)} · ${q.singular ? '∇g = 0 aquí' : `λ = ${f(q.lambda, 5)}`} · f = ${f(q.valor, 5)}`, 'ancho num')).join('');
-      h += dato('Máximo de f entre ellos', f(sol.max, 6), 'num') + dato('Mínimo de f entre ellos', f(sol.min, 6), 'num');
+      const mult = (q) => (q.singular ? '∇g = 0 aquí' : q.interior ? '∇f = 0 aquí' : sol.dos ? `λ = ${f(q.lambda, 5)}, μ = ${f(q.mu, 5)}` : `λ = ${f(q.lambda, 5)}`);
+      const lugar = (q) => (sol.region ? ` (${q.interior ? 'interior' : 'frontera'})` : ''), absol = (q) => (q.abs === 'máximo' ? ' · máximo absoluto' : q.abs === 'mínimo' ? ' · mínimo absoluto' : '');
+      h += sol.puntos.map((q, i) => dato(`Punto ${i + 1}${lugar(q)}: ${q.tipo}${absol(q)}`, `${pt(q)} · ${mult(q)} · f = ${f(q.valor, 5)}`, 'ancho num')).join('');
+      h += dato(sol.region ? 'Máximo absoluto de f' : 'Máximo de f entre ellos', f(sol.max, 6), 'num') + dato(sol.region ? 'Mínimo absoluto de f' : 'Mínimo de f entre ellos', f(sol.min, 6), 'num');
     }
     $('#resumen').innerHTML = h;
     $('#pasos').innerHTML = sol.pasos.map((p) => `<li><strong>${Mates.html(p.t)}</strong>${Mates.html(p.html)}</li>`).join('');
-    $('#leyenda').innerHTML = sol.dim === 2 ? 'Gris: curvas de nivel de f. Azul: la restricción. Los puntos críticos son verdes (máximo), rojos (mínimo) o naranjas (no decide); la curva de nivel que pasa por cada uno es tangente a la restricción.' : 'Con tres variables no se dibuja: la restricción es una superficie. Mira los puntos y su clasificación.';
+    $('#leyenda').innerHTML = sol.dos ? 'Con dos restricciones la solución está en la curva donde se cortan las dos superficies: no se dibuja. Mira los puntos, λ, μ y su clasificación.' : sol.dim === 2 ? 'Gris: curvas de nivel de f. Azul: la restricción. Los puntos críticos son verdes (máximo), rojos (mínimo) o naranjas (no decide); la curva de nivel que pasa por cada uno es tangente a la restricción.' : 'Con tres variables no se dibuja: la restricción es una superficie. Mira los puntos y su clasificación.';
     dibuja();
   }
 
@@ -100,7 +113,7 @@
     trazo(contorno(Gn, sol.c, -ext, ext, -ext, ext, 200), col['--restr'], 2.6);
     g.restore();
     const cl = { máximo: col['--pmax'], mínimo: col['--pmin'] };
-    for (const q of sol.puntos) { g.fillStyle = cl[q.tipo] || col['--psilla']; g.strokeStyle = col['--ink']; g.lineWidth = 1.2; g.beginPath(); g.arc(X(q.p[0]), Y(q.p[1]), 5.5, 0, 7); g.fill(); g.stroke(); }
+    for (const q of sol.puntos) { g.fillStyle = (sol.region ? cl[q.abs] : cl[q.tipo]) || col['--psilla']; g.strokeStyle = col['--ink']; g.lineWidth = 1.2; g.beginPath(); g.arc(X(q.p[0]), Y(q.p[1]), 5.5, 0, 7); g.fill(); g.stroke(); }
     g.fillStyle = col['--muted']; g.font = '12px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
     for (const a of marcas(-ext, ext, 6)) g.fillText(txt(f(a, 3)), X(a), oy + lado + 6);
     g.textAlign = 'right'; g.textBaseline = 'middle';

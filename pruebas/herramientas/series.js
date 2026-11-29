@@ -38,6 +38,32 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
       const p2 = pr(rb('1/n^2')); if (!p2 || Math.abs(p2.valor - 2) > 0.06) mal('Series · Raabe: Σ1/n² debería dar R ≈ 2');
       if (pr(rb('3^n/n!'))) mal('Series · Raabe no debería salir cuando el cociente ya decide');
     }
+    // SE-3 · cota conocida: |sen n| ≤ 1, |cos n| ≤ 1, arctg n ≤ π/2 y ln n ≤ nᵋ. La suma se contrasta con una suma directa de un millón de términos
+    {
+      const cb = (an) => C.resolver({ an, n0: '1' }), pc = (x) => x.pruebas.find((q) => q.nombre === 'Comparación con una cota');
+      for (const [an, g] of [['sen(n)/n^2', (n) => Math.sin(n) / n ** 2], ['cos(n)/n^3', (n) => Math.cos(n) / n ** 3], ['sen(n)^2/n^2', (n) => Math.sin(n) ** 2 / n ** 2], ['n*sen(n)/n^3', (n) => Math.sin(n) / n ** 2]]) {
+        const x = cb(an); let t = 0; for (let n = 1; n <= 1e6; n++) t += g(n);
+        if (x.veredicto !== 'converge' || x.absoluta !== true || !pc(x) || pc(x).veredicto !== 'converge') mal(`Series · ${an} debería converger absolutamente por la cota`);
+        else if (Math.abs(x.suma - t) > Math.max(2 * x.sumaError, 2e-6)) mal(`Series · suma de ${an}: ${x.suma} (± ${x.sumaError}) y la directa da ${t}`);
+      }
+      if (cb('arctg(n)/n^2').veredicto !== 'converge' || cb('ln(n)/n^1.5').veredicto !== 'converge') mal('Series · arctg n / n² y ln n / n^1,5 deberían converger');
+      // sen n / n: la cota solo da Σ1/n, que diverge, así que no decide (converge condicionalmente por Dirichlet) y NO se dice que diverge
+      const sn = cb('sen(n)/n'); if (sn.veredicto !== 'indeterminado' || !pc(sn) || pc(sn).veredicto !== 'no concluye') mal(`Series · sen n / n debería quedar sin decidir (sale «${sn.veredicto}»)`);
+      if (cb('sen(n)').veredicto !== 'diverge') mal('Series · Σ sen n debería divergir: aₙ no tiende a 0');
+    }
+    // SE-5 · series de potencias: radio, extremos e intervalo (a mano: R = 2 y [−2, 2); R = 3 y [−2, 4]; R = ∞; R = 0; R = 1 y (−1, 1]; R = 1/3 centrada en −1)
+    {
+      const sp = (an, n0, centro) => C.resolver({ modo: 'potencias', an, n0: String(n0), centro: String(centro) });
+      for (const [an, n0, cen, R, iv] of [['1/(n 2^n)', 1, 0, 2, '[−2, 2)'], ['1/(n^2 3^n)', 1, 1, 3, '[−2, 4]'], ['1/n!', 0, 0, Infinity, '(−∞, ∞)'], ['n!', 0, 0, 0, '{0}'], ['(-1)^n/sqrt(n)', 1, 0, 1, '(−1, 1]'], ['1/n', 1, 0, 1, '[−1, 1)'], ['1', 0, 0, 1, '(−1, 1)'], ['2^n/n^2', 1, 0, 0.5, '[−0,5; 0,5]'], ['3^n/n', 1, -1, 1 / 3, '[−1,33333; −0,666667)']]) {
+        const x = sp(an, n0, cen);
+        if (Math.abs(x.R - R) > 1e-9 && !(x.R === R)) mal(`Series · radio de ${an}: ${x.R} en vez de ${R}`);
+        if (x.intervalo !== iv) mal(`Series · intervalo de ${an}: ${x.intervalo} en vez de ${iv}`);
+      }
+      for (const m of ['Radio de convergencia', 'Intervalo de convergencia', 'Extremo']) if (!sp('1/(n 2^n)', 1, 0).pasos.some((ps) => ps.t.startsWith(m) || ps.t.includes(m))) mal(`Series · el desarrollo de la serie de potencias no tiene el paso «${m}»`);
+      for (const [sc, q] of [[{ modo: 'potencias', an: '', n0: '0', centro: '0' }, 'falta cₙ'], [{ modo: 'potencias', an: '1/n', n0: '0', centro: '0' }, 'cₙ no definido en n = 0'], [{ modo: 'potencias', an: '1/n', n0: '1', centro: 'q' }, 'centro desconocido']]) {
+        let ok = false; try { C.resolver(sc); } catch (e) { ok = true; } if (!ok) mal(`Series · potencias: ${q} no da error`);
+      }
+    }
     if (!(Math.abs(C.resolver({ an: '1/n^2', n0: '1' }).suma - Math.PI ** 2 / 6) < 1e-6)) mal('Series · Σ1/n² ya no suma π²/6');
     if (Math.abs(C.resolver({ an: 'n^2/2^n', n0: '2' }).suma - 5.5) > 1e-9) mal('Series · Σ n²/2ⁿ desde 2 debería sumar 5,5');
     for (const [sc, q] of [[{ an: '', n0: '1' }, 'falta aₙ'], [{ an: '1/(n-3)', n0: '1' }, 'aₙ no definido en n = 3'], [{ an: '1/n', n0: '1,5' }, 'n0 no entero'], [{ an: '1/z', n0: '1' }, 'variable desconocida']]) {

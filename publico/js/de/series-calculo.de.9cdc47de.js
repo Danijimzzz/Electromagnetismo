@@ -18,6 +18,7 @@ const Series = (() => {
   const FACT = [1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880];
   const cTxt = (x) => String(+x.toFixed(12));
   function resolver(sc) {
+    if (sc.modo === 'potencias') return potencias(sc);
     if (vacio(sc.an)) throw new Error('Das allgemeine Glied aₙ fehlt');
     const n0 = vacio(sc.n0) ? 1 : +String(sc.n0).trim().replace(',', '.');
     if (!Number.isInteger(n0) || n0 < 0 || n0 > 1000) throw new Error('Der erste Wert von n muss eine ganze Zahl zwischen 0 und 1000 sein');
@@ -51,7 +52,9 @@ const Series = (() => {
 
     const vals = ns.map((n) => a(n)), L = vals[vals.length - 1];
     const U = vals[vals.length - 1], P = vals[vals.length - 2];
-    const tiendeA0 = Math.abs(U) < 1e-8 || Math.abs(U) < 0.95 * Math.abs(P);
+    const env = ns.map((N) => { let m = 0; for (let k = 0; k < 100; k++) m = Math.max(m, Math.abs(a(N + k))); return m; });
+    const bajaEnv = env.length > 2 && env.every((e, i) => i === 0 || e < 0.95 * env[i - 1]) && env[env.length - 1] < 1e-2;
+    const tiendeA0 = Math.abs(U) < 1e-8 || Math.abs(U) < 0.95 * Math.abs(P) || bajaEnv;
     const crece = Math.abs(U) > 1e12 && Math.abs(U) >= Math.abs(P);
     const lim = crece ? (U > 0 ? Infinity : -Infinity) : tiendeA0 ? 0 : U;
     const limTxt = crece ? (U > 0 ? '∞' : '−∞') : tiendeA0 ? '0' : f(U, 5);
@@ -116,7 +119,7 @@ const Series = (() => {
         const C = Math.abs(a(1e5)) * 1e5 ** pu;
         const cerca1 = !pura && !exacto && Math.abs(pu - 1) < 0.03;
         const v = cerca1 ? 'no concluye' : pu > 1 ? 'converge' : 'diverge';
-        pot = { p: pu, C, pura, v };
+        pot = { p: pu, C, pura, v }; out.pot = pot;
         out.pruebas.push({ nombre: 'Vergleich mit 1/nᵖ', veredicto: v, valor: pu });
         pasos.push({ t: 'Vergleich mit der p-Reihe', html: `Für großes $n$ ist $|a_n| ≈ ${f(C, 4)} · {1}/{n^{${f(pu, 6)}}}$, von der Form $C/n^p$ mit $p = ${f(pu, 6)}$${pura ? ' (exakter Exponent: aₙ ist eine Potenz von n)' : ''}. ${cerca1 ? 'Da $p$ so nahe bei 1 liegt und nur eine Schätzung ist (aₙ ist keine exakte Potenz von $n$), <b>entscheidet</b> der Vergleich <b>nicht</b>: Versuche das Integralkriterium oder eine Ungleichung.' : pu > 1 ? 'Da $p > 1$, konvergiert die Reihe $∑ 1/n^p$, und (nach dem Grenzwertvergleich) <b>konvergiert sie absolut</b>.' : 'Da $p ≤ 1$, divergiert die Reihe $∑ 1/n^p$, und <b>$∑ |a_n|$ divergiert</b>.'}` });
       } else {
@@ -147,7 +150,12 @@ const Series = (() => {
 
     const decideInt = integ && integ.v !== 'no concluye' && vc === 'no concluye' && vr === 'no concluye' && (integ.exacta || !pot || pot.v === 'no concluye');
     const abs0 = decideInt ? integ.v : geo ? (geoV === 'converge' ? 'converge' : 'diverge') : (vc !== 'no concluye' ? vc : vr !== 'no concluye' ? vr : pot ? out.pruebas.find((p) => p.nombre.startsWith('Vergleich')).veredicto : 'no concluye');
-    const abs = abs0 === 'no concluye' && vrb !== 'no aplica' && vrb !== 'no concluye' ? vrb : abs0;
+    let abs = abs0 === 'no concluye' && vrb !== 'no aplica' && vrb !== 'no concluye' ? vrb : abs0;
+    let cota = null;
+    if (abs === 'no concluye' && !alterna) {
+      try { cota = pruebaCota(ast, n0); } catch (e) { cota = null; }
+      if (cota) { out.pruebas.push({ nombre: 'Vergleich mit einer Schranke', veredicto: cota.v }); pasos.push({ t: 'Vergleich mit einer bekannten Schranke', html: cota.html }); if (cota.v === 'converge') abs = 'converge'; }
+    }
     let veredicto, texto;
     const divAbsSolo = (vc === 'diverge' || vr === 'diverge') ? 'serie' : 'abs';
     if (abs === 'converge') { veredicto = 'converge'; out.absoluta = true; texto = 'Konvergiert absolut (und damit überhaupt).'; }
@@ -164,11 +172,116 @@ const Series = (() => {
 
     out.parciales = parciales(a, n0, 40);
     if (veredicto === 'converge') {
-      const S = estimaSuma(a, n0, { geo, S: out.sumaExacta, alterna, pot, L: Lc, cola: decideInt && integ.cola && !(pot && pot.pura) ? integ.cola : null, sg: sgn });
+      const S = estimaSuma(a, n0, { geo, S: out.sumaExacta, alterna, pot, cota, L: Lc, cola: decideInt && integ.cola && !(pot && pot.pura) ? integ.cola : null, sg: sgn });
       out.suma = S.v; out.sumaError = S.err;
       pasos.push({ t: 'Summe', html: geo ? `$S = ${f(S.v, 8)}$ (exakt, aus der geometrischen Formel).` : `$S ≈ ${f(S.v, 6)}$ ${S.nota}` });
     }
     return out;
+  }
+
+  const racional = (x) => { for (let q = 1; q <= 12; q++) { const p = Math.round(x * q); if (p > 0 && Math.abs(x - p / q) < 2e-4 * Math.max(1, x)) return { p, q }; } return null; };
+  const etqExtremo = (r) => (r.veredicto === 'converge' ? (r.absoluta === true ? 'converge absolutamente' : r.absoluta === false ? 'converge condicionalmente' : 'converge') : r.veredicto === 'diverge' ? 'diverge' : 'no se decide');
+  function potencias(sc) {
+    if (vacio(sc.an)) throw new Error('Der Koeffizient cₙ fehlt');
+    const n0 = vacio(sc.n0) ? 0 : +String(sc.n0).trim().replace(',', '.');
+    if (!Number.isInteger(n0) || n0 < 0 || n0 > 1000) throw new Error('Der erste Wert von n muss eine ganze Zahl zwischen 0 und 1000 sein');
+    const ctxt = vacio(sc.centro) ? '0' : String(sc.centro), cc = E.valor(E.lee(ctxt, 'El centro a', []), 0);
+    if (!isFinite(cc)) throw new Error('Der Mittelpunkt a muss eine Zahl sein');
+    const ast = E.lee(sc.an, 'Der Koeffizient cₙ', ['n']), c = (n) => E.valor(ast, 0, { n }), T = E.texto(ast);
+    if (!isFinite(c(n0))) throw new Error(`cₙ ist für n = ${n0} nicht definiert: Beginne bei einem größeren n`);
+    for (let n = n0; n < n0 + 60; n++) if (!isFinite(c(n))) throw new Error(`cₙ ist für n = ${n} nicht definiert`);
+    const x = cc === 0 ? 'x' : `(x ${cc < 0 ? '+' : '−'} ${f(Math.abs(cc), 8)})`;
+    const pasos = [{ t: 'Potenzreihe', html: `$∑_{n=${n0}}^{∞} c_n ${x}^n$ mit $c_n = ${T}$ und Mittelpunkt $a = ${f(cc, 8)}$` }];
+    const out = { modo: 'potencias', an: sc.an, n0, T, centro: cc, pasos, pruebas: [] };
+    const ns = LISTAS.find((L) => L.every((n) => isFinite(c(n)) && c(n) !== 0 && isFinite(c(n + 1)) && c(n + 1) !== 0));
+    if (!ns) { out.veredicto = 'indeterminado'; out.texto = 'Ich kann cₙ für große n nicht auswerten (es verschwindet oder läuft über), daher kann ich den Radius nicht abschätzen.'; pasos.push({ t: 'Ergebnis', html: out.texto }); return out; }
+    const rr = ns.map((n) => Math.abs(c(n + 1) / c(n))), nA = ns[ns.length - 1], nB = ns[ns.length - 2];
+    const estable = (v) => Math.abs(v[v.length - 1] - v[v.length - 2]) < 0.05 * Math.max(1, v[v.length - 1]);
+    let L, via = 'cociente';
+    const baja = rr[rr.length - 1] < 0.05 && rr[rr.length - 1] < 0.8 * rr[rr.length - 2], sube = rr[rr.length - 1] > 20 && rr[rr.length - 1] > 1.2 * rr[rr.length - 2];
+    if (baja) L = 0; else if (sube) L = Infinity;
+    else if (estable(rr)) {
+      const k = rr.length, [n1, n2, n3] = [ns[k - 3], ns[k - 2], ns[k - 1]], [y1, y2, y3] = [rr[k - 3], rr[k - 2], rr[k - 1]];
+      const u = [1 / n1, 1 / n2, 1 / n3], y = [y1, y2, y3];
+      L = k >= 3 ? y.reduce((t, yi, i) => t + yi * u.reduce((q, uj, j) => (j === i ? q : q * (0 - uj) / (u[i] - uj)), 1), 0) : (nA * y3 - nB * y2) / (nA - nB);
+      if (!isFinite(L) || Math.abs(L - y3) > 0.5 * Math.max(y3, 1e-300) + 1e-12) L = (nA * rr[k - 1] - nB * rr[k - 2]) / (nA - nB);
+      L = Math.max(0, L);
+    }
+    else { const rt = ns.map((n) => Math.abs(c(n)) ** (1 / n)); via = 'raíz'; L = estable(rt) ? rt[rt.length - 1] : NaN; }
+    if (!isFinite(L) && L !== Infinity) { out.veredicto = 'indeterminado'; out.texto = 'Quotient und Wurzel stabilisieren sich nicht (cₙ verschwindet stellenweise oder oszilliert): Ich kann den Radius nicht abschätzen.'; pasos.push({ t: 'Ergebnis', html: out.texto }); return out; }
+    const qLim = via === 'cociente' ? '$L = lím_{n→∞} |{c_{n+1}}/{c_n}|$' : '$L = lím_{n→∞} |c_n|^{1/n}$';
+    let R, Rtxt = null, exacto = true;
+    if (L === 0) R = Infinity; else if (L === Infinity) R = 0;
+    else { R = 1 / L; const rq = racional(R); exacto = rq !== null; if (exacto) { R = rq.p / rq.q; Rtxt = rq.q === 1 ? `${rq.p}` : `${rq.p}/${rq.q}`; } else Rtxt = cTxt(R); }
+    out.R = R; out.exacto = exacto;
+    pasos.push({ t: via === 'cociente' ? 'Konvergenzradius (Quotientenkriterium)' : 'Konvergenzradius (Wurzelkriterium)', html: `${qLim} ${L === 0 ? '= 0 (der Quotient wird so klein, dass er gegen 0 geht)' : L === Infinity ? '= ∞' : `≈ ${f(L, 6)}`}, und der Radius ist $R = 1/L = ${R === Infinity ? '∞' : R === 0 ? '0' : f(R, 6)}$${exacto || !isFinite(R) || R === 0 ? '' : ' (keine einfache rationale Zahl: Es ist eine Schätzung)'}.` });
+    const a = cc, fa = (v) => f(v, 6);
+    if (R === Infinity) {
+      out.intervalo = '(−∞, ∞)'; out.extremos = [];
+      pasos.push({ t: 'Konvergenzintervall', html: 'Wegen $R = ∞$ <b>konvergiert die Reihe für jedes $x$ absolut</b>: $(−∞, ∞)$.' });
+      out.pruebas.push({ nombre: 'Konvergenzradius', veredicto: 'converge', valor: Infinity }); out.veredicto = 'converge';
+      return out;
+    }
+    if (R === 0) {
+      out.intervalo = `{${fa(a)}}`; out.extremos = [];
+      pasos.push({ t: 'Konvergenzintervall', html: `Wegen $R = 0$ konvergiert die Reihe nur im Mittelpunkt: $x = ${fa(a)}$.` });
+      out.pruebas.push({ nombre: 'Konvergenzradius', veredicto: 'diverge', valor: 0 }); out.veredicto = 'diverge';
+      return out;
+    }
+    out.pruebas.push({ nombre: 'Konvergenzradius', veredicto: 'converge', valor: R });
+    out.extremos = [];
+    pasos.push({ t: 'Innerhalb des Intervalls', html: `Für $|x − ${fa(a)}| < ${fa(R)}$ <b>konvergiert die Reihe absolut</b>: $(${fa(a - R)}${(fa(a - R) + fa(a + R)).includes(',') ? '; ' : ', '}${fa(a + R)})$. Die Randpunkte müssen einzeln untersucht werden.` });
+    for (const sg of [-1, 1]) {
+      const xe = a + sg * R, tr = `(${sg < 0 ? '-' : ''}(${Rtxt}))^n`, an = `(${sc.an})*${tr}`;
+      let r; try { r = resolver({ an, n0: String(n0) }); } catch (e) { r = { veredicto: 'indeterminado', texto: e.message, pruebas: [], pasos: [] }; }
+      const decisivos = (r.pruebas || []).filter((p) => p.veredicto !== 'no concluye' && p.veredicto !== 'no aplica' && p.nombre !== 'Notwendige Bedingung').map((p) => `${p.nombre} (${p.veredicto === 'converge' ? 'converge' : 'diverge'})`);
+      out.extremos.push({ x: xe, veredicto: r.veredicto, absoluta: r.absoluta });
+      out.pruebas.push({ nombre: `Randpunkt x = ${fa(xe)}`, veredicto: r.veredicto === 'indeterminado' ? 'no concluye' : r.veredicto });
+      pasos.push({ t: `Randpunkt $x = ${fa(xe)}$`, html: `$∑ ${r.T || an}$ ${etqExtremo(r) === 'no se decide' ? '<b>bleibt mit den verfügbaren Kriterien unentschieden</b>' : `<b>${etqExtremo(r)}</b>`}${r.texto && r.veredicto === 'diverge' && /no tiende a 0/.test(r.texto) ? ' (die Glieder gehen nicht gegen 0)' : decisivos.length ? ` (por ${decisivos.join(', ')})` : ''}.${exacto ? '' : ' Der Radius ist genähert: Dieser Randpunkt ist nur ein Anhaltspunkt.'}` });
+    }
+    const [e1, e2] = out.extremos, ok = (e) => e.veredicto === 'converge', und = (e) => e.veredicto === 'indeterminado';
+    const sep = (fa(a - R) + fa(a + R)).includes(',') ? '; ' : ', ';
+    out.intervalo = `${ok(e1) ? '[' : '('}${fa(a - R)}${sep}${fa(a + R)}${ok(e2) ? ']' : ')'}`;
+    out.veredicto = 'converge';
+    pasos.push({ t: 'Konvergenzintervall', html: `$${out.intervalo}$${und(e1) || und(e2) ? ' (Ich konnte einen Randpunkt nicht entscheiden: Prüfe ihn von Hand)' : ''}. ${ok(e1) && ok(e2) ? 'Sie konvergiert an beiden Randpunkten.' : !ok(e1) && !ok(e2) ? 'Sie divergiert an beiden Randpunkten.' : `Sie konvergiert bei $x = ${fa(ok(e1) ? a - R : a + R)}$ und divergiert am anderen Randpunkt.`}` });
+    return out;
+  }
+
+  function factores(n, num, den, inv) {
+    if (n.t === '*') { factores(n.a, num, den, inv); factores(n.b, num, den, inv); }
+    else if (n.t === '/') { factores(n.a, num, den, inv); factores(n.b, num, den, !inv); }
+    else if (n.t === 'neg') factores(n.a, num, den, inv);
+    else (inv ? den : num).push(n);
+  }
+  const sinN = (n, nodo) => (n === nodo ? { t: 'n', v: 1 } : !n || typeof n !== 'object' ? n : Object.fromEntries(Object.entries(n).map(([k, v]) => [k, sinN(v, nodo)])));
+  const esN = (n) => n && n.t === 'x' && n.n === 'n';
+  function cotaDe(n) {
+    const fa = (g) => (g && g.t === 'fn' ? g : null);
+    if (fa(n) && (n.f === 'sin' || n.f === 'cos')) return { B: 1, t: `|${E.texto(n)}| ≤ 1` };
+    if (fa(n) && n.f === 'arctan') return { B: Math.PI / 2, t: `|${E.texto(n)}| ≤ π/2` };
+    if (n.t === '^' && fa(n.a) && (n.a.f === 'sin' || n.a.f === 'cos') && n.b.t === 'n' && n.b.v > 0) return { B: 1, t: `|${E.texto(n.a)}|^{${n.b.v}} ≤ 1` };
+    if (fa(n) && n.f === 'ln' && esN(n.a)) return { ln: true };
+    return null;
+  }
+  function pruebaCota(ast, n0) {
+    const num = [], den = []; factores(ast, num, den, false);
+    for (const fac of num) {
+      const c = cotaDe(fac); if (!c) continue;
+      const resto = E.texto(E.simp(sinN(ast, fac)));
+      const R = resolver({ an: resto, n0: String(n0) });
+      if (c.ln) {
+        const q = R.pot && R.pot.v === 'converge' ? R.pot : null;
+        if (!q || q.p <= 1) return { v: 'no concluye', html: `Es gibt einen Faktor $ln n$, der langsamer wächst als jede Potenz $n^{ε}$, aber der Rest, $${resto}$, ist keine Potenz $1/n^p$ mit $p > 1$, die genug Spielraum zum Absorbieren lässt: Der Vergleich <b>entscheidet nicht</b>.` };
+        const eps = (q.p - 1) / 2;
+        return { v: 'converge', html: `Ohne $ln n$ bleibt $|{a_n}/{ln n}| ≈ ${f(q.C, 4)}/n^{${f(q.p, 6)}}$ mit $p > 1$. Da $ln n ≤ n^{ε}$ für großes $n$ gilt, mit $ε = ${f(eps, 4)}$ (jedes $ε < p − 1$ genügt), folgt $|a_n| ≲ ${f(q.C, 4)}/n^{${f(q.p - eps, 6)}}$ mit Exponent $> 1$: Nach dem Vergleichskriterium <b>konvergiert sie absolut</b>.` };
+      }
+      const okR = R.veredicto === 'converge' && R.absoluta === true;
+      const pot = okR && R.pot && R.pot.v === 'converge' && R.pot.pura ? R.pot : null;
+      const head = `Der Faktor $${E.texto(fac)}$ ist beschränkt: $${c.t}$, also $|a_n| ≤ ${c.B === 1 ? '' : `${f(c.B, 5)} · `}|${resto}|$.`;
+      if (!okR) return { v: 'no concluye', html: `${head} Aber $∑ ${resto}$ ${R.veredicto === 'diverge' ? 'divergiert' : 'konvergiert nicht absolut (oder es ist unbekannt)'}, die Schranke nützt also nichts: Der Vergleich <b>entscheidet nicht</b> (versuche das Dirichlet-Kriterium).` };
+      return { v: 'converge', B: c.B, pot, html: `${head} Die Majorantenreihe $∑ ${resto}$ <b>konvergiert absolut</b>, und nach dem Vergleichskriterium <b>konvergiert $∑ |a_n|$</b>: Die Reihe <b>konvergiert absolut</b>.` };
+    }
+    return null;
   }
 
   const enX = (n) => (!n || typeof n !== 'object' ? n : n.t === 'x' ? { t: 'x' } : n.t === 'fn' && n.f === 'fact' ? null : Object.fromEntries(Object.entries(n).map(([k, v]) => [k, enX(v)])));
@@ -237,9 +350,10 @@ const Series = (() => {
 
   function parciales(a, n0, k) { const s = []; let acc = 0; for (let i = 0; i < k; i++) { acc += a(n0 + i); s.push(acc); } return s; }
 
-  function estimaSuma(a, n0, { geo, S, alterna, pot, L, cola, sg }) {
+  function estimaSuma(a, n0, { geo, S, alterna, pot, cota, L, cola, sg }) {
     if (geo && S !== undefined) return { v: S, err: 0, nota: '' };
     const suma = (N) => { let s = 0; for (let n = n0; n <= N; n++) s += a(n); return s; };
+    if (cota && cota.pot) { const N = 20000, err = cota.B * cota.pot.C * N ** (1 - cota.pot.p) / (cota.pot.p - 1); return { v: suma(N), err, nota: `(Partialsumme bis n = 20 000; nach der Schranke ist der Rest kleiner als $${f(err, 2)}$)` }; }
     if (cola) { const N = 20000, c1 = cola(N + 1), c2 = cola(N); if (isFinite(c1) && isFinite(c2)) return { v: suma(N) + (sg * (c1 + c2)) / 2, err: Math.abs(c2 - c1) / 2 + 1e-12, nota: '(Partialsumme bis n = 20 000 plus der Rest, den das Integralkriterium zwischen $∫_{N+1}^{∞} f$ und $∫_{N}^{∞} f$ einschließt)' }; }
     if (alterna) {
       const N = 4000, s1 = suma(N), s2 = s1 + a(N + 1);
@@ -269,6 +383,9 @@ const Series = (() => {
     { clave: 'alterna-abs', nombre: 'Absolut konvergent: Σ (−1)ⁿ/n²', sc: { an: '(-1)^n/n^2', n0: '1' } },
     { clave: 'integral-diverge', nombre: 'Integralkriterium: Σ 1/(n ln n) divergiert', sc: { an: '1/(n ln(n))', n0: '2' } },
     { clave: 'integral-converge', nombre: 'Integralkriterium: Σ 1/(n ln² n) konvergiert', sc: { an: '1/(n ln(n)^2)', n0: '2' } },
+    { clave: 'potencias-cociente', nombre: 'Potenzreihe: Σ xⁿ/(n 2ⁿ)', sc: { modo: 'potencias', an: '1/(n 2^n)', n0: '1', centro: '0' } },
+    { clave: 'potencias-centro', nombre: 'Potenzreihe: Σ (x − 1)ⁿ/(n² 3ⁿ)', sc: { modo: 'potencias', an: '1/(n^2 3^n)', n0: '1', centro: '1' } },
+    { clave: 'potencias-todo-R', nombre: 'Potenzreihe: Σ xⁿ/n! (R = ∞)', sc: { modo: 'potencias', an: '1/n!', n0: '0', centro: '0' } },
     { clave: 'integral-exp', nombre: 'Integralkriterium: Σ n·e^(−n²)', sc: { an: 'n e^(-n^2)', n0: '1' } },
   ];
 

@@ -12,6 +12,19 @@
 const Version = (() => {
   const registros = {
     web: [
+      { v: '1.30', fecha: '2026-11-29', titulo: 'Más Matemáticas', subtitulo: 'Series de potencias, Lagrange con dos restricciones y extremos absolutos, la fase de Fourier y Laplace con √t, f(t)/t y funciones periódicas.', secciones: [
+        { icono: '∑', titulo: 'Series y Lagrange', puntos: [
+          '**Series de potencias:** radio e intervalo de convergencia, con el estudio de cada extremo (@matematicas).',
+          '**Series:** el criterio de comparación con cota conocida (|sen n|, arctg n, ln n…) decide series que antes quedaban sin resolver.',
+          '**Lagrange con dos restricciones:** ∇f = λ∇g₁ + μ∇g₂ con la clasificación de cada punto.',
+          '**Extremos absolutos en una región** g ≤ c: puntos interiores y de la frontera, y el máximo y el mínimo globales.',
+        ] },
+        { icono: '∿', titulo: 'Fourier y Laplace', puntos: [
+          '**Fourier:** nueva gráfica con el espectro de fase de cada armónico.',
+          '**Laplace:** potencias no enteras (√t, t^1,5·e^(−2t)) con la función gamma, divisiones entre t como sen t / t y funciones periódicas (onda cuadrada, diente de sierra, |sen t|).',
+          'Las fórmulas con ∑ y ∏ muestran ahora sus límites arriba y abajo.',
+        ] },
+      ] },
       { v: '1.29', fecha: '2026-11-29', titulo: 'Choques, óptica, fluidos y calor con más casos', subtitulo: 'Péndulo balístico, explosiones, ley de Snell, prismas, lupa, telescopio, pérdidas de carga en tuberías y sublimación.', secciones: [
         { icono: '🔭', titulo: 'Física general', puntos: [
           '#fisica/choques',
@@ -879,10 +892,12 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-11-02', cambios: ['Primera versión: Kps a partir de la solubilidad (en mol/L o g/L) y solubilidad a partir del Kps, efecto del ion común, ¿precipita al mezclar dos disoluciones? (con lo que queda disuelto y los gramos de precipitado) y precipitación fraccionada de dos sales. Con 15 sales de ejemplo, el desarrollo paso a paso y un diagrama logarítmico [catión]–[anión] con la recta de saturación.'] },
     ],
     lagrange: [
+      { v: '0.3', fecha: '2026-11-29', cambios: ['Dos restricciones g₁ = c₁ y g₂ = c₂ (∇f = λ∇g₁ + μ∇g₂), con la clasificación de cada punto.', 'Extremos absolutos de f en una región g ≤ c: puntos interiores, frontera y máximo y mínimo globales.'] },
       { v: '0.2', fecha: '2026-11-08', cambios: ['Trata los casos singulares: función objetivo constante y puntos donde el gradiente de la restricción se anula.'] },
       { v: '0.1', fecha: '2026-11-02', cambios: ['Primera versión: extremos de f(x, y) o f(x, y, z) con una restricción g = c. Plantea ∇f = λ∇g, halla los puntos críticos con su λ, dice si cada uno es máximo, mínimo o de silla y dibuja las curvas de nivel con la restricción.'] },
     ],
     series: [
+      { v: '0.5', fecha: '2026-11-29', cambios: ['Series de potencias: radio de convergencia y estudio de los extremos del intervalo.', 'Criterio de comparación con cota conocida (|sen n|, |cos n|, arctg n, ln n).', 'Arreglo: sen(n)/n ya no se da por divergente.'] },
       { v: '0.4', fecha: '2026-11-29', cambios: ['Criterio de Raabe: cuando el del cociente da 1, la herramienta lo aplica sola y decide si la serie converge o diverge (por ejemplo, Σ(2n)!/(4ⁿ(n!)²) diverge y su cubo converge).'] },
       { v: '0.3', fecha: '2026-11-10', cambios: ['Criterio de la integral: busca la primitiva, calcula la integral impropia y decide series como Σ 1/(n ln n) o Σ 1/(n ln² n), que antes quedaban sin decidir.', 'Si no hay primitiva elemental, la integral se estima numéricamente y se avisa de que es una estimación.', 'La suma de las series que convergen muy despacio se da con el resto encerrado entre dos integrales.', 'Si la serie es un desarrollo de Taylor conocido (geométrica, exponencial), un botón la abre en Taylor para ver la suma como límite de los polinomios.'] },
       { v: '0.2', fecha: '2026-11-08', cambios: ['Conclusiones más cuidadas en los casos dudosos, como las series p con exponente muy cercano a 1.'] },
@@ -1257,6 +1272,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-10-24', cambios: ['Primera versión: derivadas de orden 1 a 4 con la regla de cada paso (suma, producto, cociente, cadena, derivación logarítmica) y el resultado simplificado.', 'Recta tangente en un punto y puntos críticos con su tipo.', 'Primitivas por la tabla, sustitución, partes (también dos veces), fracciones simples e identidades trigonométricas, comprobadas derivándolas.', 'Integral definida con la regla de Barrow, o numérica si no hay primitiva elemental, y el área encerrada.', 'Gráfica de f y f′ con la tangente que recorre la curva, o del área que se va llenando con la primitiva.'] },
     ],
     laplace: [
+      { v: '0.3', fecha: '2026-11-29', cambios: ['Potencias no enteras (√t, 1/√t, t^1,5·e^(−2t)) con la función gamma.', 'Divisiones entre t como sen(t)/t, (1 − cos 2t)/t o (e^(−t) − e^(−3t))/t, integrando la transformada.', 'Nuevo modo de funciones periódicas: se escribe un periodo y el periodo T (onda cuadrada, diente de sierra, |sen t|).'] },
       { v: '0.2', fecha: '2026-10-25', cambios: ['Escalón u(t − a), delta δ(t − a) y retrasos e^{−as}, en la directa, en la inversa y en las ecuaciones diferenciales.', 'sen²t, cos²t y productos de senos y cosenos (linealizando), y funciones definidas a trozos.', 'Convolución y función de transferencia H(s), con la respuesta al impulso y al escalón.', 'Sistemas de dos ecuaciones diferenciales por Laplace.', 'Comparte el ejercicio con un enlace (lleva los datos), cópialo como texto o en LaTeX para tus apuntes, o imprímelo o guárdalo en PDF solo con los resultados y el desarrollo.', 'Aviso junto a los datos: ln es el logaritmo neperiano y log, el decimal.', 'Dice si F(s) es estable, marginalmente estable o inestable según sus polos, y la lleva a Control como lazo abierto.'] },
       { v: '0.1', fecha: '2026-10-24', cambios: ['Primera versión: transformada directa de sumas de términos c·tⁿ·e^(at)·sen(bt) o cos(bt), senh y cosh, con la fila de la tabla y la propiedad que usa cada término, y F(s) con denominador común.', 'Inversa por fracciones simples: polos simples, múltiples y complejos (también dobles), con los coeficientes, la fila de la tabla y los valores inicial y final.', 'Ecuaciones diferenciales de primer y segundo orden con condiciones iniciales: transformar, despejar Y(s) y volver.', 'Plano s con los polos y los ceros, y gráfica animada de f(t) con cada término por separado.'] },
     ],
@@ -1296,6 +1312,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-10-24', cambios: ['Primera versión: ecuaciones de primer orden y′ = f(x, y) con el campo de pendientes, el método de Euler (con su tabla) y RK4, y la solución exacta cuando es lineal con coeficiente constante.', 'Ecuaciones lineales de segundo orden con coeficientes constantes: ecuación característica, solución homogénea, particular por coeficientes indeterminados (también con resonancia) y constantes por las condiciones iniciales.', 'Sistemas x′ = f(x, y), y′ = g(x, y): puntos críticos con su tipo (silla, nodo, foco o centro) por los autovalores del jacobiano, solución exacta si es lineal y diagrama de fases con trayectorias.', 'Gráfica animada; tocándola se cambia el punto inicial.'] },
     ],
     fourier: [
+      { v: '0.3', fecha: '2026-11-29', cambios: ['Gráfica del espectro de fase de cada armónico, con descarga.'] },
       { v: '0.2', fecha: '2026-10-25', cambios: ['Arreglo: avisa si la función no es integrable (1/x en [−1, 1]) en vez de dar coeficientes sin sentido.', 'Arreglo: en el móvil las fórmulas largas ya no se salen de la pantalla.', 'Término general en más casos: eˣ, |sen x| o funciones trapezoidales.', 'Los huecos entre tramos se rellenan con 0.', 'Forma compleja (cₙ) y forma amplitud-fase, con el espectro de fase.', 'Suma de series numéricas con Parseval o con un punto (Σ 1/n² = π²/6).', 'Comparte el ejercicio con un enlace (lleva los datos), cópialo como texto o en LaTeX para tus apuntes, o imprímelo o guárdalo en PDF solo con los resultados y el desarrollo.', 'Aviso junto a los datos: ln es el logaritmo neperiano y log, el decimal.'] },
       { v: '0.1', fecha: '2026-10-24', cambios: ['Primera versión: serie de Fourier de una función periódica dada hasta en cuatro tramos (1, x, x^2, |x|, sen x…), o desarrollo en senos o en cosenos de una función en [0, L].', 'Coeficientes a₀, aₙ y bₙ exactos (con π) y su término general cuando siguen una ley, como 2(1 − (−1)ⁿ)/(nπ), con la paridad de la función.', 'Convergencia en los saltos (a la media de los límites laterales), suma parcial en un punto e igualdad de Parseval.', 'Gráfica de la función y de la suma parcial, que se puede ver sumando armónicos uno a uno, y el espectro de amplitudes.'] },
     ],

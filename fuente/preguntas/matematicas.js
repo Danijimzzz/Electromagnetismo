@@ -23,6 +23,8 @@ module.exports = {
   laplace: [
     ['¿Cuáles son las transformadas de Laplace básicas?', 'L{tⁿ} = n!/sⁿ⁺¹, L{eᵃᵗ} = 1/(s − a), L{sen ωt} = ω/(s² + ω²) y L{cos ωt} = s/(s² + ω²). Por linealidad, L{3e²ᵗ + sen 4t} = 3/(s − 2) + 4/(s² + 16).'],
     ['¿Cómo se resuelve una EDO con Laplace?', 'Se usa L{y′} = sY − y(0) y L{y″} = s²Y − s·y(0) − y′(0), se despeja Y(s) y se invierte por fracciones simples. Para y′ + 2y = 0 con y(0) = 3: sY − 3 + 2Y = 0, Y = 3/(s + 2) e y = 3e⁻²ᵗ.'],
+    ['¿Cómo se calcula la transformada de una función periódica?', 'Se transforma solo el primer periodo y se divide por 1 − e^(−sT): L{f} = (1/(1 − e^(−sT)))·∫₀ᵀ f(t)·e^(−st) dt. Para la onda cuadrada de ±1 y periodo 2 sale F(s) = tanh(s/2)/s; para f = t con periodo 1, F(s) = 1/s² − e^(−s)/(s(1 − e^(−s))).'],
+    ['¿Cuál es la transformada de √t o de sen t / t?', 'L{tᵖ} = Γ(p + 1)/sᵖ⁺¹ para cualquier p > −1, así que L{√t} = √π/(2·s^(3/2)). Y L{f(t)/t} = ∫ₛ^∞ F(u) du si f(0) = 0: L{sen t / t} = arctg(1/s).'],
   ],
   derivadas: [
     ['¿Cómo se deriva un producto o una composición?', 'Producto: (uv)′ = u′v + uv′; cociente: (u/v)′ = (u′v − uv′)/v²; cadena: (f(u))′ = f′(u)·u′. Por ejemplo, (x²·sen x)′ = 2x·sen x + x²·cos x.'],
@@ -52,10 +54,13 @@ module.exports = {
   series: [
     ['¿Cómo se sabe si una serie converge?', 'Primero la condición necesaria: si aₙ no tiende a 0, diverge. Luego se prueba el criterio del cociente (L = lím |aₙ₊₁/aₙ|: converge si L < 1, diverge si L > 1), el de la raíz o la comparación con 1/nᵖ, que converge si p > 1. Por ejemplo, Σ 2ⁿ/n! tiene L = lím 2/(n + 1) = 0 y converge; su suma desde n = 0 es e² ≈ 7,389.'],
     ['¿Qué diferencia hay entre convergencia absoluta y condicional?', 'Converge absolutamente si Σ|aₙ| converge, y condicionalmente si Σaₙ converge pero Σ|aₙ| no. Σ(−1)ⁿ/n² converge absolutamente (suma −π²/12), mientras que Σ(−1)ⁿ/n converge solo condicionalmente por el criterio de Leibniz (suma −ln 2).'],
+    ['¿Cómo se halla el radio y el intervalo de convergencia de una serie de potencias?', 'Se elige «Serie de potencias» y se escribe cₙ. El radio es R = 1/L con L = lím |cₙ₊₁/cₙ|, y los extremos se prueban sustituyendo. Para Σ xⁿ/(n·2ⁿ): L = 1/2, R = 2; en x = 2 queda la armónica (diverge) y en x = −2 la armónica alternada (converge), así que el intervalo es [−2, 2).'],
   ],
   lagrange: [
     ['¿Cómo se usan los multiplicadores de Lagrange?', 'Para optimizar f con la restricción g = c se resuelve ∇f = λ∇g junto con g = c. Para f = x² + y² con x + y = 2: 2x = λ, 2y = λ y x + y = 2 dan x = y = 1, λ = 2 y f = 2, que es el mínimo.'],
     ['¿Cómo se sabe si el punto es máximo o mínimo?', 'Se mira el hessiano de L = f − λg en la dirección tangente a la restricción: q > 0 es mínimo y q < 0 máximo (en dos variables, el signo contrario al del hessiano orlado). Para x y con 2x + 2y = 20 sale x = y = 5, f = 25 y es un máximo.'],
+    ['¿Cómo se halla el máximo absoluto en una región cerrada?', 'Se elige «Extremos absolutos en la región g ≤ c»: se resuelve ∇f = 0 en el interior y Lagrange en la frontera g = c, y se comparan todos los valores. Para f = x² + 2y² − x en x² + y² ≤ 1: el interior da (1/2, 0) con f = −1/4 (mínimo absoluto) y la frontera da f = 9/4 en (−1/2, ±√3/2) (máximo absoluto).'],
+    ['¿Y con dos restricciones?', 'Se elige «Dos restricciones» y se resuelve ∇f = λ∇g₁ + μ∇g₂ con g₁ = c₁ y g₂ = c₂. Para f = x + 2y + 3z en x² + y² = 1 con x + y + z = 1: salen dos puntos, con f = 3 + √5 (máximo) y f = 3 − √5 (mínimo).'],
   ],
   graficador: [
     ['¿Cómo se calculan el dominio, los cortes y las asíntotas de una función?', 'El dominio excluye los puntos donde se anula un denominador, hay una raíz par de un negativo o un logaritmo de algo no positivo. Los cortes son f(0) con el eje y y las soluciones de f(x) = 0 con el eje x. Para f = 1/(x − 2): dominio x ≠ 2, asíntota vertical x = 2, horizontal y = 0 y corte con el eje y en −1/2.'],

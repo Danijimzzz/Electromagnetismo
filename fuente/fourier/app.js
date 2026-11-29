@@ -118,7 +118,7 @@
     const conPi = F.exacto(sol.T)?.k === 1;
     return { x1, x2, y1: y1 - pad, y2: y2 + pad, xs, ys, conPi };
   }
-  function dibuja() { grafica(); espectro(); }
+  function dibuja() { grafica(); espectro(); fase(); }
   function grafica() {
     const { g, w, h } = lienzo('#grafica');
     if (!sol) return;
@@ -168,6 +168,22 @@
       if (n <= 30 || j % 5 === 0) { g.fillStyle = col['--muted']; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(String(j), x + ancho * 0.32, h - mB + 4); }
     });
   }
+  // espectro de fase: φₙ = arg cₙ de cada armónico con amplitud no nula, entre −π y π
+  function fase() {
+    const { g, w, h } = lienzo('#fase');
+    if (!sol || !sol.fase) return;
+    const n = sol.N, A = sol.An, mx = Math.max(1e-12, ...A), mL = 40, mR = 10, mT = 14, mB = 22, ancho = (w - mL - mR) / (n + 1), PI = Math.PI;
+    const Y = (v) => mT + ((PI - v) / (2 * PI)) * (h - mT - mB);
+    g.font = '11px "IBM Plex Sans", system-ui, sans-serif'; g.strokeStyle = col['--line']; g.fillStyle = col['--muted']; g.textAlign = 'right'; g.textBaseline = 'middle'; g.lineWidth = 1;
+    for (const [v, t] of [[PI, 'π'], [PI / 2, 'π/2'], [0, '0'], [-PI / 2, '−π/2'], [-PI, '−π']]) { g.beginPath(); g.moveTo(mL, Y(v)); g.lineTo(w - mR, Y(v)); g.stroke(); g.fillText(t, mL - 5, Y(v)); }
+    for (let j = 1; j <= n; j++) {
+      if (A[j] < 1e-9 * mx) continue;
+      const x = mL + j * ancho + ancho * 0.5, y = Y(sol.fase[j]);
+      g.strokeStyle = g.fillStyle = j <= k ? col['--accent'] : col['--muted']; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x, Y(0)); g.lineTo(x, y); g.stroke(); g.beginPath(); g.arc(x, y, 3.2, 0, 2 * PI); g.fill();
+      if (n <= 30 || j % 5 === 0) { g.fillStyle = col['--muted']; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(String(j), x, h - mB + 4); }
+    }
+  }
   let ultimo = performance.now();
   function bucle() {
     const ahora = performance.now(), dt = Math.min(0.1, (ahora - ultimo) / 1000); ultimo = ahora;
@@ -180,6 +196,7 @@
   const ver = $('#ver'); if (ver) ver.textContent = Version.de('fourier').current;
   formulario(); colores(); calcula(); requestAnimationFrame(bucle);
   Herramienta.exportar('#grafica', { nombre: 'fourier', titulo: 'Serie de Fourier', etiqueta: 'Fourier', datos: () => sol && sol.an ? { cab: ['n', 'aₙ', 'bₙ'], filas: sol.an.map((a, n) => [n, a, sol.bn[n]]) } : null });
+  Herramienta.exportar('#fase', { nombre: 'fourier-fase', titulo: 'Espectro de fase', etiqueta: 'fase', datos: () => sol && sol.fase ? { cab: ['n', 'fase φₙ (rad)', 'amplitud'], filas: sol.fase.map((p, n) => [n, p, sol.An[n]]).slice(1) } : null });
   Herramienta.exportar('#espectro', { nombre: 'fourier-espectro', titulo: 'Espectro de la serie', etiqueta: 'espectro', datos: () => sol && sol.an ? { cab: ['n', 'amplitud', 'aₙ', 'bₙ'], filas: sol.an.map((a, n) => [n, n ? Math.hypot(a, sol.bn[n]) : Math.abs(a / 2), a, sol.bn[n]]) } : null });
   window.FourierApp = { abrirEjemplo, azar, enunciado, resultado: () => sol && { an: sol.an, bn: sol.bn, sx0: sol.sx0, gA: sol.gA, gB: sol.gB }, estado: () => copia(sc), armonicos: (n) => { k = Math.max(1, Math.min(sol ? sol.N : 1, n)); $('#armonicos').value = k; pintaK(); dibuja(); } };
 })();

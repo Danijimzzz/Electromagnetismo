@@ -17,6 +17,7 @@
     inversa: { nom: 'Inversa: F(s) → f(t)', campos: [['F', 'F(s) =', 'cociente de polinomios en s']] },
     edo: { nom: 'Ecuación diferencial con y(0) e y′(0)', campos: [['a', 'a', 'coeficiente de y″'], ['b', 'b', 'de y′'], ['c', 'c', 'de y'], ['g', 'g(t)', '0 si es homogénea'], ['y0', 'y(0)', ''], ['v0', 'y′(0)', '']] },
     convolucion: { nom: 'Convolución: (f * g)(t)', campos: [['f', 'f(t) =', ''], ['g', 'g(t) =', '']] },
+    periodica: { nom: 'Función periódica: f(t + T) = f(t)', campos: [['f', 'f(t) en un periodo', '1 si 0 ≤ t < 1; -1 si 1 ≤ t < 2'], ['T', 'Periodo T', '2']] },
     sistema: { nom: 'Sistema: x′ = a₁₁x + a₁₂y + f, y′ = a₂₁x + a₂₂y + g', campos: [['a11', 'a₁₁', 'de x en x′'], ['a12', 'a₁₂', 'de y en x′'], ['f', 'f(t)', '0 si no hay'], ['a21', 'a₂₁', 'de x en y′'], ['a22', 'a₂₂', 'de y en y′'], ['g', 'g(t)', '0 si no hay'], ['x0', 'x(0)', ''], ['y0', 'y(0)', '']] },
   };
   const ANCHOS = ['f', 'F', 'g'];
@@ -36,6 +37,7 @@
     $('#campos').innerHTML = h;
     const saltos = 'Escalón u(t - a) (o H(t - a)), delta δ(t - a) y funciones a trozos: «t si 0 ≤ t < 2; 4 - t si 2 ≤ t < 4; 0 si t ≥ 4».';
     $('#nota-datos').innerHTML = sc.modo === 'directa' ? `Sumas de términos c·tⁿ·e^(at)·sen(bt) o cos(bt), también senh, cosh y productos como sen^2(t): 3t^2 + 2e^(-4t), t sen(2t), e^(-t) cos(3t)… ${saltos}`
+      : sc.modo === 'periodica' ? 'Escribe solo un periodo, a trozos («t si 0 ≤ t < 1») o con escalones, y el periodo T: la función vale 0 fuera de [0, T) y se repite sola. F(s) = G(s)/(1 − e^(−sT)).'
       : sc.modo === 'inversa' ? 'Un cociente de polinomios en s, factorizado o no, que puede ir multiplicado por e^(-as): (3s + 7)/((s + 1)(s + 3)), 4/(s(s^2 + 4)), e^(-2s)/(s + 1), (1 - e^(-s))/s^2…'
         : sc.modo === 'convolucion' ? `Dos funciones de t como en la directa: t, e^(-t), sen(t), u(t - 1)… El resultado es (f * g)(t) = ∫₀ᵗ f(τ) g(t − τ) dτ.`
           : sc.modo === 'sistema' ? 'Dos ecuaciones de primer orden con coeficientes constantes. f(t) y g(t) pueden ser 0, polinomios, exponenciales, senos y cosenos, escalones o deltas.'
@@ -168,6 +170,7 @@
       if (q.r > 1e-9) T = Math.max(T, 3 / q.r);
       if (q.w > 1e-9) T = Math.max(T, (2.5 * 2 * Math.PI) / q.w);
     }
+    if (sol.periodo) T = Math.max(T, 3.5 * sol.periodo);
     // con escalones o deltas, que se vea un rato después del último
     const tope = Math.max(0, ...(sol.piezas || []).map((p) => p.a));
     T = Math.min(30, Math.max(2, T || 5));

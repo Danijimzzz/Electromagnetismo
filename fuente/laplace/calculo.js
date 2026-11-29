@@ -289,6 +289,117 @@ const Laplace = (() => {
   }
   const fTermTxt = (t, v = 't') => [potT(t.k, v), expT(t.r, v), trigT(t.p, t.w, v)].filter(Boolean).join(' ');
 
+  /* ---------- Casos especiales: tᵖ con p no entero y f(t)/t ---------- */
+  // Γ(x) por Lanczos (error ~1e-15)
+  function gamma(x) {
+    if (x < 0.5) return Math.PI / (Math.sin(Math.PI * x) * gamma(1 - x));
+    x -= 1;
+    const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    let a = c[0]; const t = x + 7.5; for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+    return Math.sqrt(2 * Math.PI) * t ** (x + 0.5) * Math.exp(-t) * a;
+  }
+  const expTxtS = (q) => (Math.abs(q - Math.round(q)) < 1e-12 ? String(Math.round(q)) : Math.abs(2 * q - Math.round(2 * q)) < 1e-12 ? `{${Math.round(2 * q)}}/{2}` : f(q, 6));
+  // c·tᵖ·e^{rt} como { c, p, r }: producto y cociente de números, t, tᵖ, √t, ∛t y e^{rt}; null si no tiene esa forma
+  function potencia(n) {
+    const nT = (q) => !E.tieneX(q, 't');
+    if (nT(n)) { const v = E.valor(n, 0, {}); return isFinite(v) ? { c: v, p: 0, r: 0 } : null; }
+    if (n.t === 'x' && n.n === 't') return { c: 1, p: 1, r: 0 };
+    if (n.t === 'neg') { const a = potencia(n.a); return a && { ...a, c: -a.c }; }
+    if (n.t === '*' || n.t === '/') {
+      const a = potencia(n.a), b = potencia(n.b); if (!a || !b) return null;
+      return n.t === '*' ? { c: a.c * b.c, p: a.p + b.p, r: a.r + b.r } : b.c === 0 ? null : { c: a.c / b.c, p: a.p - b.p, r: a.r - b.r };
+    }
+    if (n.t === '^' && n.a.t === 'x' && n.a.n === 't' && nT(n.b)) { const v = E.valor(n.b, 0, {}); return isFinite(v) ? { c: 1, p: v, r: 0 } : null; }
+    if ((n.t === '^' && n.a.t === 'c' && n.a.v === 'e') || (n.t === 'fn' && n.f === 'exp')) { const l = lineal(n.t === '^' ? n.b : n.a); return l && { c: Math.exp(l.u0), p: 0, r: l.r }; }
+    if (n.t === 'fn' && (n.f === 'sqrt' || n.f === 'cbrt')) { const a = potencia(n.a), k = n.f === 'sqrt' ? 2 : 3; return a && a.r === 0 && a.c > 0 ? { c: a.c ** (1 / k), p: a.p / k, r: 0 } : null; }
+    return null;
+  }
+  function especial(ast) {
+    const nT = (q) => !E.tieneX(q, 't');
+    const fAst = (tt) => E.valor(ast, 0, { t: Math.max(tt, 1e-9) });
+    const pw = potencia(ast);
+    if (pw && E.tieneX(ast, 't')) {
+      const { c, p, r } = pw, q = p + 1;
+      if (Math.abs(p - Math.round(p)) < 1e-12 && p >= 0) return null;
+      if (q <= 1e-12) throw new Error(`ℒ{t^${f(p, 4).replace('−', '-')}} no existe: la integral ∫₀^∞ tᵖ e^{−st} dt diverge en t = 0 si p ≤ −1`);
+      const semi = Math.abs(2 * q - Math.round(2 * q)) < 1e-12 && Math.abs(q - Math.round(q)) > 0.25, m = semi ? Math.round(q - 0.5) : 0;
+      const coefG = semi ? FACT[2 * m] / (4 ** m * FACT[m]) : null, G = gamma(q);
+      const den = `${r === 0 ? 's' : `(${sMenos(r)})`}^{${expTxtS(q)}}`;
+      const numTxt = semi ? `${cTxt(c * coefG)} √π`.replace(/^1 √π$/, '√π') : `${cTxt(c)} Γ(${f(q, 6)})`.replace(/^1 Γ/, 'Γ');
+      const Ftxt = `{${numTxt}}/{${den}}`, gc = coefG === 1 ? '' : `${cTxt(coefG)} `;
+      const textoSemi = `$Γ(${expTxtS(q)}) = ${gc}√π ≈ ${f(G, 6)}$ (se usa que $Γ({1}/{2}) = √π$ y que $Γ(x + 1) = x Γ(x)$).`;
+      const textoNum = `$Γ(${f(q, 6)}) ≈ ${f(G, 6)}$ (no se reduce a un valor sencillo: se calcula numéricamente).`;
+      const pasos = [
+        { t: 'Potencia no entera', html: `Para cualquier $p > −1$ (entero o no), $ℒ\\{t^{p}\\} = ∫_0^∞ t^{p} e^{−st} dt = {Γ(p + 1)}/{s^{p+1}}$, donde $Γ(x) = ∫_0^∞ u^{x−1} e^{−u} du$ es la función gamma ($Γ(n + 1) = n!$ y $Γ(x + 1) = x Γ(x)$).${r ? '<br>Con $e^{at}$ delante, $s$ se cambia por $s − a$ (desplazamiento en $s$).' : ''}` },
+        { t: 'Esta función', html: `$f(t) = ${E.texto(E.simp(ast))}$ es $${c === 1 ? '' : `${cTxt(c)} `}t^{${expTxtS(p)}}${r ? ` e^{${linT(r)}}` : ''}$, con $p = ${expTxtS(p)}$ y $p + 1 = ${expTxtS(q)}$.` },
+        { t: 'Valor de Γ', html: semi ? textoSemi : textoNum },
+        { t: 'Resultado', html: `$F(s) = ${Ftxt}$<br>Existe para $s > ${cTxt(r)}$.` },
+      ];
+      return { modo: 'directa', saltos: true, especial: true, ts: [{ c, k: 0, r, w: 0, p: null }], conv: r, Ftxt, Ffact: Ftxt, Fcomun: Ftxt, Fval: (s) => (c * G) / (s - r) ** q, f: fAst, ftxt: E.texto(E.simp(ast)), polos: [], ceros: [], pasos };
+    }
+    // f(t)/t: ℒ{f(t)/t} = ∫ₛ^∞ F(u) du si f(0) = 0
+    if (ast.t === '/' && ast.b.t === 'x' && ast.b.n === 't') {
+      const ts = terminos(ast.a);
+      if (!ts || !ts.length) return null;
+      const cero = ts.filter((t) => t.k === 0), pos = ts.filter((t) => t.k > 0);
+      const f0 = cero.filter((t) => t.p !== 'sen').reduce((a, t) => a + t.c, 0);
+      if (Math.abs(f0) > 1e-9) throw new Error(`ℒ{f(t)/t} no existe: el numerador vale ${f(f0, 4)} ≠ 0 en t = 0 y f(t)/t crece como 1/t, cuya integral diverge`);
+      const piezas = [], valores = [];
+      const log = (c, s0) => { piezas.push({ c, s: s0 }); };
+      const lineas = [];
+      for (const t of cero) {
+        const a = sMenos(t.r), q2 = `${t.r === 0 ? 's^{2}' : `(${a})^{2}`} + ${cTxt(t.w * t.w)}`;
+        const u = t.r === 0 ? 'u' : t.r > 0 ? `u − ${cTxt(t.r)}` : `u + ${cTxt(-t.r)}`;
+        if (!t.p) { log(-t.c, `ln(${t.r === 0 ? 's' : a})`); valores.push((s) => -t.c * Math.log(s - t.r)); lineas.push(`$ℒ\{${fTermTxt(t)}\} = {${cTxt(t.c)}}/{${t.r === 0 ? 's' : a}}$ &ensp;⇒&ensp; $∫_s^∞ {${cTxt(t.c)}}/{${u}} du$ da $${t.c > 0 ? '−' : ''}${Math.abs(t.c) === 1 ? '' : cTxt(Math.abs(t.c)) + ' '}ln(${t.r === 0 ? 's' : a})$ más una constante infinita que se compensa con los demás términos (la suma de estos coeficientes es 0)`); }
+        else if (t.p === 'cos') { log(-t.c / 2, `ln(${q2})`); valores.push((s) => (-t.c / 2) * Math.log((s - t.r) ** 2 + t.w * t.w)); lineas.push(`$ℒ\{${fTermTxt(t)}\} = ${cTxt(t.c)} {${a}}/{${q2}}$ &ensp;⇒&ensp; $∫_s^∞ ${cTxt(t.c)} {${u}}/{(${u})^{2} + ${cTxt(t.w * t.w)}} du$ da $−{${cTxt(t.c)}}/{2} ln(${q2})$ más una constante infinita que se compensa con los demás términos`); }
+        else { log(t.c, `arctg({${cTxt(t.w)}}/{${a}})`); valores.push((s) => t.c * Math.atan(t.w / (s - t.r))); lineas.push(`$ℒ\{${fTermTxt(t)}\} = {${cTxt(t.c * t.w)}}/{${q2}}$ &ensp;⇒&ensp; $∫_s^∞ {${cTxt(t.c * t.w)}}/{(${u})^{2} + ${cTxt(t.w * t.w)}} du = ${t.c === 1 ? '' : cTxt(t.c) + ' '}[{π}/{2} − arctg({${a}}/{${cTxt(t.w)}})] = ${t.c === 1 ? '' : cTxt(t.c) + ' '}arctg({${cTxt(t.w)}}/{${a}})$`); }
+      }
+      for (const t of pos) {
+        const t2 = { ...t, k: t.k - 1 }, F2 = formaTabla(t2), b = transTermino(t2);
+        piezas.push(F2.conC); valores.push((s) => t.c * pVal(b.n, s) / pVal(b.d, s));
+        lineas.push(`$${fTermTxt(t)} / t = ${fTermTxt(t2) || '1'}$ ya no lleva división: $ℒ\\{${fTermTxt(t2) || '1'}\\} = ${F2.txt}$`);
+      }
+      const conv = Math.max(...ts.map((t) => t.r));
+      const Ftxt = suma(piezas);
+      const G = ts.length > 1 ? `${suma(ts.map((t) => ({ c: t.c, s: fTermTxt(t) })))}` : fTermTxt(ts[0]);
+      const pasos = [
+        { t: 'Dividir entre t', html: `Si existe $lím_{t→0} {f(t)}/{t}$, entonces $ℒ\\{{f(t)}/{t}\\} = ∫_s^∞ F(u) du$ (integrar la transformada entre $s$ e $∞$).` },
+        { t: 'Numerador', html: `$f(t) ⋅ t = ${G}$; en $t = 0$ vale $${f(f0, 4)}$, así que $f(t)/t$ tiene límite finito en 0 y se puede aplicar.` },
+        { t: 'Integrar F(u) entre s e ∞', html: lineas.join('<br>') },
+        { t: 'Resultado', html: `$F(s) = ${Ftxt}$<br>Existe para $s > ${cTxt(conv)}$.` },
+      ];
+      return { modo: 'directa', saltos: true, especial: true, ts, conv, Ftxt, Ffact: Ftxt, Fcomun: Ftxt, Fval: (s) => valores.reduce((a, g) => a + g(s), 0), f: fAst, ftxt: E.texto(E.simp(ast)), polos: [], ceros: [], pasos };
+    }
+    return null;
+  }
+
+  /* ---------- Función periódica ---------- */
+  // f(t) dada en un periodo [0, T) (a trozos o con escalones); ℒ{f} = (1/(1 − e^{−sT})) ∫₀ᵀ f e^{−st} dt = G(s)/(1 − e^{−sT})
+  function periodica(sc) {
+    if (vacio(sc.f)) throw new Error('Falta f(t) en un periodo');
+    const T = num(sc.T, 'el periodo T');
+    if (!(T > 0)) throw new Error('El periodo T tiene que ser positivo');
+    const ast = leeT(sc.f, 'f(t)');
+    if (E.tieneX(ast, 's')) throw new Error('f(t) no puede llevar s');
+    const ps = piezasT(ast, 'f(t)');
+    if (!ps.length) throw new Error('f(t) es 0');
+    if (ps.some((p) => Math.abs(p.d) > 1e-14)) throw new Error('Con deltas dentro del periodo no sé calcularla: usa escalones, rampas y funciones a trozos');
+    const piezas = ps.map((p) => ({ a: p.a, terms: p.ts, d: p.d })), uno = evalPiezas(piezas);
+    // f tiene que ser 0 fuera del periodo: se escribe solo un periodo
+    for (const tt of [T * 1.0001 + 1e-6, T * 1.3 + 0.17, T * 2.9 + 0.31]) if (Math.abs(uno(tt)) > 1e-9 * Math.max(1, Math.abs(uno(T / 2)))) throw new Error(`Escribe solo un periodo: f(t) tiene que valer 0 para t ≥ ${cTxt(T)} (a trozos: «… si 0 ≤ t < ${cTxt(T)}»)`);
+    const gs = ps.map((p) => { let Rg = R([0]); for (const t of p.ts) { const b = transTermino(t); Rg = rSuma(Rg, R(pEsc(b.n, t.c), b.d)); } return { a: p.a, R: simplifica(Rg) }; });
+    const inner = directaSaltos(ast, sc), G = sgTxt(inner.gs ? inner.gs : gs);
+    const den = `1 − ${eS(T)}`, Ftxt = `{${G}}/{${den}}`;
+    const per = (tt) => uno(((tt % T) + T) % T);
+    const pasos = [
+      { t: 'Función periódica', html: `Si $f(t + T) = f(t)$, $ℒ\\{f\\} = {1}/{1 − e^{−sT}} ∫_0^T f(t) e^{−st} dt$: se transforma solo el primer periodo y se divide por $1 − e^{−sT}$ (la serie geométrica $1 + e^{−sT} + e^{−2sT} + …$ de los periodos siguientes). Aquí $T = ${cTxt(T)}$.` },
+      ...inner.pasos.filter((q) => q.t !== 'Resultado').map((q) => ({ ...q, t: q.t })),
+      { t: 'Transformada de un periodo', html: `$G(s) = ∫_0^{${cTxt(T)}} f(t) e^{−st} dt = ${G}$` },
+      { t: 'Resultado', html: `$F(s) = {G(s)}/{${den}} = ${Ftxt}$<br>Existe para $s > 0$. Tiene infinitos polos en $s = {2πik}/{${cTxt(T)}}$ (los de $1 − e^{−sT}$ que no anula $G$).` },
+    ];
+    return { modo: 'directa', saltos: true, periodica: true, periodo: T, piezas, ts: ps.flatMap((p) => p.ts), conv: 0, Ftxt, Ffact: Ftxt, Fcomun: Ftxt, Fval: (s) => sgVal(gs, s) / (1 - Math.exp(-s * T)), f: per, ftxt: `f(t) con periodo ${cTxt(T)}`, polos: [], ceros: [], pasos, G: (s) => sgVal(gs, s) };
+  }
+
   /* ---------- Directa ---------- */
   function directa(sc) {
     if (vacio(sc.f)) throw new Error('Falta f(t)');
@@ -297,7 +408,7 @@ const Laplace = (() => {
     if (tieneSalto(ast)) return directaSaltos(ast, sc);
     linealiza = false;
     const ts = terminos(ast);
-    if (!ts) throw new Error('Solo sé transformar sumas de términos c·tⁿ·e^{at}·sen(bt) o cos(bt) (también senh y cosh)');
+    if (!ts) { const es = especial(ast); if (es) return es; throw new Error('Solo sé transformar sumas de términos c·tⁿ·e^{at}·sen(bt) o cos(bt) (también senh y cosh), t elevado a un número cualquiera (√t, t^1,5…) y cocientes f(t)/t como sen(t)/t'); }
     if (!ts.length) throw new Error('f(t) es 0');
     const pasos = [];
     if (ts.length > 1) pasos.push({ t: 'Linealidad', html: `$ℒ\\{a f + b g\\} = a F(s) + b G(s)$: se transforma cada término por separado.<br>$f(t) = ${suma(ts.map((t) => ({ c: t.c, s: fTermTxt(t) })))}$` });
@@ -742,7 +853,7 @@ const Laplace = (() => {
     return { modo: 'sistema', a, b, c, d, x0, y0, fx: F.f, gy: G.f, X, Y, Xtxt: X.length ? sgTxt(X) : '0', Ytxt: Y.length ? sgTxt(Y) : '0', txt: ix.txt, txt2: iy.txt, f: ix.f, f2: iy.f, terms: [...ix.terms, ...iy.terms], piezas: [...(ix.piezas || []), ...(iy.piezas || [])], deltas: [], polos: raicesSeguras(D), ceros: [], pasos };
   }
 
-  const MODOS = { directa, inversa, edo, convolucion, sistema };
+  const MODOS = { directa, inversa, edo, convolucion, sistema, periodica };
   function resolver(sc) { return MODOS[sc.modo] ? MODOS[sc.modo](sc) : directa(sc); }
 
   const ejemplos = [
@@ -763,6 +874,14 @@ const Laplace = (() => {
     { clave: 'retrasada', nombre: 'Rampa retrasada y escalón', sc: { modo: 'directa', f: '(t - 1) u(t - 1) + 2 u(t - 3)' } },
     { clave: 'trozos', nombre: 'Función a trozos (triángulo)', sc: { modo: 'directa', f: 't si 0 ≤ t < 2; 4 - t si 2 ≤ t < 4; 0 si t ≥ 4' } },
     { clave: 'delta', nombre: 'Delta de Dirac', sc: { modo: 'directa', f: '3δ(t - 1) + e^(-t) u(t - 2)' } },
+    { clave: 'raiz-t', nombre: 'Potencia no entera: √t', sc: { modo: 'directa', f: 'sqrt(t)' } },
+    { clave: 'potencia-exp', nombre: 'Potencia no entera: t^1,5 e^(−2t)', sc: { modo: 'directa', f: 't^1.5 e^(-2t)' } },
+    { clave: 'seno-entre-t', nombre: 'Dividir entre t: sen(t)/t', sc: { modo: 'directa', f: 'sen(t)/t' } },
+    { clave: 'coseno-entre-t', nombre: 'Dividir entre t: (1 − cos 2t)/t', sc: { modo: 'directa', f: '(1 - cos(2t))/t' } },
+    { clave: 'exp-entre-t', nombre: 'Dividir entre t: (e^(−t) − e^(−3t))/t', sc: { modo: 'directa', f: '(e^(-t) - e^(-3t))/t' } },
+    { clave: 'per-cuadrada', nombre: 'Periódica: onda cuadrada de periodo 2', sc: { modo: 'periodica', f: '1 si 0 ≤ t < 1; -1 si 1 ≤ t < 2', T: '2' } },
+    { clave: 'per-sierra', nombre: 'Periódica: diente de sierra f = t, periodo 1', sc: { modo: 'periodica', f: 't si 0 ≤ t < 1', T: '1' } },
+    { clave: 'per-seno', nombre: 'Periódica: |sen t| (rectificada de onda completa)', sc: { modo: 'periodica', f: 'sen(t) si 0 ≤ t < π', T: 'π' } },
     { clave: 'edo-sub', nombre: 'Oscilador amortiguado', sc: { modo: 'edo', orden: '2', a: '1', b: '2', c: '5', g: '0', y0: '1', v0: '0' } },
     { clave: 'edo-forzada', nombre: 'y″ + 3y′ + 2y = e^(−3t)', sc: { modo: 'edo', orden: '2', a: '1', b: '3', c: '2', g: 'e^(-3t)', y0: '0', v0: '1' } },
     { clave: 'edo-resonancia', nombre: 'Resonancia: y″ + y = sen t', sc: { modo: 'edo', orden: '2', a: '1', b: '0', c: '1', g: 'sen(t)', y0: '0', v0: '0' } },

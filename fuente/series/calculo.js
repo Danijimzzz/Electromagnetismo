@@ -31,6 +31,7 @@ const Series = (() => {
   const FACT = [1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880];
   const cTxt = (x) => String(+x.toFixed(12));
   function resolver(sc) {
+    if (sc.modo === 'potencias') return potencias(sc);
     if (vacio(sc.an)) throw new Error('Falta el término general aₙ');
     const n0 = vacio(sc.n0) ? 1 : +String(sc.n0).trim().replace(',', '.');
     if (!Number.isInteger(n0) || n0 < 0 || n0 > 1000) throw new Error('El primer valor de n tiene que ser un entero entre 0 y 1000');
@@ -70,7 +71,10 @@ const Series = (() => {
     const vals = ns.map((n) => a(n)), L = vals[vals.length - 1];
     const U = vals[vals.length - 1], P = vals[vals.length - 2];
     // tiende a 0 si ya es minúsculo o sigue bajando a buen ritmo (1/√n, 1/ln n…); si no, se queda en un valor
-    const tiendeA0 = Math.abs(U) < 1e-8 || Math.abs(U) < 0.95 * Math.abs(P);
+    // (o si la envolvente, el mayor |aₙ| de cien términos seguidos, baja en cada n grande: sen n / n oscila pero tiende a 0)
+    const env = ns.map((N) => { let m = 0; for (let k = 0; k < 100; k++) m = Math.max(m, Math.abs(a(N + k))); return m; });
+    const bajaEnv = env.length > 2 && env.every((e, i) => i === 0 || e < 0.95 * env[i - 1]) && env[env.length - 1] < 1e-2;
+    const tiendeA0 = Math.abs(U) < 1e-8 || Math.abs(U) < 0.95 * Math.abs(P) || bajaEnv;
     const crece = Math.abs(U) > 1e12 && Math.abs(U) >= Math.abs(P);
     const lim = crece ? (U > 0 ? Infinity : -Infinity) : tiendeA0 ? 0 : U;
     const limTxt = crece ? (U > 0 ? '∞' : '−∞') : tiendeA0 ? '0' : f(U, 5);
@@ -144,7 +148,7 @@ const Series = (() => {
         // solo estimado y a menos de 0,03 de 1: una estimación no decide
         const cerca1 = !pura && !exacto && Math.abs(pu - 1) < 0.03;
         const v = cerca1 ? 'no concluye' : pu > 1 ? 'converge' : 'diverge';
-        pot = { p: pu, C, pura, v };
+        pot = { p: pu, C, pura, v }; out.pot = pot;
         out.pruebas.push({ nombre: 'Comparación con 1/nᵖ', veredicto: v, valor: pu });
         pasos.push({ t: 'Comparación con la serie p', html: `Para $n$ grande $|a_n| ≈ ${f(C, 4)} · {1}/{n^{${f(pu, 6)}}}$, de la forma $C/n^p$ con $p = ${f(pu, 6)}$${pura ? ' (exponente exacto: aₙ es una potencia de n)' : ''}. ${cerca1 ? 'Como $p$ está tan cerca de 1 y es solo una estimación (aₙ no es exactamente una potencia de $n$), la comparación <b>no decide</b>: prueba el criterio de la integral o una desigualdad.' : pu > 1 ? 'Como $p > 1$, la serie $∑ 1/n^p$ converge y (por el criterio de comparación en el límite) <b>converge absolutamente</b>.' : 'Como $p ≤ 1$, la serie $∑ 1/n^p$ diverge y <b>$∑ |a_n|$ diverge</b>.'}` });
       } else {
@@ -180,7 +184,13 @@ const Series = (() => {
     const decideInt = integ && integ.v !== 'no concluye' && vc === 'no concluye' && vr === 'no concluye' && (integ.exacta || !pot || pot.v === 'no concluye');
     const abs0 = decideInt ? integ.v : geo ? (geoV === 'converge' ? 'converge' : 'diverge') : (vc !== 'no concluye' ? vc : vr !== 'no concluye' ? vr : pot ? out.pruebas.find((p) => p.nombre.startsWith('Comparación')).veredicto : 'no concluye');
     // Raabe solo decide cuando los demás criterios no lo hacen (no cambia ningún resultado anterior)
-    const abs = abs0 === 'no concluye' && vrb !== 'no aplica' && vrb !== 'no concluye' ? vrb : abs0;
+    let abs = abs0 === 'no concluye' && vrb !== 'no aplica' && vrb !== 'no concluye' ? vrb : abs0;
+    // comparación con una cota conocida (|sen| ≤ 1, ln n ≤ nᵋ…): solo cuando los demás criterios no deciden y la serie no es alternada
+    let cota = null;
+    if (abs === 'no concluye' && !alterna) {
+      try { cota = pruebaCota(ast, n0); } catch (e) { cota = null; }
+      if (cota) { out.pruebas.push({ nombre: 'Comparación con una cota', veredicto: cota.v }); pasos.push({ t: 'Comparación con una cota conocida', html: cota.html }); if (cota.v === 'converge') abs = 'converge'; }
+    }
     // geométrica y criterios aplicados a |aₙ|: «diverge» de cociente/raíz con L>1 hace diverger la serie (aₙ no →0), el de comparación solo |aₙ|
     let veredicto, texto;
     const divAbsSolo = (vc === 'diverge' || vr === 'diverge') ? 'serie' : 'abs';
@@ -199,11 +209,124 @@ const Series = (() => {
     /* ---- Suma ---- */
     out.parciales = parciales(a, n0, 40);
     if (veredicto === 'converge') {
-      const S = estimaSuma(a, n0, { geo, S: out.sumaExacta, alterna, pot, L: Lc, cola: decideInt && integ.cola && !(pot && pot.pura) ? integ.cola : null, sg: sgn });
+      const S = estimaSuma(a, n0, { geo, S: out.sumaExacta, alterna, pot, cota, L: Lc, cola: decideInt && integ.cola && !(pot && pot.pura) ? integ.cola : null, sg: sgn });
       out.suma = S.v; out.sumaError = S.err;
       pasos.push({ t: 'Suma', html: geo ? `$S = ${f(S.v, 8)}$ (exacta, de la fórmula geométrica).` : `$S ≈ ${f(S.v, 6)}$ ${S.nota}` });
     }
     return out;
+  }
+
+  /* ---------- Serie de potencias: radio e intervalo de convergencia ---------- */
+  // Σ cₙ (x − a)ⁿ: el radio sale del cociente |cₙ₊₁/cₙ| (o de la raíz si el cociente no se estabiliza) y cada extremo
+  // a ± R se estudia con el programa de las series numéricas (Σ cₙ Rⁿ y Σ cₙ (−R)ⁿ)
+  const racional = (x) => { for (let q = 1; q <= 12; q++) { const p = Math.round(x * q); if (p > 0 && Math.abs(x - p / q) < 2e-4 * Math.max(1, x)) return { p, q }; } return null; };
+  const etqExtremo = (r) => (r.veredicto === 'converge' ? (r.absoluta === true ? 'converge absolutamente' : r.absoluta === false ? 'converge condicionalmente' : 'converge') : r.veredicto === 'diverge' ? 'diverge' : 'no se decide');
+  function potencias(sc) {
+    if (vacio(sc.an)) throw new Error('Falta el coeficiente cₙ');
+    const n0 = vacio(sc.n0) ? 0 : +String(sc.n0).trim().replace(',', '.');
+    if (!Number.isInteger(n0) || n0 < 0 || n0 > 1000) throw new Error('El primer valor de n tiene que ser un entero entre 0 y 1000');
+    const ctxt = vacio(sc.centro) ? '0' : String(sc.centro), cc = E.valor(E.lee(ctxt, 'El centro a', []), 0);
+    if (!isFinite(cc)) throw new Error('El centro a tiene que ser un número');
+    const ast = E.lee(sc.an, 'El coeficiente cₙ', ['n']), c = (n) => E.valor(ast, 0, { n }), T = E.texto(ast);
+    if (!isFinite(c(n0))) throw new Error(`cₙ no está definido para n = ${n0}: empieza en un n mayor`);
+    for (let n = n0; n < n0 + 60; n++) if (!isFinite(c(n))) throw new Error(`cₙ no está definido para n = ${n}`);
+    const x = cc === 0 ? 'x' : `(x ${cc < 0 ? '+' : '−'} ${f(Math.abs(cc), 8)})`;
+    const pasos = [{ t: 'Serie de potencias', html: `$∑_{n=${n0}}^{∞} c_n ${x}^n$, con $c_n = ${T}$ y centro $a = ${f(cc, 8)}$` }];
+    const out = { modo: 'potencias', an: sc.an, n0, T, centro: cc, pasos, pruebas: [] };
+    const ns = LISTAS.find((L) => L.every((n) => isFinite(c(n)) && c(n) !== 0 && isFinite(c(n + 1)) && c(n + 1) !== 0));
+    if (!ns) { out.veredicto = 'indeterminado'; out.texto = 'No consigo evaluar cₙ para n grandes (se anula o se desborda), así que no puedo estimar el radio.'; pasos.push({ t: 'Conclusión', html: out.texto }); return out; }
+    const rr = ns.map((n) => Math.abs(c(n + 1) / c(n))), nA = ns[ns.length - 1], nB = ns[ns.length - 2];
+    const estable = (v) => Math.abs(v[v.length - 1] - v[v.length - 2]) < 0.05 * Math.max(1, v[v.length - 1]);
+    let L, via = 'cociente';
+    const baja = rr[rr.length - 1] < 0.05 && rr[rr.length - 1] < 0.8 * rr[rr.length - 2], sube = rr[rr.length - 1] > 20 && rr[rr.length - 1] > 1.2 * rr[rr.length - 2];
+    if (baja) L = 0; else if (sube) L = Infinity;
+    else if (estable(rr)) {
+      // rr ≈ L + α/n + β/n²: con tres valores de n se despeja L (así R sale casi exacto)
+      const k = rr.length, [n1, n2, n3] = [ns[k - 3], ns[k - 2], ns[k - 1]], [y1, y2, y3] = [rr[k - 3], rr[k - 2], rr[k - 1]];
+      const u = [1 / n1, 1 / n2, 1 / n3], y = [y1, y2, y3];
+      L = k >= 3 ? y.reduce((t, yi, i) => t + yi * u.reduce((q, uj, j) => (j === i ? q : q * (0 - uj) / (u[i] - uj)), 1), 0) : (nA * y3 - nB * y2) / (nA - nB);
+      if (!isFinite(L) || Math.abs(L - y3) > 0.5 * Math.max(y3, 1e-300) + 1e-12) L = (nA * rr[k - 1] - nB * rr[k - 2]) / (nA - nB);
+      L = Math.max(0, L);
+    }
+    else { const rt = ns.map((n) => Math.abs(c(n)) ** (1 / n)); via = 'raíz'; L = estable(rt) ? rt[rt.length - 1] : NaN; }
+    if (!isFinite(L) && L !== Infinity) { out.veredicto = 'indeterminado'; out.texto = 'El cociente y la raíz no se estabilizan (cₙ se anula a ratos u oscila): no puedo estimar el radio.'; pasos.push({ t: 'Conclusión', html: out.texto }); return out; }
+    const qLim = via === 'cociente' ? '$L = lím_{n→∞} |{c_{n+1}}/{c_n}|$' : '$L = lím_{n→∞} |c_n|^{1/n}$';
+    let R, Rtxt = null, exacto = true;
+    if (L === 0) R = Infinity; else if (L === Infinity) R = 0;
+    else { R = 1 / L; const rq = racional(R); exacto = rq !== null; if (exacto) { R = rq.p / rq.q; Rtxt = rq.q === 1 ? `${rq.p}` : `${rq.p}/${rq.q}`; } else Rtxt = cTxt(R); }
+    out.R = R; out.exacto = exacto;
+    pasos.push({ t: via === 'cociente' ? 'Radio de convergencia (criterio del cociente)' : 'Radio de convergencia (criterio de la raíz)', html: `${qLim} ${L === 0 ? '= 0 (el cociente se hace tan pequeño que tiende a 0)' : L === Infinity ? '= ∞' : `≈ ${f(L, 6)}`}, y el radio es $R = 1/L = ${R === Infinity ? '∞' : R === 0 ? '0' : f(R, 6)}$${exacto || !isFinite(R) || R === 0 ? '' : ' (no es un racional sencillo: es una estimación)'}.` });
+    const a = cc, fa = (v) => f(v, 6);
+    if (R === Infinity) {
+      out.intervalo = '(−∞, ∞)'; out.extremos = [];
+      pasos.push({ t: 'Intervalo de convergencia', html: 'Como $R = ∞$, la serie <b>converge absolutamente para todo $x$</b>: $(−∞, ∞)$.' });
+      out.pruebas.push({ nombre: 'Radio de convergencia', veredicto: 'converge', valor: Infinity }); out.veredicto = 'converge';
+      return out;
+    }
+    if (R === 0) {
+      out.intervalo = `{${fa(a)}}`; out.extremos = [];
+      pasos.push({ t: 'Intervalo de convergencia', html: `Como $R = 0$, la serie solo converge en el centro: $x = ${fa(a)}$.` });
+      out.pruebas.push({ nombre: 'Radio de convergencia', veredicto: 'diverge', valor: 0 }); out.veredicto = 'diverge';
+      return out;
+    }
+    out.pruebas.push({ nombre: 'Radio de convergencia', veredicto: 'converge', valor: R });
+    out.extremos = [];
+    pasos.push({ t: 'Dentro del intervalo', html: `Para $|x − ${fa(a)}| < ${fa(R)}$ la serie <b>converge absolutamente</b>: $(${fa(a - R)}${(fa(a - R) + fa(a + R)).includes(',') ? '; ' : ', '}${fa(a + R)})$. Los extremos hay que estudiarlos uno por uno.` });
+    for (const sg of [-1, 1]) {
+      const xe = a + sg * R, tr = `(${sg < 0 ? '-' : ''}(${Rtxt}))^n`, an = `(${sc.an})*${tr}`;
+      let r; try { r = resolver({ an, n0: String(n0) }); } catch (e) { r = { veredicto: 'indeterminado', texto: e.message, pruebas: [], pasos: [] }; }
+      const decisivos = (r.pruebas || []).filter((p) => p.veredicto !== 'no concluye' && p.veredicto !== 'no aplica' && p.nombre !== 'Condición necesaria').map((p) => `${p.nombre} (${p.veredicto === 'converge' ? 'converge' : 'diverge'})`);
+      out.extremos.push({ x: xe, veredicto: r.veredicto, absoluta: r.absoluta });
+      out.pruebas.push({ nombre: `Extremo x = ${fa(xe)}`, veredicto: r.veredicto === 'indeterminado' ? 'no concluye' : r.veredicto });
+      pasos.push({ t: `Extremo $x = ${fa(xe)}$`, html: `$∑ ${r.T || an}$ ${etqExtremo(r) === 'no se decide' ? '<b>no se decide</b> con los criterios disponibles' : `<b>${etqExtremo(r)}</b>`}${r.texto && r.veredicto === 'diverge' && /no tiende a 0/.test(r.texto) ? ' (los términos no tienden a 0)' : decisivos.length ? ` (por ${decisivos.join(', ')})` : ''}.${exacto ? '' : ' El radio es aproximado: este extremo es solo orientativo.'}` });
+    }
+    const [e1, e2] = out.extremos, ok = (e) => e.veredicto === 'converge', und = (e) => e.veredicto === 'indeterminado';
+    const sep = (fa(a - R) + fa(a + R)).includes(',') ? '; ' : ', ';
+    out.intervalo = `${ok(e1) ? '[' : '('}${fa(a - R)}${sep}${fa(a + R)}${ok(e2) ? ']' : ')'}`;
+    out.veredicto = 'converge';
+    pasos.push({ t: 'Intervalo de convergencia', html: `$${out.intervalo}$${und(e1) || und(e2) ? ' (no he podido decidir algún extremo: míralo a mano)' : ''}. ${ok(e1) && ok(e2) ? 'Converge en los dos extremos.' : !ok(e1) && !ok(e2) ? 'Diverge en los dos extremos.' : `Converge en $x = ${fa(ok(e1) ? a - R : a + R)}$ y diverge en el otro extremo.`}` });
+    return out;
+  }
+
+  /* ---------- Comparación con una cota conocida ---------- */
+  // factores del numerador y del denominador de un producto o cociente
+  function factores(n, num, den, inv) {
+    if (n.t === '*') { factores(n.a, num, den, inv); factores(n.b, num, den, inv); }
+    else if (n.t === '/') { factores(n.a, num, den, inv); factores(n.b, num, den, !inv); }
+    else if (n.t === 'neg') factores(n.a, num, den, inv);
+    else (inv ? den : num).push(n);
+  }
+  const sinN = (n, nodo) => (n === nodo ? { t: 'n', v: 1 } : !n || typeof n !== 'object' ? n : Object.fromEntries(Object.entries(n).map(([k, v]) => [k, sinN(v, nodo)])));
+  const esN = (n) => n && n.t === 'x' && n.n === 'n';
+  // cota del factor: { B, t } si está acotado, { ln: true } si es ln n, null si no sirve
+  function cotaDe(n) {
+    const fa = (g) => (g && g.t === 'fn' ? g : null);
+    if (fa(n) && (n.f === 'sen' || n.f === 'cos')) return { B: 1, t: `|${E.texto(n)}| ≤ 1` };
+    if (fa(n) && n.f === 'arctg') return { B: Math.PI / 2, t: `|${E.texto(n)}| ≤ π/2` };
+    if (n.t === '^' && fa(n.a) && (n.a.f === 'sen' || n.a.f === 'cos') && n.b.t === 'n' && n.b.v > 0) return { B: 1, t: `|${E.texto(n.a)}|^{${n.b.v}} ≤ 1` };
+    if (fa(n) && n.f === 'ln' && esN(n.a)) return { ln: true };
+    return null;
+  }
+  // quita de aₙ un factor acotado (o ln n) y estudia lo que queda con el mismo programa
+  function pruebaCota(ast, n0) {
+    const num = [], den = []; factores(ast, num, den, false);
+    for (const fac of num) {
+      const c = cotaDe(fac); if (!c) continue;
+      const resto = E.texto(E.simp(sinN(ast, fac)));
+      const R = resolver({ an: resto, n0: String(n0) });
+      if (c.ln) {
+        const q = R.pot && R.pot.v === 'converge' ? R.pot : null;
+        if (!q || q.p <= 1) return { v: 'no concluye', html: `Hay un factor $ln n$, que crece más despacio que cualquier potencia $n^{ε}$, pero lo que queda, $${resto}$, no es una potencia $1/n^p$ con $p > 1$ que sobre para absorberlo: la comparación <b>no decide</b>.` };
+        const eps = (q.p - 1) / 2;
+        return { v: 'converge', html: `Sin $ln n$ queda $|{a_n}/{ln n}| ≈ ${f(q.C, 4)}/n^{${f(q.p, 6)}}$ con $p > 1$. Como $ln n ≤ n^{ε}$ para $n$ grande, con $ε = ${f(eps, 4)}$ (vale cualquier $ε < p − 1$), resulta $|a_n| ≲ ${f(q.C, 4)}/n^{${f(q.p - eps, 6)}}$ con exponente $> 1$: por el criterio de comparación <b>converge absolutamente</b>.` };
+      }
+      const okR = R.veredicto === 'converge' && R.absoluta === true;
+      const pot = okR && R.pot && R.pot.v === 'converge' && R.pot.pura ? R.pot : null;
+      const head = `El factor $${E.texto(fac)}$ está acotado: $${c.t}$, así que $|a_n| ≤ ${c.B === 1 ? '' : `${f(c.B, 5)} · `}|${resto}|$.`;
+      if (!okR) return { v: 'no concluye', html: `${head} Pero $∑ ${resto}$ ${R.veredicto === 'diverge' ? 'diverge' : 'no converge absolutamente (o no se sabe)'}, así que la cota no sirve: la comparación <b>no decide</b> (prueba el criterio de Dirichlet).` };
+      return { v: 'converge', B: c.B, pot, html: `${head} La serie mayorante $∑ ${resto}$ <b>converge absolutamente</b>, y por el criterio de comparación <b>$∑ |a_n|$ converge</b>: la serie <b>converge absolutamente</b>.` };
+    }
+    return null;
   }
 
   /* ---------- Criterio de la integral ---------- */
@@ -283,9 +406,11 @@ const Series = (() => {
 
   // suma estimada: geométrica exacta; alternada con el promedio de dos parciales seguidas (Euler);
   // de cola potencial C/n^p con Richardson; si no, hasta que los términos sean despreciables
-  function estimaSuma(a, n0, { geo, S, alterna, pot, L, cola, sg }) {
+  function estimaSuma(a, n0, { geo, S, alterna, pot, cota, L, cola, sg }) {
     if (geo && S !== undefined) return { v: S, err: 0, nota: '' };
     const suma = (N) => { let s = 0; for (let n = n0; n <= N; n++) s += a(n); return s; };
+    // con una cota B·C/nᵖ el resto de la serie es menor que B·C·N^(1−p)/(p−1)
+    if (cota && cota.pot) { const N = 20000, err = cota.B * cota.pot.C * N ** (1 - cota.pot.p) / (cota.pot.p - 1); return { v: suma(N), err, nota: `(suma parcial hasta n = 20 000; por la cota, el resto es menor que $${f(err, 2)}$)` }; }
     // con el criterio de la integral el resto queda entre dos integrales: ∫ de N + 1 a ∞ ≤ R_N ≤ ∫ de N a ∞
     if (cola) { const N = 20000, c1 = cola(N + 1), c2 = cola(N); if (isFinite(c1) && isFinite(c2)) return { v: suma(N) + (sg * (c1 + c2)) / 2, err: Math.abs(c2 - c1) / 2 + 1e-12, nota: '(suma parcial hasta n = 20 000 más el resto, que el criterio de la integral encierra entre $∫_{N+1}^{∞} f$ y $∫_{N}^{∞} f$)' }; }
     if (alterna) {
@@ -316,6 +441,9 @@ const Series = (() => {
     { clave: 'alterna-abs', nombre: 'Absolutamente convergente: Σ (−1)ⁿ/n²', sc: { an: '(-1)^n/n^2', n0: '1' } },
     { clave: 'integral-diverge', nombre: 'Criterio de la integral: Σ 1/(n ln n) diverge', sc: { an: '1/(n ln(n))', n0: '2' } },
     { clave: 'integral-converge', nombre: 'Criterio de la integral: Σ 1/(n ln² n) converge', sc: { an: '1/(n ln(n)^2)', n0: '2' } },
+    { clave: 'potencias-cociente', nombre: 'Serie de potencias: Σ xⁿ/(n 2ⁿ)', sc: { modo: 'potencias', an: '1/(n 2^n)', n0: '1', centro: '0' } },
+    { clave: 'potencias-centro', nombre: 'Serie de potencias: Σ (x − 1)ⁿ/(n² 3ⁿ)', sc: { modo: 'potencias', an: '1/(n^2 3^n)', n0: '1', centro: '1' } },
+    { clave: 'potencias-todo-R', nombre: 'Serie de potencias: Σ xⁿ/n! (R = ∞)', sc: { modo: 'potencias', an: '1/n!', n0: '0', centro: '0' } },
     { clave: 'integral-exp', nombre: 'Criterio de la integral: Σ n·e^(−n²)', sc: { an: 'n e^(-n^2)', n0: '1' } },
   ];
 

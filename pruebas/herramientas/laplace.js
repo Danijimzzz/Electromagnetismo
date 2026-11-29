@@ -24,6 +24,7 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     // la directa es la integral de e^(−st) f(t), y su inversa vuelve a f(t)
     for (const e of LapC.ejemplos.filter((q) => q.sc.modo === 'directa')) {
       const x = LapC.resolver(e.sc), s0 = x.conv + 1.5, T = 40 / (s0 - x.conv), n = 20000;
+      if (x.especial) continue; // tᵖ no entero y f(t)/t: no tienen F racional y se contrastan abajo con la tabla
       let I = 0; for (let i = 0; i <= n; i++) { const t = (T * i) / n, w = i === 0 || i === n ? 1 : i % 2 ? 4 : 2; I += w * Math.exp(-s0 * t) * x.f(t); }
       // las deltas suman su e^{−as} aparte
       const dl = (x.deltas || []).reduce((v, q) => v + q.c * Math.exp(-q.a * s0), 0);
@@ -82,6 +83,31 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     }
     { const c = LapC.paraControl(LapC.resolver({ modo: 'inversa', F: '(s+3)/(s^2+3s+2)' }).F); if (!c || c.num !== '1 3' || c.den !== '1 3 2') mal(`Laplace: F(s) para Control sale ${JSON.stringify(c)}`); }
     if (LapC.paraControl(LapC.resolver({ modo: 'directa', f: 't^2' }).F) !== null && LapC.paraControl(LapC.resolver({ modo: 'directa', f: 't^2' }).F).den !== '1 0 0 0') mal('Laplace: 2/s³ para Control');
+    // MAT.LP-1 · tᵖ con p no entero, f(t)/t y funciones periódicas, a mano y frente a la tabla: ℒ{tᵖ} = Γ(p + 1)/s^{p+1}; ℒ{sen t/t} = arctg(1/s); ℒ{(1 − cos 2t)/t} = ½ ln((s² + 4)/s²);
+    // ℒ{(e^{−t} − e^{−3t})/t} = ln((s + 3)/(s + 1)); onda cuadrada ±1 de periodo 2: tanh(s/2)/s; |sen t| (periodo π): coth(πs/2)/(s² + 1); diente de sierra f = t, T = 1: 1/s² − e^{−s}/(s(1 − e^{−s}))
+    {
+      const s0 = 2, Fv = (sc) => { const x = LapC.resolver(sc); return x.Fval ? x.Fval(s0) : LapC.pVal(x.F.n, s0) / LapC.pVal(x.F.d, s0); }, d = (f) => ({ modo: 'directa', f });
+      for (const [q, f, esp] of [['√t', 'sqrt(t)', Math.sqrt(Math.PI) / 2 / s0 ** 1.5], ['1/√t', '1/sqrt(t)', Math.sqrt(Math.PI / s0)], ['t^1,5 e^(−2t)', 't^1.5 e^(-2t)', (3 * Math.sqrt(Math.PI) / 4) / (s0 + 2) ** 2.5],
+        ['t^(2/3)', 't^(2/3)', 0.9027452929509336 / s0 ** (5 / 3)], ['sen t / t', 'sen(t)/t', Math.atan(1 / s0)], ['(1 − cos 2t)/t', '(1 - cos(2t))/t', 0.5 * Math.log((s0 * s0 + 4) / (s0 * s0))], ['(e^−t − e^−3t)/t', '(e^(-t) - e^(-3t))/t', Math.log((s0 + 3) / (s0 + 1))],
+        ['sen(2t) e^(−t)/t', 'sen(2t) e^(-t)/t', Math.atan(2 / (s0 + 1))], ['t sen t / t', 't sen(t)/t', 1 / (s0 * s0 + 1)]]) {
+        let v; try { v = Fv(d(f)); } catch (e) { mal(`Laplace · ${q}: ${e.message}`); continue; }
+        cerca(v, esp, 1e-9, `ℒ{${q}} en s = 2`);
+      }
+      // Γ(2/3) = 1,3541179394264… y Γ(5/3) = (2/3)Γ(2/3) = 0,9027452929509…; el resultado no exacto se da con Γ y número
+      const t23 = LapC.resolver(d('t^(2/3)')); if (!/Γ/.test(t23.Ftxt)) mal('Laplace · t^(2/3) debería dejar Γ(5/3) indicado');
+      if (!/√π/.test(LapC.resolver(d('sqrt(t)')).Ftxt)) mal('Laplace · √t debería dar √π');
+      for (const f of ['1/t', 'cos(t)/t', '1/t^2', 't^(-1)']) { let ok = false; try { LapC.resolver(d(f)); } catch (e) { ok = true; } if (!ok) mal(`Laplace · ℒ{${f}} no existe y debería dar error`); }
+      const per = (f, T) => LapC.resolver({ modo: 'periodica', f, T }), sh = (x) => Math.sinh(x) / Math.cosh(x);
+      cerca(per('1 si 0 ≤ t < 1; -1 si 1 ≤ t < 2', '2').Fval(s0), sh(s0 / 2) / s0, 1e-12, 'onda cuadrada en s = 2');
+      cerca(per('sen(t) si 0 ≤ t < π', 'π').Fval(s0), (1 / sh(Math.PI * s0 / 2)) / (s0 * s0 + 1), 1e-12, '|sen t| en s = 2');
+      cerca(per('t si 0 ≤ t < 1', '1').Fval(s0), 1 / (s0 * s0) - Math.exp(-s0) / (s0 * (1 - Math.exp(-s0))), 1e-12, 'diente de sierra en s = 2');
+      // la función repetida: f(2,5) = f(0,5) en la cuadrada y f(t) = t − ⌊t⌋ en la sierra
+      cerca(per('1 si 0 ≤ t < 1; -1 si 1 ≤ t < 2', '2').f(2.5), 1, 1e-12, 'cuadrada repetida f(2,5)'); cerca(per('1 si 0 ≤ t < 1; -1 si 1 ≤ t < 2', '2').f(3.5), -1, 1e-12, 'cuadrada repetida f(3,5)');
+      cerca(per('t si 0 ≤ t < 1', '1').f(7.25), 0.25, 1e-12, 'sierra repetida f(7,25)');
+      for (const [f, T, q] of [['t si 0 ≤ t < 3', '2', 'f no vale 0 fuera del periodo'], ['', '2', 'falta f'], ['t si 0 ≤ t < 1', '0', 'T no positivo'], ['t si 0 ≤ t < 1', '', 'falta T'], ['δ(t - 1)', '2', 'delta dentro del periodo']]) {
+        let ok = false; try { per(f, T); } catch (e) { ok = true; } if (!ok) mal(`Laplace · periódica: ${q} no da error`);
+      }
+    }
     if (fallos === antes) console.log(`  ✓ Transformada de Laplace: ${LapC.ejemplos.length} ejemplos, resultados como en clase, directa frente a la integral, inversa de ida y vuelta (polos dobles y complejos), EDOs que cumplen la ecuación, escalones, deltas y trozos, convolución frente a la integral, sistemas que cumplen sus ecuaciones y errores`);
   }
 

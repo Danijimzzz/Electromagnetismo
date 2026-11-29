@@ -17,8 +17,12 @@
 
   /* ---------- Formulario ---------- */
   const fila = (k, nom, ph) => `<label for="f-${k}">${nom}</label><input id="f-${k}" class="in" data-k="${k}" value="${esc(sc[k] ?? '')}" placeholder="${ph}" autocomplete="off" spellcheck="false">`;
-  function formulario() { $('#campos').innerHTML = fila('an', 'Término general aₙ', '1/n^2') + fila('n0', 'Primer valor de n', '1'); }
-  $('#campos').addEventListener('input', (e) => { const t = e.target; if (!t.dataset.k) return; sc[t.dataset.k] = t.value; $('#ejemplos').value = ''; calcula(); });
+  const pot = () => sc.modo === 'potencias';
+  function formulario() {
+    $('#campos').innerHTML = `<label for="f-modo">Tipo de serie</label><select id="f-modo" class="in" data-k="modo"><option value="numerica"${pot() ? '' : ' selected'}>Serie numérica Σ aₙ</option><option value="potencias"${pot() ? ' selected' : ''}>Serie de potencias Σ cₙ (x − a)ⁿ</option></select>`
+      + (pot() ? fila('an', 'Coeficiente cₙ', '1/(n 2^n)') + fila('n0', 'Primer valor de n', '0') + fila('centro', 'Centro a', '0') : fila('an', 'Término general aₙ', '1/n^2') + fila('n0', 'Primer valor de n', '1'));
+  }
+  $('#campos').addEventListener('input', (e) => { const t = e.target; if (!t.dataset.k) return; sc[t.dataset.k] = t.value; $('#ejemplos').value = ''; if (t.dataset.k === 'modo') { if (!pot()) delete sc.centro; else if (sc.centro === undefined) sc.centro = '0'; formulario(); } calcula(); });
 
   /* ---------- Ejemplos ---------- */
   const sel = $('#ejemplos');
@@ -37,7 +41,7 @@
     sc = { an, n0: an.includes('!') ? '0' : '1' };
     formulario(); calcula(); sel.value = '';
   }
-  const enunciado = () => `Estudia la convergencia de la serie <b>Σ ${esc(sc.an)}</b> (desde n = ${esc(sc.n0)}): ¿cuánto vale el límite de aₙ y la suma de la serie?`;
+  const enunciado = () => pot() ? `Halla el radio y el intervalo de convergencia de la serie de potencias <b>Σ (${esc(sc.an)}) (x − ${esc(sc.centro || '0')})ⁿ</b> (desde n = ${esc(sc.n0)}), estudiando los extremos.` : `Estudia la convergencia de la serie <b>Σ ${esc(sc.an)}</b> (desde n = ${esc(sc.n0)}): ¿cuánto vale el límite de aₙ y la suma de la serie?`;
 
   /* ---------- Cálculo ---------- */
   const dato = (t, v, c = '') => `<div${c ? ` class="${c}"` : ''}><span>${t}</span><b>${v}</b></div>`;
@@ -49,6 +53,8 @@
       $('#resumen').innerHTML = ''; $('#pasos').innerHTML = ''; $('#criterios').innerHTML = ''; $('#leyenda').textContent = ''; dibuja(); return;
     }
     err.hidden = true; guarda();
+    $('#grafica').closest('.card').querySelector('h2').textContent = sol.modo === 'potencias' ? 'Intervalo de convergencia' : 'Sumas parciales';
+    if (sol.modo === 'potencias') return muestraPotencias();
     const v = sol.veredicto === 'converge' ? (sol.absoluta === true ? 'Converge absolutamente' : sol.absoluta === false ? 'Converge condicionalmente' : 'Converge') : sol.veredicto === 'diverge' ? 'Diverge' : 'No se puede decidir';
     let h = dato('Veredicto', `<span class="veredicto ${sol.veredicto}">${v}</span>`, 'ancho');
     if (sol.suma !== undefined) h += dato('Suma de la serie', `S ${sol.sumaExacta !== undefined ? '=' : '≈'} ${f(sol.suma, 7)}`, 'num');
@@ -62,11 +68,24 @@
     dibuja();
   }
 
+  // serie de potencias: radio, intervalo y extremos
+  function muestraPotencias() {
+    const ue = $('#usar-en'); ue.hidden = true; ue.innerHTML = '';
+    let h = dato('Radio de convergencia', sol.R === undefined ? '—' : `R ${sol.exacto ? '=' : '≈'} ${f(sol.R, 6)}`, 'num');
+    h += dato('Intervalo de convergencia', sol.intervalo === undefined ? 'No se decide' : esc(sol.intervalo), 'ancho');
+    $('#resumen').innerHTML = h;
+    $('#criterios').innerHTML = `<table class="criterios"><thead><tr><th>Dónde</th><th>Resultado</th></tr></thead><tbody>${sol.pruebas.map((p) => `<tr><td>${esc(p.nombre)}${p.valor !== undefined ? ` <small>(${f(p.valor, 4)})</small>` : ''}</td><td>${etiqueta[p.veredicto] || p.veredicto}</td></tr>`).join('')}</tbody></table>`;
+    $('#pasos').innerHTML = sol.pasos.map((p) => `<li><strong>${Mates.html(p.t)}</strong>${Mates.html(p.html)}</li>`).join('');
+    $('#leyenda').innerHTML = sol.R === undefined ? '' : 'Recta real: el tramo grueso es el intervalo de convergencia (círculo lleno: el extremo entra; vacío: no entra) y la marca central es el centro a.';
+    dibuja();
+  }
+
   /* ---------- Gráfica ---------- */
   function colores() { const cs = getComputedStyle(document.documentElement); for (const k of ['--ink', '--muted', '--line', '--accent', '--serie-2']) col[k] = cs.getPropertyValue(k).trim(); }
   function dibuja() {
     const { g, w, h } = lienzo('#grafica');
     if (!sol || !w || !h) return;
+    if (sol.modo === 'potencias') return dibujaIntervalo(g, w, h);
     const S = sol.parciales, n = S.length;
     let lo = Math.min(...S, sol.suma ?? Infinity), hi = Math.max(...S, sol.suma ?? -Infinity);
     if (!isFinite(lo) || !isFinite(hi)) return;
@@ -83,6 +102,24 @@
     g.strokeStyle = col['--accent']; g.fillStyle = col['--accent']; g.lineWidth = 1.6;
     g.beginPath(); S.forEach((v, i) => (i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)))); g.stroke();
     S.forEach((v, i) => { g.beginPath(); g.arc(X(i), Y(v), 2.6, 0, 7); g.fill(); });
+  }
+  // recta real con el intervalo de convergencia
+  function dibujaIntervalo(g, w, h) {
+    if (sol.R === undefined) return;
+    const a = sol.centro, R = sol.R, inf = !isFinite(R), y0 = h / 2, m = 28;
+    const lo = inf ? a - 4 : a - R * 1.6, hi = inf ? a + 4 : a + R * 1.6, X = (v) => m + ((v - lo) / (hi - lo)) * (w - 2 * m);
+    g.font = '12px system-ui, sans-serif'; g.fillStyle = col['--muted']; g.strokeStyle = col['--muted']; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(m - 8, y0); g.lineTo(w - m + 8, y0); g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'top';
+    for (const v of marcas(lo, hi, 7)) { g.beginPath(); g.moveTo(X(v), y0 - 4); g.lineTo(X(v), y0 + 4); g.stroke(); g.fillText(txt(f(v, 3)), X(v), y0 + 10); }
+    g.strokeStyle = col['--accent']; g.fillStyle = col['--accent']; g.lineWidth = 5; g.lineCap = 'round';
+    if (R === 0) { g.beginPath(); g.arc(X(a), y0, 5, 0, 7); g.fill(); return; }
+    const izq = inf ? m - 8 : X(a - R), der = inf ? w - m + 8 : X(a + R);
+    g.beginPath(); g.moveTo(izq, y0); g.lineTo(der, y0); g.stroke();
+    g.lineWidth = 2; g.lineCap = 'butt';
+    if (!inf) sol.extremos.forEach((e, i) => { const x = X(i ? a + R : a - R); g.beginPath(); g.arc(x, y0, 6, 0, 7); g.fillStyle = e.veredicto === 'converge' ? col['--accent'] : getComputedStyle(document.body).backgroundColor; g.fill(); g.stroke(); });
+    g.fillStyle = col['--ink']; g.textBaseline = 'bottom'; g.fillText(`a = ${txt(f(a, 4))}`, X(a), y0 - 14);
+    g.beginPath(); g.moveTo(X(a), y0 - 10); g.lineTo(X(a), y0 + 10); g.strokeStyle = col['--ink']; g.lineWidth = 1.5; g.stroke();
   }
   window.addEventListener('resize', dibuja);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { colores(); dibuja(); });

@@ -6,7 +6,8 @@
    clasifica cada punto con el hessiano de la lagrangiana restringido al
    plano tangente (hessiano orlado en dos variables). Lee las expresiones con
    Expresion (matematicas/expresion.js). La interfaz está en lagrange/app.js.
-     resolver(sc)  sc = { f, g, c } → { …, puntos, pasos }
+     resolver(sc)  sc = { f, g, c } → { …, puntos, pasos }; con sc.modo = 'dos' (y sc.g2, sc.c2: segunda restricción, tres variables):
+                   ∇f = λ∇g + μ∇g₂; con sc.modo = 'region': extremos absolutos de f en la región g ≤ c (interior + frontera)
      ejemplos      para el desplegable y Mis ejercicios
    ===================================================================== */
 const Lagrange = (() => {
@@ -36,6 +37,7 @@ const Lagrange = (() => {
   }
 
   function resolver(sc) {
+    if (sc.modo === 'dos') return dosRestricciones(sc);
     if (vacio(sc.f)) throw new Error('Falta la función f que se quiere optimizar');
     if (vacio(sc.g)) throw new Error('Falta la restricción g');
     const fa = E.lee(sc.f, 'La función f', V3), ga = E.lee(sc.g, 'La restricción g', V3);
@@ -189,8 +191,53 @@ const Lagrange = (() => {
       puntos.push({ p, lambda: NaN, valor: f0, grad: V.map(() => 0), tipo, singular: true, vecinos: cerca.length });
     }
     puntos.sort((a, b) => a.valor - b.valor);
-    const vals = puntos.map((q) => q.valor);
-    const gMax = puntos.length ? Math.max(...vals) : null, gMin = puntos.length ? Math.min(...vals) : null;
+    // región g ≤ c: puntos críticos de f en el interior (∇f = 0 con g < c) y comparación con la frontera
+    const region = sc.modo === 'region';
+    const interiores = [];
+    let acotada = null;
+    if (region) {
+      const gI = (u) => V.map((_, i) => evN(fg[i], u));
+      const newtonI = (u) => {
+        for (let it = 0; it < 80; it++) {
+          const F = gI(u), nF = norma(F);
+          if (!isFinite(nF)) return null;
+          if (nF < 1e-13) return u;
+          const J = V.map((_, i) => V.map((__, j) => evN(Hf[i][j], u))), d = gauss(J, F);
+          if (!d || d.some((x) => !isFinite(x))) return null;
+          let t = 1, nu;
+          for (let k = 0; k < 30; k++) { nu = u.map((a, i) => a - t * d[i]); const nn = norma(gI(nu)); if (isFinite(nn) && nn < nF) break; t /= 2; }
+          u = nu;
+          if (u.some((a) => Math.abs(a) > 1e6)) return null;
+        }
+        return norma(gI(u)) < 1e-9 ? u : null;
+      };
+      for (const s0 of semillas) {
+        const u = newtonI(s0.slice());
+        if (!u) continue;
+        const q = u.map((a) => (Math.abs(a) < 1e-11 ? 0 : a));
+        if (!(evN(ga, q) < c - 1e-9 * Math.max(1, Math.abs(c)))) continue;
+        if (interiores.some((w) => Math.hypot(...w.p.map((a, i) => a - q[i])) < 1e-6)) continue;
+        const H = V.map((_, i) => V.map((__, j) => evN(Hf[i][j], q)));
+        // menores principales: todos > 0, mínimo; alternados desde − , máximo; det ≠ 0 de otro modo, silla
+        const m1 = H[0][0], m2 = H[0][0] * H[1][1] - H[0][1] * H[1][0];
+        const det = dim === 2 ? m2 : H[0][0] * (H[1][1] * H[2][2] - H[1][2] * H[2][1]) - H[0][1] * (H[1][0] * H[2][2] - H[1][2] * H[2][0]) + H[0][2] * (H[1][0] * H[2][1] - H[1][1] * H[2][0]);
+        const esc = Math.max(1, ...H.flat().map(Math.abs)) ** dim * 1e-9;
+        const tipo = Math.abs(det) < esc ? 'no decide' : dim === 2 ? (m2 < 0 ? 'silla' : m1 > 0 ? 'mínimo' : 'máximo') : (m1 > 0 && m2 > 0 && det > 0 ? 'mínimo' : m1 < 0 && m2 > 0 && det < 0 ? 'máximo' : 'silla');
+        interiores.push({ p: q, lambda: NaN, valor: ev(fa, q), grad: V.map(() => 0), tipo, interior: true });
+      }
+      // ¿la región g ≤ c está acotada? g tiene que superar c lejos del origen en todas las direcciones
+      acotada = true;
+      for (let k = 0; k < 400 && acotada; k++) {
+        const d = dim === 2 ? [Math.cos(k * 0.0157), Math.sin(k * 0.0157)] : (() => { const z = 1 - 2 * ((k + 0.5) / 400), r = Math.sqrt(1 - z * z), a = k * 2.399963; return [r * Math.cos(a), r * Math.sin(a), z]; })();
+        const gv = evN(ga, d.map((a) => a * 1e4));
+        if (!(gv > c) && isFinite(gv)) acotada = false;
+      }
+    }
+    const todos = region ? [...puntos.map((q) => ({ ...q, frontera: true })), ...interiores].sort((a, b) => a.valor - b.valor) : puntos;
+    const cand = todos.map((q) => q.valor).concat(region && constante !== null ? [constante] : []);
+    const vals = todos.map((q) => q.valor);
+    const gMax = cand.length ? Math.max(...cand) : null, gMin = cand.length ? Math.min(...cand) : null;
+    if (region) for (const q of todos) q.abs = Math.abs(q.valor - gMax) < 1e-9 * Math.max(1, Math.abs(gMax)) ? 'máximo' : Math.abs(q.valor - gMin) < 1e-9 * Math.max(1, Math.abs(gMin)) ? 'mínimo' : null;
 
     /* ---- Desarrollo ---- */
     const nom = V.join(', ');
@@ -215,7 +262,90 @@ const Lagrange = (() => {
       const lista = (a) => a.map((q) => `$(${q.p.map(N).join(' ; ')})$`).join(' y ');
       pasos.push({ t: 'Conclusión', html: puntos.length === 1 ? `Un solo punto crítico, $${lista(puntos).replace(/^\$|\$$/g, '')}$, que es un <b>${puntos[0].tipo}</b>.` : `Comparando los valores de $f$: el mayor es $${N(gMax)}$ en ${lista(mx)} y el menor es $${N(gMin)}$ en ${lista(mn)}. Si la restricción es una curva o superficie cerrada y acotada, son el máximo y el mínimo absolutos; si no, solo los extremos locales que se han clasificado.` });
     }
-    return { dim, V, fa, ga, c, constante, f: (p) => ev(fa, p), g: (p) => ev(ga, p), puntos, max: gMax, min: gMin, nsemillas: semillas.length, fT: T(E.simp(fa)), gT: T(E.simp(ga)), pasos };
+    if (region) {
+      const conc = pasos.find((q) => q.t === 'Conclusión'); if (conc) conc.t = 'Mejores valores en la frontera';
+      pasos.splice(1, 0, { t: 'Región cerrada', html: `Se buscan los extremos <b>absolutos</b> de $f$ en la región $g(${nom}) ≤ ${N(c)}$: hay que mirar el <b>interior</b> ($∇f = 0$ con $g < ${N(c)}$) y la <b>frontera</b> ($g = ${N(c)}$, con Lagrange) y quedarse con los valores mayor y menor de todos.` });
+      pasos.push({ t: 'Interior de la región', html: interiores.length ? `Resolviendo $∇f = 0$ dentro de la región: ${interiores.map((q) => `$(${q.p.map(N).join(' ; ')})$ con $f = ${N(q.valor)}$ (${q.tipo})`).join('; ')}.` : 'No hay ningún punto con $∇f = 0$ dentro de la región (en el interior $f$ no tiene puntos críticos): los extremos absolutos están en la frontera.' });
+      const lista = (a) => a.map((q) => `$(${q.p.map(N).join(' ; ')})$ ${q.interior ? '(interior)' : '(frontera)'}`).join(' y ');
+      const mx = todos.filter((q) => q.abs === 'máximo'), mn = todos.filter((q) => q.abs === 'mínimo');
+      pasos.push({ t: 'Extremos absolutos', html: gMax === null ? 'No he encontrado ningún candidato.' : `Comparando los candidatos, el <b>máximo absoluto</b> es $f = ${N(gMax)}$${mx.length ? ` en ${lista(mx)}` : ' (en toda la frontera)'} y el <b>mínimo absoluto</b> es $f = ${N(gMin)}$${mn.length ? ` en ${lista(mn)}` : ' (en toda la frontera)'}.` });
+      pasos.push({ t: 'Comprobación de la región', html: acotada ? `La región $g ≤ ${N(c)}$ es cerrada y parece acotada (g crece sin límite lejos del origen): por el teorema de Weierstrass $f$ alcanza un máximo y un mínimo absolutos, y están entre los candidatos de arriba.` : `No puedo comprobar que la región $g ≤ ${N(c)}$ sea acotada (hay direcciones en las que $g$ no supera $${N(c)}$ lejos del origen). Si no lo es, Weierstrass no asegura que existan extremos absolutos y estos candidatos podrían no serlo.` });
+    }
+    return { dim, V, fa, ga, c, constante, region, acotada, interiores, f: (p) => ev(fa, p), g: (p) => ev(ga, p), puntos: todos, max: gMax, min: gMin, nsemillas: semillas.length, fT: T(E.simp(fa)), gT: T(E.simp(ga)), pasos };
+  }
+
+  /* ---------- Dos restricciones: ∇f = λ ∇g + μ ∇g₂ ---------- */
+  function dosRestricciones(sc) {
+    if (vacio(sc.f)) throw new Error('Falta la función f que se quiere optimizar');
+    if (vacio(sc.g)) throw new Error('Falta la restricción g');
+    if (vacio(sc.g2)) throw new Error('Falta la segunda restricción g₂');
+    const fa = E.lee(sc.f, 'La función f', V3), ga = E.lee(sc.g, 'La restricción g', V3), gb = E.lee(sc.g2, 'La segunda restricción', V3);
+    const num = (t, nom) => { const v = vacio(t) ? 0 : E.valor(E.lee(t, nom, []), 0); if (!isFinite(v)) throw new Error(`${nom} tiene que ser un número`); return v; };
+    const c1 = num(sc.c, 'El valor de la restricción'), c2 = num(sc.c2, 'El valor de la segunda restricción');
+    if (!V3.some((v) => E.tieneX(ga, v)) || !V3.some((v) => E.tieneX(gb, v))) throw new Error('Las dos restricciones tienen que depender de x, y o z');
+    if (!V3.some((v) => E.tieneX(fa, v))) throw new Error('La función f tiene que depender de x, y o z');
+    const D = (n, v) => E.deriva(n, v), T = (n) => E.texto(n);
+    const fg = V3.map((v) => D(fa, v)), g1 = V3.map((v) => D(ga, v)), g2 = V3.map((v) => D(gb, v));
+    const Hf = fg.map((p) => V3.map((v) => D(p, v))), H1 = g1.map((p) => V3.map((v) => D(p, v))), H2 = g2.map((p) => V3.map((v) => D(p, v)));
+    const ev = (n, p) => E.valor(n, p[0], { y: p[1], z: p[2] }), evN = (n, p) => { const v = ev(n, p); return isFinite(v) ? v : NaN; };
+    const norma = (v) => Math.sqrt(v.reduce((a, b) => a + b * b, 0));
+    const res = (u) => { const p = u.slice(0, 3), l = u[3], m = u[4]; return [...V3.map((_, i) => evN(fg[i], p) - l * evN(g1[i], p) - m * evN(g2[i], p)), evN(ga, p) - c1, evN(gb, p) - c2]; };
+    function newton(u) {
+      for (let it = 0; it < 80; it++) {
+        const F = res(u), nF = norma(F);
+        if (!isFinite(nF)) return null;
+        if (nF < 1e-13) return u;
+        const p = u.slice(0, 3), l = u[3], m = u[4];
+        const J = V3.map((_, i) => [...V3.map((__, j) => evN(Hf[i][j], p) - l * evN(H1[i][j], p) - m * evN(H2[i][j], p)), -evN(g1[i], p), -evN(g2[i], p)]);
+        J.push([...V3.map((_, j) => evN(g1[j], p)), 0, 0]); J.push([...V3.map((_, j) => evN(g2[j], p)), 0, 0]);
+        const d = gauss(J, F);
+        if (!d || d.some((x) => !isFinite(x))) return null;
+        let t = 1, nu;
+        for (let k = 0; k < 30; k++) { nu = u.map((a, i) => a - t * d[i]); const nn = norma(res(nu)); if (isFinite(nn) && nn < nF) break; t /= 2; }
+        u = nu;
+        if (u.some((a) => Math.abs(a) > 1e6)) return null;
+      }
+      return norma(res(u)) < 1e-9 ? u : null;
+    }
+    const sols = [], paso = 1.7, n = 5, semillas = [];
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) semillas.push([(i - 2) * paso + 0.137, (j - 2) * paso - 0.211, (k - 2) * paso + 0.093]);
+    for (const s0 of semillas) {
+      // λ y μ de partida: mínimos cuadrados de ∇f ≈ λ∇g + μ∇g₂
+      const a = V3.map((_, i) => evN(g1[i], s0)), b = V3.map((_, i) => evN(g2[i], s0)), r = V3.map((_, i) => evN(fg[i], s0));
+      const dot = (x, y) => x.reduce((t, xi, i) => t + xi * y[i], 0), A = [[dot(a, a), dot(a, b)], [dot(a, b), dot(b, b)]], lm = gauss(A, [dot(a, r), dot(b, r)]) || [0, 0];
+      for (const ini of [lm.map((x) => (isFinite(x) ? x : 0)), [0, 0]]) {
+        const u = newton([...s0, ...ini]);
+        if (u && !sols.some((w) => Math.hypot(...w.slice(0, 3).map((x, i) => x - u[i])) < 1e-6)) sols.push(u);
+      }
+    }
+    const puntos = sols.map((u) => {
+      const p = u.slice(0, 3).map((x) => (Math.abs(x) < 1e-11 ? 0 : x)), l = Math.abs(u[3]) < 1e-11 ? 0 : u[3], m = Math.abs(u[4]) < 1e-11 ? 0 : u[4];
+      const a = V3.map((_, i) => evN(g1[i], p)), b = V3.map((_, i) => evN(g2[i], p));
+      const t = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nt = norma(t);
+      const HL = V3.map((_, i) => V3.map((__, j) => evN(Hf[i][j], p) - l * evN(H1[i][j], p) - m * evN(H2[i][j], p)));
+      const pt = { p, lambda: l, mu: m, valor: ev(fa, p), grad: a, tangente: t };
+      if (nt < 1e-9) { pt.tipo = 'no decide'; return pt; }
+      const tn = t.map((x) => x / nt);
+      pt.q = tn.reduce((sum, ti, i) => sum + ti * tn.reduce((s2, tj, j) => s2 + HL[i][j] * tj, 0), 0);
+      const esc = Math.max(1, ...HL.flat().map(Math.abs));
+      pt.tipo = Math.abs(pt.q) < 1e-9 * esc ? 'no decide' : pt.q > 0 ? 'mínimo' : 'máximo';
+      return pt;
+    }).sort((a, b) => a.valor - b.valor);
+    const gMax = puntos.length ? Math.max(...puntos.map((q) => q.valor)) : null, gMin = puntos.length ? Math.min(...puntos.map((q) => q.valor)) : null;
+    const nom = 'x, y, z', lista = (a) => a.map((q) => `$(${q.p.map(N).join(' ; ')})$`).join(' y ');
+    const pasos = [
+      { t: 'Datos', html: `Optimizar $f(${nom}) = ${T(E.simp(fa))}$ con las dos restricciones $g_1 = ${T(E.simp(ga))} = ${N(c1)}$ y $g_2 = ${T(E.simp(gb))} = ${N(c2)}$ (su intersección es una curva)` },
+      { t: 'Gradientes', html: `$∇f = (${fg.map(T).join(' ; ')})$<br>$∇g_1 = (${g1.map(T).join(' ; ')})$<br>$∇g_2 = (${g2.map(T).join(' ; ')})$` },
+      { t: 'Sistema de Lagrange', html: `En un extremo condicionado $∇f = λ ∇g_1 + μ ∇g_2$ y se cumplen las dos restricciones:<br>${V3.map((v, i) => `$${T(fg[i])} = λ (${T(g1[i])}) + μ (${T(g2[i])})$`).join('<br>')}<br>$${T(E.simp(ga))} = ${N(c1)}$<br>$${T(E.simp(gb))} = ${N(c2)}$<br>Son 5 ecuaciones con 5 incógnitas ($x$, $y$, $z$, λ, μ).` },
+    ];
+    if (!puntos.length) pasos.push({ t: 'Puntos críticos', html: 'No encuentro ninguna solución del sistema cerca del origen (|x|, |y|, |z| ≤ 4): puede que no haya extremos, que las restricciones no se corten o que estén más lejos.' });
+    else {
+      pasos.push({ t: 'Resolver el sistema', html: `Se resuelve numéricamente (Newton desde ${semillas.length} puntos de partida) y se reconocen los valores exactos. Hay ${puntos.length} punto${puntos.length === 1 ? '' : 's'} crítico${puntos.length === 1 ? '' : 's'}:<br>${puntos.map((q) => `$(${q.p.map(N).join(' ; ')})$ con $λ = ${N(q.lambda)}$, $μ = ${N(q.mu)}$ y $f = ${N(q.valor)}$`).join('<br>')}` });
+      pasos.push({ t: 'Clasificación', html: `La intersección de las dos restricciones es una curva con tangente $t = ∇g_1 × ∇g_2$. Con $L = f − λ g_1 − μ g_2$, en cada punto se mira $q = t^T H_L t$ ($t$ unitario): si $q > 0$ es mínimo y si $q < 0$, máximo.<br>${puntos.map((q) => `$(${q.p.map(N).join(' ; ')})$: ${q.q === undefined ? '$∇g_1 ∥ ∇g_2$ aquí' : `$q = ${N(q.q)}$`} → <b>${q.tipo}</b>`).join('<br>')}` });
+      const mx = puntos.filter((q) => q.valor > gMax - 1e-9 * Math.max(1, Math.abs(gMax))), mn = puntos.filter((q) => q.valor < gMin + 1e-9 * Math.max(1, Math.abs(gMin)));
+      pasos.push({ t: 'Conclusión', html: puntos.length === 1 ? `Un solo punto crítico, ${lista(puntos)}, que es un <b>${puntos[0].tipo}</b>.` : `Comparando los valores de $f$: el mayor es $${N(gMax)}$ en ${lista(mx)} y el menor es $${N(gMin)}$ en ${lista(mn)}. Si la curva intersección es cerrada y acotada, son el máximo y el mínimo absolutos de $f$ en ella.` });
+    }
+    return { dim: 3, V: V3, dos: true, fa, ga, gb, c: c1, c2, constante: null, f: (p) => ev(fa, p), g: (p) => ev(ga, p), puntos, max: gMax, min: gMin, nsemillas: semillas.length, fT: T(E.simp(fa)), gT: T(E.simp(ga)), g2T: T(E.simp(gb)), pasos };
   }
 
   const ejemplos = [
@@ -225,6 +355,9 @@ const Lagrange = (() => {
     { clave: 'elipse', nombre: 'f = x y en la elipse x²/4 + y² = 1', sc: { f: 'x y', g: 'x^2/4 + y^2', c: '1' } },
     { clave: 'esfera', nombre: 'Máx y mín de x + 2y + 3z en la esfera de radio 1', sc: { f: 'x + 2y + 3z', g: 'x^2 + y^2 + z^2', c: '1' } },
     { clave: 'plano', nombre: 'Punto del plano x + y + z = 1 más cercano al origen', sc: { f: 'x^2 + y^2 + z^2', g: 'x + y + z', c: '1' } },
+    { clave: 'cilindro-plano', nombre: 'Dos restricciones: x + 2y + 3z en el cilindro x² + y² = 1 y el plano x + y + z = 1', sc: { f: 'x + 2y + 3z', g: 'x^2 + y^2', c: '1', g2: 'x + y + z', c2: '1', modo: 'dos' } },
+    { clave: 'disco', nombre: 'Región: x² + 2y² − x en el disco x² + y² ≤ 1', sc: { f: 'x^2 + 2y^2 - x', g: 'x^2 + y^2', c: '1', modo: 'region' } },
+    { clave: 'disco-silla', nombre: 'Región: x y en el disco x² + y² ≤ 2', sc: { f: 'x y', g: 'x^2 + y^2', c: '2', modo: 'region' } },
     { clave: 'cubica', nombre: 'x y² con x + y = 3', sc: { f: 'x y^2', g: 'x + y', c: '3' } },
   ];
 
