@@ -23,6 +23,8 @@ module.exports = {
   laplace: [
     ['¿Cuáles son las transformadas de Laplace básicas?', 'L{tⁿ} = n!/sⁿ⁺¹, L{eᵃᵗ} = 1/(s − a), L{sen ωt} = ω/(s² + ω²) y L{cos ωt} = s/(s² + ω²). Por linealidad, L{3e²ᵗ + sen 4t} = 3/(s − 2) + 4/(s² + 16).'],
     ['¿Cómo se resuelve una EDO con Laplace?', 'Se usa L{y′} = sY − y(0) y L{y″} = s²Y − s·y(0) − y′(0), se despeja Y(s) y se invierte por fracciones simples. Para y′ + 2y = 0 con y(0) = 3: sY − 3 + 2Y = 0, Y = 3/(s + 2) e y = 3e⁻²ᵗ.'],
+    ['¿Cómo se calcula la transformada de una función periódica?', 'Se transforma solo el primer periodo y se divide por 1 − e^(−sT): L{f} = (1/(1 − e^(−sT)))·∫₀ᵀ f(t)·e^(−st) dt. Para la onda cuadrada de ±1 y periodo 2 sale F(s) = tanh(s/2)/s; para f = t con periodo 1, F(s) = 1/s² − e^(−s)/(s(1 − e^(−s))).'],
+    ['¿Cuál es la transformada de √t o de sen t / t?', 'L{tᵖ} = Γ(p + 1)/sᵖ⁺¹ para cualquier p > −1, así que L{√t} = √π/(2·s^(3/2)). Y L{f(t)/t} = ∫ₛ^∞ F(u) du si f(0) = 0: L{sen t / t} = arctg(1/s).'],
   ],
   derivadas: [
     ['¿Cómo se deriva un producto o una composición?', 'Producto: (uv)′ = u′v + uv′; cociente: (u/v)′ = (u′v − uv′)/v²; cadena: (f(u))′ = f′(u)·u′. Por ejemplo, (x²·sen x)′ = 2x·sen x + x²·cos x.'],

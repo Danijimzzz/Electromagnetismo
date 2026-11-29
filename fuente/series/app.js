@@ -53,6 +53,7 @@
       $('#resumen').innerHTML = ''; $('#pasos').innerHTML = ''; $('#criterios').innerHTML = ''; $('#leyenda').textContent = ''; dibuja(); return;
     }
     err.hidden = true; guarda();
+    $('#grafica').closest('.card').querySelector('h2').textContent = sol.modo === 'potencias' ? 'Intervalo de convergencia' : 'Sumas parciales';
     if (sol.modo === 'potencias') return muestraPotencias();
     const v = sol.veredicto === 'converge' ? (sol.absoluta === true ? 'Converge absolutamente' : sol.absoluta === false ? 'Converge condicionalmente' : 'Converge') : sol.veredicto === 'diverge' ? 'Diverge' : 'No se puede decidir';
     let h = dato('Veredicto', `<span class="veredicto ${sol.veredicto}">${v}</span>`, 'ancho');
