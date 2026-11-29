@@ -460,11 +460,35 @@ ${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>Con estos datos 
       }
     }
     // si se recargó en mitad de una práctica, deja los datos como estaban
-    try { const antes = clave ? sessionStorage.getItem(K_ANTES) : null; if (antes !== null) { sessionStorage.removeItem(K_ANTES); if (antes) localStorage.setItem(clave, antes); else localStorage.removeItem(clave); history.replaceState(null, '', location.pathname + location.search); location.reload(); } } catch (e) { /* sin almacenamiento */ }
+    let recarga = false;
+    try { const antes = clave ? sessionStorage.getItem(K_ANTES) : null; if (antes !== null) { recarga = true; sessionStorage.removeItem(K_ANTES); if (antes) localStorage.setItem(clave, antes); else localStorage.removeItem(clave); history.replaceState(null, '', location.pathname + location.search); location.reload(); } } catch (e) { /* sin almacenamiento */ }
     btn.addEventListener('click', () => activa(!activo));
+    // F17.1: «#practica=M-4F7K2» abre la herramienta ya en modo práctica con ese ejercicio (el repaso del modo examen enlaza así)
+    const hash = /[#&]practica=([^&]+)/.exec(location.hash);
+    if (hash && !recarga && !window.name) { history.replaceState(null, '', location.pathname + location.search); activa(true); if (!abreCodigo(decodeURIComponent(hash[1]))) nuevo(); }
+    // F17.1: el modo examen (examen.js) abre en un marco el ejercicio de un código, sin tapar nada ni activar el modo,
+    // y se lleva el enunciado, los huecos con su valor y su tolerancia (el valor se lee ahora, como al comprobar)
+    // sin enunciado propio, los datos de la tarjeta de entrada (nombre: valor) para que el ejercicio se entienda fuera de la herramienta
+    function datosComoTexto() {
+      const d = datos() || layout()?.firstElementChild; if (!d) return '';
+      const nombre = (x) => (x.getAttribute('aria-label') || (x.id && document.querySelector(`label[for="${x.id}"]`)?.textContent) || x.closest('label')?.textContent || x.closest('.row, .fila')?.firstElementChild?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 48);
+      const filas = [];
+      for (const x of d.querySelectorAll('input, select, textarea')) {
+        if (!visible(x) || /^(checkbox|radio|range|button|file)$/.test(x.type) || x.classList.contains('nom')) continue;
+        const v = (x.tagName === 'SELECT' ? x.options[x.selectedIndex]?.textContent : x.value || '').trim(); if (!v) continue;
+        const n = nombre(x); filas.push(x.tagName === 'TEXTAREA' || v.includes('\n') ? `<li>${n ? esc(n) + ':' : ''}<pre>${esc(v)}</pre></li>` : `<li>${n ? esc(n) + ' = ' : ''}<b>${esc(v)}</b></li>`);
+        if (filas.length >= 16) break;
+      }
+      return filas.length ? `Con estos datos, calcula lo que se pide:<ul class="ex-datos">${filas.join('')}</ul>` : '';
+    }
+    const exporta = (c) => {
+      if (!abreCodigo(c)) return null;
+      const leePreg = (p) => (p.tipo === 'texto' ? { tipo: 'texto', et: p.et, ph: p.ph ?? '', sol: esperado(p).map((x) => String(x).trim()) } : { tipo: 'num', et: p.et, plantilla: p.plantilla, vals: esperado(p).map((x) => ({ t: x.t, v: x.v, tol: tolerancia(x) })) });
+      return { codigo: codigoDe(nivel, semilla), enunciado: conf.enunciado ? conf.enunciado() : datosComoTexto(), preguntas: preguntas.map(leePreg) };
+    };
     // lo que habría que escribir en cada hueco, en orden (para las pruebas)
     const respuestas = () => [...(card?.querySelectorAll('.prac-in') || [])].map((inp) => { const p = preguntas[+inp.dataset.p], e = esperado(p); return p.tipo === 'texto' ? e[0] : e[+inp.dataset.k].t; });
-    return (window.PracticaApp = { activa, nuevo, abreCodigo, respuestas, get codigo() { return codigoDe(nivel, semilla); }, get nivel() { return nivel; }, get activo() { return activo; }, get preguntas() { return preguntas; } });
+    return (window.PracticaApp = { activa, nuevo, abreCodigo, exporta, respuestas, get codigo() { return codigoDe(nivel, semilla); }, get nivel() { return nivel; }, get activo() { return activo; }, get preguntas() { return preguntas; } });
   }
   return { monta, CONF, numeros, leeAlumno, otroValor, rngDe, codigoDe, leeCodigo, get nivel() { return nivelAhora; } };
 })();

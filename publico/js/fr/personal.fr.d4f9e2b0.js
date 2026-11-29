@@ -12,14 +12,14 @@ const Personal = (() => {
     const r = recientes();
     return { continuar: r[0] || null, favoritas: favoritos(), recientes: r.slice(1, 6) };
   }
-  function borra() { try { localStorage.removeItem(K_REC); localStorage.removeItem(K_FAV); } catch (e) { /* sin almacenamiento */ } }
+  function borra() { try { localStorage.removeItem(K_REC); localStorage.removeItem(K_FAV); localStorage.removeItem('simu-examen'); localStorage.removeItem('simu-examen-historial'); } catch (e) { /* sin almacenamiento */ } }
   function hace(t, ahora = Date.now()) {
     const m = Math.max(0, Math.round((ahora - t) / 60000));
-    if (m < 2) return 'justo ahora';
+    if (m < 2) return 'à l\'instant';
     if (m < 60) return `hace ${m} min`;
     if (m < 60 * 24) return `hace ${Math.round(m / 60)} h`;
     const d = Math.round(m / 1440);
-    return d === 1 ? 'ayer' : `${d} days ago`;
+    return d === 1 ? 'hier' : `il y a ${d} jours`;
   }
 
   const CSS = '.fav-btn { display: inline-flex; align-items: center; gap: 6px; font: 600 13.5px var(--f-ui, system-ui); color: var(--ink); background: var(--vidrio, var(--panel)); -webkit-backdrop-filter: var(--blur, none); backdrop-filter: var(--blur, none); border: 1px solid var(--vidrio-borde, var(--line)); border-radius: 999px; padding: 5px 12px; cursor: pointer; white-space: nowrap } .fav-btn:hover, .fav-btn[aria-pressed=true] { border-color: var(--accent); color: var(--accent) } @media print { .fav-btn { display: none !important } }';
@@ -30,7 +30,7 @@ const Personal = (() => {
     const sitio = document.querySelector('.miga-der'); if (!sitio || sitio.querySelector('.fav-btn')) return;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'fav-btn';
-    const pinta = () => { const on = esFavorita(ruta); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Remove from your favourites (home page)' : 'Add to your favourites (home page)'; b.innerHTML = `<span aria-hidden="true">${on ? '★' : '☆'}</span> Favourite`; };
+    const pinta = () => { const on = esFavorita(ruta); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Retirer de vos favoris (accueil)' : 'Ajouter à vos favoris (accueil)'; b.innerHTML = `<span aria-hidden="true">${on ? '★' : '☆'}</span> Favori`; };
     b.addEventListener('click', () => { alterna(ruta); pinta(); });
     pinta(); sitio.append(b);
   }

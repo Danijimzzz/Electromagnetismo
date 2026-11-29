@@ -1,6 +1,6 @@
 /* Ciencify: registro del service worker y avisos (fuente/pwa.js). Generado: no se edita a mano. */
 (() => {
-  if (!('serviceWorker' in navigator)) return; // sin https (o file://) no hay service worker
+  if (!('serviceWorker' in navigator) || window.name === 'simu-examen') return; // el marco oculto del modo examen no registra nada // sin https (o file://) no hay service worker
   const origen = document.currentScript && document.currentScript.src, sw = new URL('../sw.js', origen || location.href).href;
   const css = document.createElement('style');
   css.textContent = ".pwa-aviso{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100vw - 32px);padding:10px 14px;background:var(--panel,#fff);color:var(--ink,#1a2128);border:1px solid var(--line,#d5dbd5);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.2);font:14px/1.4 var(--f-ui,system-ui,sans-serif)}\n.pwa-aviso button{font:600 13px var(--f-ui,system-ui,sans-serif);padding:6px 12px;border-radius:8px;border:1px solid var(--accent,#0d6b66);background:transparent;color:var(--accent,#0d6b66);cursor:pointer}\n.pwa-aviso .si{background:var(--accent,#0d6b66);color:var(--panel,#fff)}\n.pwa-aviso button:focus-visible{outline:2px solid var(--accent,#0d6b66);outline-offset:2px}";

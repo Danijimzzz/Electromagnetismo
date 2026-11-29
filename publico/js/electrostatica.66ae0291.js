@@ -1,4 +1,4 @@
-const Version = (() => { const log = [{"v":"0.11","fecha":"2026-11-16","cambios":["The My exercises sidebar is exactly the same as in the other tools, with no sidebar of its own and no dialog for printing several: use the “Select several” mode. What you had saved is carried over automatically.","Ctrl+K and “/” open the search for the whole site."]},{"v":"0.10","fecha":"2026-11-16","cambios":["“Print sheet…” in the sidebar: choose several exercises, yours or examples, and they are printed together with their statement, results and step-by-step solution."]},{"v":"0.9","fecha":"2026-11-16","cambios":["The sidebar is the My exercises one from the other tools: same actions, names and glass look, with “Back up everything”, “Restore backup…” and “Copy link with this data”."]},{"v":"0.8","fecha":"2026-11-16","cambios":["The page now has a footer with Contact, Legal notice, Privacy and Cookies (they used to be only in the sidebar, which was not visible on mobile), and “Report an error” opens an email with the tool already filled in.","It appears in “Your space” on the home page (last visited) and has the ☆ Favorite button.","With the keyboard, Tab starts with the header and the content, and the My exercises sidebar comes after.","If your system asks to reduce motion, the test charges draw their trajectory at once instead of animating it.","The description and the theory now cover all the sources (sheets, shells, rings, disks, conductors, dipoles…)."]},{"v":"0.7","fecha":"2026-11-08","cambios":["Practice mode checks dimensions: if your answer is not in N/C, V, N, J… it tells you, and if you add terms with different units it points out which one fails."]},{"v":"0.6","fecha":"2026-10-26","cambios":["Cylindrical tube with surface charge σ and hollow cylinders (with an inner radius), to solve coaxial cables.","Non-uniform densities in spheres and cylinders (ρ₀·r/R, ρ₀·R/r, ρ₀(1 − r/R) and ρ₀(1 − r²/R²)) and in rods (λ that grows or decreases along them), with Gauss and the enclosed charge.","Charged arcs: semicircles, quarter rings or any angle, with the field and potential at the center.","Conducting spherical shell with inner and outer radius: if there is a centered charge inside, −q is induced on the inner face and +q on the outer one.","Six new example exercises with all of this.","The guide links to the Capacitors tool."]},{"v":"0.5.1","fecha":"2026-10-23","cambios":["The simulator now has its own address, /electromagnetismo/electrostatica/. Your saved problems are still there. The “All tools” button in the sidebar goes back to the home page."]},{"v":"0.5","fecha":"2026-10-23","cambios":["Twelve example exercises with their own statements: the same kinds of questions as in class, with different figures and numbers. The user guide has new screenshots made with them.","The site has its own icon: a dipole with its field lines, in the browser tab, on the phone home screen and in the preview when sharing the link.","Legal notice, privacy, cookies and contact pages, linked at the bottom of the sidebar."]},{"v":"0.4","fecha":"2026-10-22","cambios":["Visible version number and this news section.","Fix: in the 3D view cylinders are drawn with their real radius, Gaussian surfaces appear, and spheres, shells and conductors have volume instead of looking like flat circles."]},{"v":"0.3","fecha":"2026-10-22","cambios":["User guide with screenshots (? button, sidebar or F1).","Results are written in the same form as the official solutions: piecewise profiles, common factor in logarithms and radicals, and the V_A − V_B question."]},{"v":"0.2","fecha":"2026-10-22","cambios":["Rings, disks, shells and conductors.","Several unknowns, SI numeric mode, Gauss flux and E(z) and V(z) plots.","Practice mode, export the solution, undo and redo, color map and 3D view.","Search, folders and tags in the sidebar."]},{"v":"0.1","fecha":"2026-10-22","cambios":["First version: charges, wires, planes and spheres with the step-by-step solution and 12 solved exercises.","Sidebar with your problems, imported ones and the exercises; editable title and statement; .emsim.json files."]}]; return { current: log[0].v, log }; })();
+const Version = (() => { const log = [{"v":"0.11","fecha":"2026-11-16","cambios":["La barra de Mis ejercicios es exactamente la de las demás herramientas, sin barra propia ni diálogo para imprimir varios: se usa el modo «Seleccionar varios». Lo que tenías guardado se pasa solo.","Ctrl+K y «/» abren el buscador de toda la web."]},{"v":"0.10","fecha":"2026-11-16","cambios":["«Hoja para imprimir…» en la barra lateral: elige varios ejercicios, tuyos o de ejemplo, y se imprimen juntos con su enunciado, resultados y desarrollo."]},{"v":"0.9","fecha":"2026-11-16","cambios":["La barra lateral es la de Mis ejercicios de las demás herramientas: mismas acciones y nombres y aspecto de cristal, con «Copia de seguridad de todo», «Restaurar copia…» y «Copiar enlace con estos datos»."]},{"v":"0.8","fecha":"2026-11-16","cambios":["La página tiene ya pie con Contacto, Aviso legal, Privacidad y Cookies (antes solo estaban en la barra lateral, que en el móvil no se veía) y «Informar de un error» abre un correo con la herramienta ya escrita.","Aparece en «Tu espacio» de la portada (últimas visitadas) y tiene el botón ☆ Favorita.","Con el teclado, Tab empieza por la cabecera y el contenido, y la barra de Mis ejercicios queda después.","Si tu sistema pide reducir el movimiento, las cargas de prueba dibujan su trayectoria de golpe en vez de animarla.","La descripción y la teoría incluyen ya todas las fuentes (láminas, cascarones, anillos, discos, conductores, dipolos…)."]},{"v":"0.7","fecha":"2026-11-08","cambios":["El modo práctica comprueba las dimensiones: si tu respuesta no sale en N/C, V, N, J… te lo dice, y si sumas términos con unidades distintas señala cuál falla."]},{"v":"0.6","fecha":"2026-10-26","cambios":["Tubo cilíndrico con carga superficial σ y cilindros huecos (con radio interior), para resolver cables coaxiales.","Densidades que no son uniformes en esferas y cilindros (ρ₀·r/R, ρ₀·R/r, ρ₀(1 − r/R) y ρ₀(1 − r²/R²)) y en varillas (λ que crece o decrece a lo largo), con Gauss y la carga encerrada.","Arcos cargados: semicircunferencias, cuartos de anillo o cualquier ángulo, con el campo y el potencial en el centro.","Corteza esférica conductora con radio interior y exterior: si dentro hay una carga centrada, se induce −q en la cara interior y +q en la exterior.","Seis ejercicios de ejemplo nuevos con todo esto.","La guía enlaza con la herramienta de Condensadores."]},{"v":"0.5.1","fecha":"2026-10-23","cambios":["El simulador tiene ahora su propia dirección, /electromagnetismo/electrostatica/. Tus problemas guardados siguen ahí. El botón «Todas las herramientas» de la barra lateral vuelve a la portada."]},{"v":"0.5","fecha":"2026-10-23","cambios":["Doce ejercicios de ejemplo con enunciados propios: los mismos tipos de pregunta que en clase, con otras figuras y otros números. La guía de uso tiene capturas nuevas hechas con ellos.","La web tiene icono propio: un dipolo con sus líneas de campo, en la pestaña del navegador, en la pantalla de inicio del móvil y en la vista previa al compartir el enlace.","Páginas de aviso legal, privacidad, cookies y contacto, enlazadas al pie de la barra lateral."]},{"v":"0.4","fecha":"2026-10-22","cambios":["Número de versión visible y este apartado de novedades.","Arreglo: en la vista 3D los cilindros se dibujan con su radio real, aparecen las superficies de Gauss, y las esferas, cascarones y conductores tienen volumen en lugar de parecer círculos planos."]},{"v":"0.3","fecha":"2026-10-22","cambios":["Guía de uso con capturas (botón ?, barra lateral o F1).","Los resultados se escriben con la misma forma que el solucionario oficial: perfiles por tramos, factor común en logaritmos y radicales, y la pregunta V_A − V_B."]},{"v":"0.2","fecha":"2026-10-22","cambios":["Anillos, discos, cortezas y conductores.","Varias incógnitas, modo numérico SI, flujo de Gauss y gráficas E(z) y V(z).","Modo práctica, exportar la solución, deshacer y rehacer, mapa de color y vista 3D.","Búsqueda, carpetas y etiquetas en la barra lateral."]},{"v":"0.1","fecha":"2026-10-22","cambios":["Primera versión: cargas, hilos, planos y esferas con el desarrollo paso a paso y 12 ejercicios resueltos.","Barra lateral con tus problemas, los importados y los ejercicios; título y enunciado editables; archivos .emsim.json."]}]; return { current: log[0].v, log }; })();
 
 /* =====================================================================
    Motor de cálculo (sin DOM). Unidades: longitud en unidades de "a",
@@ -15,7 +15,7 @@ const Engine = (() => {
   function parseExpr(src, unit, vars) {
     if (typeof src === 'number') return src;
     let s = String(src ?? '').trim();
-    if (!s) throw new Error('vacuum');
+    if (!s) throw new Error('vacío');
     s = s.replace(/π/g, 'pi').replace(/λ/g, 'lambda').replace(/σ/g, 'sigma').replace(/ρ/g, 'rho').replace(/ε₀|ε0|ε/g, 'eps0').replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (c) => '₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).replace(/²/g, '^2').replace(/³/g, '^3').replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/,/g, '.');
     const toks = [];
     const re = /\s*(\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+|[A-Za-z_][A-Za-z_0-9]*|√|[-+*/^()])/y;
@@ -24,7 +24,7 @@ const Engine = (() => {
     while (re.lastIndex < s.length) {
       const at = re.lastIndex;
       m = re.exec(s);
-      if (!m) { if (/^\s*$/.test(s.slice(at))) break; throw new Error('invalid symbol: ' + s.slice(at, at + 3)); }
+      if (!m) { if (/^\s*$/.test(s.slice(at))) break; throw new Error('símbolo no válido: ' + s.slice(at, at + 3)); }
       toks.push(m[1]);
     }
     let i = 0;
@@ -58,7 +58,7 @@ const Engine = (() => {
     }
     function primary() {
       const t = toks[i++];
-      if (t === undefined) throw new Error('incomplete expression');
+      if (t === undefined) throw new Error('expresión incompleta');
       if (t === '(') { const v = expr(); eat(')'); return v; }
       if (t === '√') return power();
       if (/^[\d.]/.test(t)) return parseFloat(t);
@@ -75,7 +75,7 @@ const Engine = (() => {
     }
     const v = expr();
     if (i < toks.length) throw new Error('sobra: ' + toks[i]);
-    if (!isFinite(v)) throw new Error('is not a finite number');
+    if (!isFinite(v)) throw new Error('no es un número finito');
     return v;
   }
 
@@ -228,11 +228,11 @@ const Engine = (() => {
   /* ---------- Tipos de símbolo (dimensiones) ---------- */
   // m: exponente tal que símbolo·a^m es una carga
   const KINDS = {
-    q: { m: 0, label: 'Charge', hint: 'q', si: 'C' },
-    lambda: { m: 1, label: 'Linear density', hint: 'λ', si: 'C/m' },
-    sigma: { m: 2, label: 'Surface density', hint: 'σ', si: 'C/m²' },
-    rho: { m: 3, label: 'Volume density', hint: 'ρ', si: 'C/m³' },
-    p: { m: -1, label: 'Dipole moment', hint: 'p', si: 'C·m' },
+    q: { m: 0, label: 'Carga', hint: 'q', si: 'C' },
+    lambda: { m: 1, label: 'Densidad lineal', hint: 'λ', si: 'C/m' },
+    sigma: { m: 2, label: 'Densidad superficial', hint: 'σ', si: 'C/m²' },
+    rho: { m: 3, label: 'Densidad volumétrica', hint: 'ρ', si: 'C/m³' },
+    p: { m: -1, label: 'Momento dipolar', hint: 'p', si: 'C·m' },
   };
   // exponente de longitud de cada magnitud física (con ε₀ dividiendo)
   const QTY = {
@@ -639,9 +639,9 @@ const Physics = (() => {
     };
     d.explainE = function (g, X, nm) {
       const r = dentro(X), L = r < ind.R1 - 1e-12 ? def.explainE.call(this, g, X, nm) : [];
-      L.push(r < ind.R1 - 1e-12 ? `It is inside the cavity of the conducting shell: the charge induced on its inner face (−Q) creates no field in the cavity because the charge is centred.`
-        : r < ind.R2 - 1e-12 ? `P is inside the conductor: the charge −Q induced on the inner face cancels the field of ${nm} (E = 0).`
-          : `Outside the conducting shell, ${nm} and the charge −Q induced on the inner face cancel out; the +Q of the outer face remains: ${vecE()} = ${F.frac('Q', `4π${eps}r<sup>2</sup>`)} û<sub>r</sub>, with Q = ${F.num(ind.Q / (ind.Q || 1))}·(charge of ${nm}).`);
+      L.push(r < ind.R1 - 1e-12 ? `Está dentro del hueco de la corteza conductora: la carga inducida en su cara interior (−Q) no crea campo en el hueco porque la carga está centrada.`
+        : r < ind.R2 - 1e-12 ? `P está dentro del conductor: la carga −Q inducida en la cara interior anula el campo de ${nm} (E = 0).`
+          : `Fuera de la corteza conductora, ${nm} y la carga −Q inducida en la cara interior se anulan; queda la +Q de la cara exterior: ${vecE()} = ${F.frac('Q', `4π${eps}r<sup>2</sup>`)} û<sub>r</sub>, con Q = ${F.num(ind.Q / (ind.Q || 1))}·(carga de ${nm}).`);
       return L;
     };
     return d;
@@ -667,8 +667,8 @@ const Physics = (() => {
   /* --------------------------- FUENTES --------------------------- */
   const SOURCES = {
     point: {
-      label: 'Point charge', short: 'Charge', kind: 'q', prefix: 'q', absV: true,
-      fields: [{ k: 'pos', t: 'vec3', label: 'Position' }],
+      label: 'Carga puntual', short: 'Carga', kind: 'q', prefix: 'q', absV: true,
+      fields: [{ k: 'pos', t: 'vec3', label: 'Posición' }],
       defaults: () => ({ pos: ['0', '0', '0'], s: { c: '1', sym: 'q' } }),
       geom: (src, P) => ({ pos: src.pos.map(P) }),
       E(g, X) {
@@ -689,20 +689,20 @@ const Physics = (() => {
     },
 
     line: {
-      label: 'Infinite wire', short: 'Wire', kind: 'lambda', prefix: 'λ', absV: false,
+      label: 'Hilo infinito', short: 'Hilo', kind: 'lambda', prefix: 'λ', absV: false,
       fields: [
-        { k: 'pos', t: 'vec3', label: 'Passes through' },
-        { k: 'dir', t: 'select', label: 'Parallel to', options: [['z', 'eje Z'], ['y', 'eje Y'], ['x', 'eje X']] },
-        { k: 'mode', t: 'select', label: 'Charge', structural: true, options: [['lambda', 'linear λ (thin wire)'], ['rho', 'volume ρ (cylinder of radius R)'], ['sigma', 'surface σ (tube of radius R)']] },
-        { k: 'R', t: 'expr', label: 'Radius R', show: (s) => s.mode === 'rho' || s.mode === 'sigma' },
-        { k: 'R1', t: 'expr', label: 'Inner radius (0 = solid)', show: (s) => s.mode === 'rho', optional: true },
-        { k: 'perfil', t: 'select', label: 'Density', options: PERF_OPC, show: (s) => s.mode === 'rho' },
+        { k: 'pos', t: 'vec3', label: 'Pasa por' },
+        { k: 'dir', t: 'select', label: 'Paralelo a', options: [['z', 'eje Z'], ['y', 'eje Y'], ['x', 'eje X']] },
+        { k: 'mode', t: 'select', label: 'Carga', structural: true, options: [['lambda', 'lineal λ (hilo fino)'], ['rho', 'volumétrica ρ (cilindro de radio R)'], ['sigma', 'superficial σ (tubo de radio R)']] },
+        { k: 'R', t: 'expr', label: 'Radio R', show: (s) => s.mode === 'rho' || s.mode === 'sigma' },
+        { k: 'R1', t: 'expr', label: 'Radio interior (0 = macizo)', show: (s) => s.mode === 'rho', optional: true },
+        { k: 'perfil', t: 'select', label: 'Densidad', options: PERF_OPC, show: (s) => s.mode === 'rho' },
       ],
       defaults: () => ({ pos: ['0', '0', '0'], dir: 'z', mode: 'lambda', R: '1', s: { c: '1', sym: 'lambda' } }),
       kindOf: (src) => (src.mode === 'rho' ? 'rho' : src.mode === 'sigma' ? 'sigma' : 'lambda'),
       geom(src, P) {
         const g = { pos: src.pos.map(P), u: AX[src.dir], dir: src.dir, mode: src.mode, R: src.mode === 'rho' || src.mode === 'sigma' ? P(src.R) : 0, R1: src.mode === 'rho' && String(src.R1 ?? '').trim() ? P(src.R1) : 0, pf: perfil(src) };
-        if (g.R1 >= g.R && g.R1 > 0) throw new Error('the inner radius must be smaller than R');
+        if (g.R1 >= g.R && g.R1 > 0) throw new Error('el radio interior debe ser menor que R');
         return g;
       },
       // carga por unidad de longitud dentro de un radio d (ρ = 1 o σ = 1)
@@ -741,36 +741,36 @@ const Physics = (() => {
       },
       explainE(g, X) {
         const pv = this.perp(g, X), d = V3.norm(pv);
-        const L = [`Perpendicular distance to the axis: <span class="vv">d</span> = ${F.vecNum(pv)}, &nbsp;d = ${F.num(d)}`];
+        const L = [`Distancia perpendicular al eje: <span class="vv">d</span> = ${F.vecNum(pv)}, &nbsp;d = ${F.num(d)}`];
         if (g.mode === 'sigma') {
-          L.push(d < g.R ? `P is inside the tube (d &lt; R = ${F.num(g.R)}): the Gaussian cylinder encloses no charge, ${vecE()} = 0`
-            : `P is outside the tube (d &gt; R = ${F.num(g.R)}). Gauss: λ = 2πRσ and ${vecE()} = ${F.frac('σ R', `${eps}d`)} û<sub>d</sub>`);
+          L.push(d < g.R ? `P está dentro del tubo (d &lt; R = ${F.num(g.R)}): el cilindro de Gauss no encierra carga, ${vecE()} = 0`
+            : `P está fuera del tubo (d &gt; R = ${F.num(g.R)}). Gauss: λ = 2πRσ y ${vecE()} = ${F.frac('σ R', `${eps}d`)} û<sub>d</sub>`);
         } else if (g.mode === 'rho' && (g.pf !== PERFILES.uniforme || g.R1 > 0)) {
-          const zona = d < g.R1 ? 'en el hueco' : d <= g.R ? 'inside the cylinder' : 'outside the cylinder';
-          L.push(`ρ(r) = ${g.pf.txt}${g.R1 ? `, between R<sub>1</sub> = ${F.num(g.R1)} and R = ${F.num(g.R)}` : ''}. P is ${zona} (d = ${F.num(d)}).`);
-          L.push(`Gauss on a cylinder of radius d and height h: ${vecE()} 2π d h = ${F.frac('h', eps)} ∫ ρ(r) 2π r dr ⇒ λ<sub>enc</sub> = ${F.num(this.lam(g, d) / PI)}π (per unit of ρ<sub>0</sub>) and ${vecE()} = ${F.frac('λ<sub>enc</sub>', `2π${eps}d`)} û<sub>d</sub>`);
+          const zona = d < g.R1 ? 'en el hueco' : d <= g.R ? 'dentro del cilindro' : 'fuera del cilindro';
+          L.push(`ρ(r) = ${g.pf.txt}${g.R1 ? `, entre R<sub>1</sub> = ${F.num(g.R1)} y R = ${F.num(g.R)}` : ''}. P está ${zona} (d = ${F.num(d)}).`);
+          L.push(`Gauss en un cilindro de radio d y altura h: ${vecE()} 2π d h = ${F.frac('h', eps)} ∫ ρ(r) 2π r dr ⇒ λ<sub>enc</sub> = ${F.num(this.lam(g, d) / PI)}π (por unidad de ρ<sub>0</sub>) y ${vecE()} = ${F.frac('λ<sub>enc</sub>', `2π${eps}d`)} û<sub>d</sub>`);
         } else if (g.mode === 'rho') {
           L.push(d <= g.R
-            ? `P is inside the cylinder (d ≤ R = ${F.num(g.R)}). Gauss: ${vecE()} = ${F.frac('ρ d', `2${eps}`)} û<sub>d</sub>`
-            : `P is outside the cylinder (d &gt; R = ${F.num(g.R)}). Gauss: ${vecE()} = ${F.frac('ρ R<sup>2</sup>', `2${eps}d`)} û<sub>d</sub>`);
+            ? `P está dentro del cilindro (d ≤ R = ${F.num(g.R)}). Gauss: ${vecE()} = ${F.frac('ρ d', `2${eps}`)} û<sub>d</sub>`
+            : `P está fuera del cilindro (d &gt; R = ${F.num(g.R)}). Gauss: ${vecE()} = ${F.frac('ρ R<sup>2</sup>', `2${eps}d`)} û<sub>d</sub>`);
         } else L.push(`${vecE()} = ${F.frac('λ', `2π${eps}d`)} û<sub>d</sub>`);
         return L;
       },
       explainV(g, A, B) {
         const dA = V3.norm(this.perp(g, A)), dB = V3.norm(this.perp(g, B));
         const ds = `d<sub>A</sub> = ${F.num(dA)}, d<sub>B</sub> = ${F.num(dB)}`;
-        if (g.mode === 'sigma') return `V constant inside the tube and V<sub>B</sub> − V<sub>A</sub> = −${F.frac('σR', eps)} ln${F.frac('d<sub>B</sub>', 'd<sub>A</sub>')} outside; ${ds}`;
-        if (g.mode === 'rho') return `Integrating ${vecE()} from A to B (${g.pf === PERFILES.uniforme && !g.R1 ? `inside: ${F.frac('ρd', `2${eps}`)}, outside: ${F.frac('ρR<sup>2</sup>', `2${eps}d`)}` : `with ρ(r) = ${g.pf.txt}`}); ${ds}`;
+        if (g.mode === 'sigma') return `V constante dentro del tubo y V<sub>B</sub> − V<sub>A</sub> = −${F.frac('σR', eps)} ln${F.frac('d<sub>B</sub>', 'd<sub>A</sub>')} fuera; ${ds}`;
+        if (g.mode === 'rho') return `Integrando ${vecE()} de A a B (${g.pf === PERFILES.uniforme && !g.R1 ? `dentro: ${F.frac('ρd', `2${eps}`)}, fuera: ${F.frac('ρR<sup>2</sup>', `2${eps}d`)}` : `con ρ(r) = ${g.pf.txt}`}); ${ds}`;
         return `V<sub>B</sub> − V<sub>A</sub> = −${F.frac('λ', `2π${eps}`)} ln${F.frac('d<sub>B</sub>', 'd<sub>A</sub>')}, &nbsp; ${ds}`;
       },
       anchors: (src, g) => [{ path: ['pos'], at: g.pos }],
     },
 
     plane: {
-      label: 'Infinite plane', short: 'Parallel plate', kind: 'sigma', prefix: 'σ', absV: false,
+      label: 'Plano infinito', short: 'Plano', kind: 'sigma', prefix: 'σ', absV: false,
       fields: [
-        { k: 'axis', t: 'select', label: 'Perpendicular to', options: [['x', 'eje X (plano x = cte)'], ['y', 'eje Y (plano y = cte)'], ['z', 'eje Z (plano z = cte)']] },
-        { k: 'at', t: 'expr', label: 'Position (const.)' },
+        { k: 'axis', t: 'select', label: 'Perpendicular a', options: [['x', 'eje X (plano x = cte)'], ['y', 'eje Y (plano y = cte)'], ['z', 'eje Z (plano z = cte)']] },
+        { k: 'at', t: 'expr', label: 'Posición (cte)' },
       ],
       defaults: () => ({ axis: 'x', at: '0', s: { c: '1', sym: 'sigma' } }),
       geom: (src, P) => ({ k: src.axis, i: AXI[src.axis], c: P(src.at) }),
@@ -782,7 +782,7 @@ const Physics = (() => {
       V(g, X) { return new Ex(-Math.abs(X[g.i] - g.c) / 2); },
       explainE(g, X) {
         const dn = X[g.i] - g.c;
-        return [`P is at ${g.k} = ${F.num(X[g.i])}, ${dn > 0 ? 'above' : 'below'} the plane ${g.k} = ${F.num(g.c)}`,
+        return [`P está en ${g.k} = ${F.num(X[g.i])}, ${dn > 0 ? 'por encima' : 'por debajo'} del plano ${g.k} = ${F.num(g.c)}`,
           `${vecE()} = ${F.frac('σ', `2${eps}`)} (${uvAxis(g.k, Math.sign(dn))})`];
       },
       explainV(g, A, B) {
@@ -792,11 +792,11 @@ const Physics = (() => {
     },
 
     slab: {
-      label: 'Thick sheet', short: 'Sheet', kind: 'rho', prefix: 'ρ', absV: false,
+      label: 'Lámina gruesa', short: 'Lámina', kind: 'rho', prefix: 'ρ', absV: false,
       fields: [
-        { k: 'axis', t: 'select', label: 'Perpendicular to', options: [['x', 'eje X'], ['y', 'eje Y'], ['z', 'eje Z']] },
-        { k: 'at', t: 'expr', label: 'Central plane' },
-        { k: 'w', t: 'expr', label: 'Width' },
+        { k: 'axis', t: 'select', label: 'Perpendicular a', options: [['x', 'eje X'], ['y', 'eje Y'], ['z', 'eje Z']] },
+        { k: 'at', t: 'expr', label: 'Plano central' },
+        { k: 'w', t: 'expr', label: 'Anchura' },
       ],
       defaults: () => ({ axis: 'x', at: '0', w: '2', s: { c: '1', sym: 'rho' } }),
       geom: (src, P) => ({ k: src.axis, i: AXI[src.axis], c: P(src.at), w: P(src.w) }),
@@ -812,23 +812,23 @@ const Physics = (() => {
       explainE(g, X) {
         const dn = X[g.i] - g.c;
         const inside = Math.abs(dn) <= g.w / 2;
-        return [`Distance to the central plane: ${g.k} − ${F.num(g.c)} = ${F.num(dn)} (half-width ${F.num(g.w / 2)})`,
-          inside ? `P is inside: ${vecE()} = ${F.frac('ρ d', eps)} ${F.uv(g.k)} with d = ${F.num(dn)}`
-            : `P is outside: ${vecE()} = ${F.frac('ρ w', `2${eps}`)} (${uvAxis(g.k, Math.sign(dn))})`];
+        return [`Distancia al plano central: ${g.k} − ${F.num(g.c)} = ${F.num(dn)} (semianchura ${F.num(g.w / 2)})`,
+          inside ? `P está dentro: ${vecE()} = ${F.frac('ρ d', eps)} ${F.uv(g.k)} con d = ${F.num(dn)}`
+            : `P está fuera: ${vecE()} = ${F.frac('ρ w', `2${eps}`)} (${uvAxis(g.k, Math.sign(dn))})`];
       },
       explainV(g, A, B) {
-        return `Integrating ${vecE()} along ${g.k} (inside ${F.frac('ρd', eps)}, outside ${F.frac('ρw', `2${eps}`)})`;
+        return `Integrando ${vecE()} a lo largo de ${g.k} (dentro ${F.frac('ρd', eps)}, fuera ${F.frac('ρw', `2${eps}`)})`;
       },
       anchors: () => [],
     },
 
     sphere: {
-      label: 'Sphere / shell', short: 'Sphere', kind: 'rho', prefix: 'ρ', absV: true,
+      label: 'Esfera / corona', short: 'Esfera', kind: 'rho', prefix: 'ρ', absV: true,
       fields: [
-        { k: 'pos', t: 'vec3', label: 'Centre' },
-        { k: 'R1', t: 'expr', label: 'Inner radius (0 = solid)' },
-        { k: 'R2', t: 'expr', label: 'Outer radius' },
-        { k: 'perfil', t: 'select', label: 'Density', options: PERF_OPC },
+        { k: 'pos', t: 'vec3', label: 'Centro' },
+        { k: 'R1', t: 'expr', label: 'Radio interior (0 = maciza)' },
+        { k: 'R2', t: 'expr', label: 'Radio exterior' },
+        { k: 'perfil', t: 'select', label: 'Densidad', options: PERF_OPC },
       ],
       defaults: () => ({ pos: ['0', '0', '0'], R1: '0', R2: '1', perfil: 'uniforme', s: { c: '1', sym: 'rho' } }),
       geom: (src, P) => ({ pos: src.pos.map(P), R1: P(src.R1), R2: P(src.R2), pf: perfil(src) }),
@@ -849,19 +849,19 @@ const Physics = (() => {
       explainE(g, X) {
         const r = V3.norm(V3.sub(X, g.pos));
         const zone = r >= g.R2 ? 'exterior' : r >= g.R1 ? (g.R1 ? 'dentro de la corona' : 'interior') : 'hueco interior';
-        return [`r = |P − C| = ${F.num(r)} → region: ${zone}`,
+        return [`r = |P − C| = ${F.num(r)} → región: ${zone}`,
           g.pf === PERFILES.uniforme ? `Gauss: ${vecE()} = ${F.frac('Q<sub>enc</sub>(r)', `4π${eps}r<sup>2</sup>`)} û<sub>r</sub>, &nbsp;Q<sub>enc</sub> = ρ·${F.frac('4π', '3')}(r<sub>c</sub><sup>3</sup> − R<sub>1</sub><sup>3</sup>) = ${F.num(this.Q(g, r) / PI)}π ρ`
-            : `Non-uniform density ρ(r) = ${g.pf.txt.replace(/R/g, 'R<sub>2</sub>')}. Gauss: ${vecE()} = ${F.frac('Q<sub>enc</sub>(r)', `4π${eps}r<sup>2</sup>`)} û<sub>r</sub>, &nbsp;Q<sub>enc</sub> = ∫ ρ(rʹ) 4π rʹ<sup>2</sup> drʹ = ${F.num(this.Q(g, r) / PI)}π ρ<sub>0</sub>`];
+            : `Densidad no uniforme ρ(r) = ${g.pf.txt.replace(/R/g, 'R<sub>2</sub>')}. Gauss: ${vecE()} = ${F.frac('Q<sub>enc</sub>(r)', `4π${eps}r<sup>2</sup>`)} û<sub>r</sub>, &nbsp;Q<sub>enc</sub> = ∫ ρ(rʹ) 4π rʹ<sup>2</sup> drʹ = ${F.num(this.Q(g, r) / PI)}π ρ<sub>0</sub>`];
       },
       explainV(g, A, B) {
-        return `V(r) by Gauss (V(∞) = 0), &nbsp; r<sub>A</sub> = ${F.num(V3.norm(V3.sub(A, g.pos)))}, r<sub>B</sub> = ${F.num(V3.norm(V3.sub(B, g.pos)))}`;
+        return `V(r) por Gauss (V(∞) = 0), &nbsp; r<sub>A</sub> = ${F.num(V3.norm(V3.sub(A, g.pos)))}, r<sub>B</sub> = ${F.num(V3.norm(V3.sub(B, g.pos)))}`;
       },
       anchors: (src, g) => [{ path: ['pos'], at: g.pos }],
     },
 
     shell: {
-      label: 'Hollow sphere (σ)', short: 'Shell', kind: 'sigma', prefix: 'σ', absV: true,
-      fields: [{ k: 'pos', t: 'vec3', label: 'Centre' }, { k: 'R', t: 'expr', label: 'Radius R' }],
+      label: 'Esfera hueca (σ)', short: 'Cascarón', kind: 'sigma', prefix: 'σ', absV: true,
+      fields: [{ k: 'pos', t: 'vec3', label: 'Centro' }, { k: 'R', t: 'expr', label: 'Radio R' }],
       defaults: () => ({ pos: ['0', '0', '0'], R: '1', s: { c: '1', sym: 'sigma' } }),
       geom: (src, P) => ({ pos: src.pos.map(P), R: P(src.R) }),
       E(g, X) {
@@ -874,15 +874,15 @@ const Physics = (() => {
       explainE(g, X) {
         const r = V3.norm(V3.sub(X, g.pos));
         return [`r = |P − C| = ${F.num(r)}, R = ${F.num(g.R)} → ${r < g.R ? 'dentro' : 'fuera'}`,
-          r < g.R ? `Gauss: there is no enclosed charge → ${vecE()} = 0` : `Gauss: ${vecE()} = ${F.frac('σR<sup>2</sup>', `${eps}r<sup>2</sup>`)} û<sub>r</sub> &nbsp;(Q = 4πR²σ)`];
+          r < g.R ? `Gauss: no hay carga encerrada → ${vecE()} = 0` : `Gauss: ${vecE()} = ${F.frac('σR<sup>2</sup>', `${eps}r<sup>2</sup>`)} û<sub>r</sub> &nbsp;(Q = 4πR²σ)`];
       },
-      explainV() { return `V = ${F.frac('σR<sup>2</sup>', `${eps}r`)} outside, V = ${F.frac('σR', eps)} inside (constant)`; },
+      explainV() { return `V = ${F.frac('σR<sup>2</sup>', `${eps}r`)} fuera, V = ${F.frac('σR', eps)} dentro (constante)`; },
       anchors: (src, g) => [{ path: ['pos'], at: g.pos }],
     },
 
     conductor: {
-      label: 'Conducting sphere (Q)', short: 'Conductor', kind: 'q', prefix: 'Q', absV: true,
-      fields: [{ k: 'pos', t: 'vec3', label: 'Centre' }, { k: 'R', t: 'expr', label: 'Radius R' }],
+      label: 'Esfera conductora (Q)', short: 'Conductor', kind: 'q', prefix: 'Q', absV: true,
+      fields: [{ k: 'pos', t: 'vec3', label: 'Centro' }, { k: 'R', t: 'expr', label: 'Radio R' }],
       defaults: () => ({ pos: ['0', '0', '0'], R: '1', s: { c: '1', sym: 'q' } }),
       geom: (src, P) => ({ pos: src.pos.map(P), R: P(src.R) }),
       E(g, X) {
@@ -894,16 +894,16 @@ const Physics = (() => {
       Qtot: () => 1,
       explainE(g, X) {
         const r = V3.norm(V3.sub(X, g.pos));
-        return [`Conductor in equilibrium: the charge is distributed over the surface and the interior is equipotential.`,
+        return [`Conductor en equilibrio: la carga se reparte por la superficie y el interior es equipotencial.`,
           r < g.R ? `r = ${F.num(r)} &lt; R → ${vecE()} = 0` : `r = ${F.num(r)} ≥ R → ${vecE()} = ${F.frac('Q', `4π${eps}r<sup>2</sup>`)} û<sub>r</sub>`];
       },
-      explainV() { return `V = ${F.frac('Q', `4π${eps}r`)} outside; V = ${F.frac('Q', `4π${eps}R`)} throughout the conductor`; },
+      explainV() { return `V = ${F.frac('Q', `4π${eps}r`)} fuera; V = ${F.frac('Q', `4π${eps}R`)} en todo el conductor`; },
       anchors: (src, g) => [{ path: ['pos'], at: g.pos }],
     },
 
     ring: {
-      label: 'Ring (λ)', short: 'Ring', kind: 'lambda', prefix: 'λ', absV: true,
-      fields: [{ k: 'pos', t: 'vec3', label: 'Centre' }, { k: 'axis', t: 'select', label: 'Axis of the ring', options: [['z', 'eje Z'], ['y', 'eje Y'], ['x', 'eje X']] }, { k: 'R', t: 'expr', label: 'Radius R' }],
+      label: 'Anillo (λ)', short: 'Anillo', kind: 'lambda', prefix: 'λ', absV: true,
+      fields: [{ k: 'pos', t: 'vec3', label: 'Centro' }, { k: 'axis', t: 'select', label: 'Eje del anillo', options: [['z', 'eje Z'], ['y', 'eje Y'], ['x', 'eje X']] }, { k: 'R', t: 'expr', label: 'Radio R' }],
       defaults: () => ({ pos: ['0', '0', '0'], axis: 'z', R: '1', s: { c: '1', sym: 'lambda' } }),
       geom: (src, P) => ({ pos: src.pos.map(P), n: AX[src.axis], axis: src.axis, R: P(src.R) }),
       Qtot: (g) => 2 * PI * g.R,
@@ -911,16 +911,16 @@ const Physics = (() => {
       V(g, X) { const r = ringAt(g.R, 2 * PI * g.R, g, X); return r && new Ex(r.V); },
       explainE(g, X) {
         const { z, rho } = local(g, X);
-        return rho < 1e-9 ? [`P is on the axis, at z = ${F.num(z)} from the centre`, `${vecE()} = ${F.frac('λR z', `2${eps}(z<sup>2</sup> + R<sup>2</sup>)<sup>3/2</sup>`)} n̂`]
-          : [`P is off the axis (ρ = ${F.num(rho)}, z = ${F.num(z)}): the field is obtained with elliptic integrals K(m), E(m) (numerical result).`];
+        return rho < 1e-9 ? [`P está sobre el eje, a z = ${F.num(z)} del centro`, `${vecE()} = ${F.frac('λR z', `2${eps}(z<sup>2</sup> + R<sup>2</sup>)<sup>3/2</sup>`)} n̂`]
+          : [`P está fuera del eje (ρ = ${F.num(rho)}, z = ${F.num(z)}): el campo se obtiene con integrales elípticas K(m), E(m) (resultado numérico).`];
       },
-      explainV() { return `On the axis: V = ${F.frac('λR', `2${eps}√(z<sup>2</sup> + R<sup>2</sup>)`)}`; },
+      explainV() { return `En el eje: V = ${F.frac('λR', `2${eps}√(z<sup>2</sup> + R<sup>2</sup>)`)}`; },
       anchors: (src, g) => [{ path: ['pos'], at: g.pos }],
     },
 
     disk: {
-      label: 'Disc (σ)', short: 'Disc', kind: 'sigma', prefix: 'σ', absV: true,
-      fields: [{ k: 'pos', t: 'vec3', label: 'Centre' }, { k: 'axis', t: 'select', label: 'Axis of the disc', options: [['z', 'eje Z'], ['y', 'eje Y'], ['x', 'eje X']] }, { k: 'R', t: 'expr', label: 'Radius R' }],
+      label: 'Disco (σ)', short: 'Disco', kind: 'sigma', prefix: 'σ', absV: true,
+      fields: [{ k: 'pos', t: 'vec3', label: 'Centro' }, { k: 'axis', t: 'select', label: 'Eje del disco', options: [['z', 'eje Z'], ['y', 'eje Y'], ['x', 'eje X']] }, { k: 'R', t: 'expr', label: 'Radio R' }],
       defaults: () => ({ pos: ['0', '0', '0'], axis: 'z', R: '1', s: { c: '1', sym: 'sigma' } }),
       geom: (src, P) => ({ pos: src.pos.map(P), n: AX[src.axis], axis: src.axis, R: P(src.R) }),
       Qtot: (g) => PI * g.R * g.R,
@@ -928,16 +928,16 @@ const Physics = (() => {
       V(g, X) { const r = diskAt(g, X, false); return r && new Ex(r.V); },
       explainE(g, X) {
         const { z, rho } = local(g, X);
-        return rho < 1e-9 ? [`P is on the axis, at z = ${F.num(z)} from the centre`, `${vecE()} = ${F.frac('σ', `2${eps}`)}(1 − ${F.frac('|z|', '√(z<sup>2</sup> + R<sup>2</sup>)')}) (±n̂)`]
-          : [`P is off the axis (ρ = ${F.num(rho)}, z = ${F.num(z)}): rings of radius r′ are added (numerical integration).`];
+        return rho < 1e-9 ? [`P está sobre el eje, a z = ${F.num(z)} del centro`, `${vecE()} = ${F.frac('σ', `2${eps}`)}(1 − ${F.frac('|z|', '√(z<sup>2</sup> + R<sup>2</sup>)')}) (±n̂)`]
+          : [`P está fuera del eje (ρ = ${F.num(rho)}, z = ${F.num(z)}): se suman anillos de radio r′ (integración numérica).`];
       },
-      explainV() { return `On the axis: V = ${F.frac('σ', `2${eps}`)}(√(z<sup>2</sup> + R<sup>2</sup>) − |z|)`; },
+      explainV() { return `En el eje: V = ${F.frac('σ', `2${eps}`)}(√(z<sup>2</sup> + R<sup>2</sup>) − |z|)`; },
       anchors: (src, g) => [{ path: ['pos'], at: g.pos }],
     },
 
     rod: {
-      label: 'Finite rod', short: 'Rod', kind: 'lambda', prefix: 'λ', absV: true,
-      fields: [{ k: 'A', t: 'vec3', label: 'End 1' }, { k: 'B', t: 'vec3', label: 'End 2' }, { k: 'perfil', t: 'select', label: 'Density', options: [['uniforme', 'uniforme λ'], ['lineal', 'λ₀·s/L (0 at end 1)'], ['resta', 'λ₀·(1 − s/L)']] }],
+      label: 'Varilla finita', short: 'Varilla', kind: 'lambda', prefix: 'λ', absV: true,
+      fields: [{ k: 'A', t: 'vec3', label: 'Extremo 1' }, { k: 'B', t: 'vec3', label: 'Extremo 2' }, { k: 'perfil', t: 'select', label: 'Densidad', options: [['uniforme', 'uniforme λ'], ['lineal', 'λ₀·s/L (0 en el extremo 1)'], ['resta', 'λ₀·(1 − s/L)']] }],
       defaults: () => ({ A: ['0', '0', '0'], B: ['0', '1', '0'], perfil: 'uniforme', s: { c: '1', sym: 'lambda' } }),
       geom(src, P) {
         const A = src.A.map(P), B = src.B.map(P), L = V3.norm(V3.sub(B, A)), perfil = ['lineal', 'resta'].includes(src.perfil) ? src.perfil : 'uniforme';
@@ -970,24 +970,24 @@ const Physics = (() => {
         return Ex.ln(1 / (4 * PI), n / m);
       },
       explainE(g, X) {
-        if (g.perfil !== 'uniforme') return [`Non-uniform density λ(s) = ${g.perfil === 'lineal' ? 'λ<sub>0</sub> s/L' : 'λ<sub>0</sub>(1 − s/L)'}, with s measured from end 1 (L = ${F.num(g.L)}).`, `d<span class="vv">E</span> = ${F.frac('λ(s) ds', `4π${eps}r<sup>2</sup>`)} û<sub>r</sub>: it is integrated along the rod (with linear λ(s), each component is an elementary integral; here it is done numerically).`];
+        if (g.perfil !== 'uniforme') return [`Densidad no uniforme λ(s) = ${g.perfil === 'lineal' ? 'λ<sub>0</sub> s/L' : 'λ<sub>0</sub>(1 − s/L)'}, con s medido desde el extremo 1 (L = ${F.num(g.L)}).`, `d<span class="vv">E</span> = ${F.frac('λ(s) ds', `4π${eps}r<sup>2</sup>`)} û<sub>r</sub>: se integra a lo largo de la varilla (con λ(s) lineal, cada componente es una integral elemental; aquí se hace numéricamente).`];
         
         const { s, d, rA, rB } = this.loc(g, X);
-        return [`Length L = ${F.num(g.L)}; projection of P onto the rod s = ${F.num(s)}, distance d = ${F.num(d)}, r<sub>1</sub> = ${F.num(rA)}, r<sub>2</sub> = ${F.num(rB)}`,
+        return [`Longitud L = ${F.num(g.L)}; proyección de P sobre la varilla s = ${F.num(s)}, distancia d = ${F.num(d)}, r<sub>1</sub> = ${F.num(rA)}, r<sub>2</sub> = ${F.num(rB)}`,
           `Integrando d<span class="vv">E</span> = ${F.frac('λ dl', `4π${eps}r<sup>2</sup>`)}: E<sub>∥</sub> = ${F.frac('λ', `4π${eps}`)}(${F.frac(1, 'r<sub>2</sub>')} − ${F.frac(1, 'r<sub>1</sub>')}), E<sub>⊥</sub> = ${F.frac('λ', `4π${eps}d`)}(${F.frac('s', 'r<sub>1</sub>')} − ${F.frac('s − L', 'r<sub>2</sub>')})`];
       },
-      explainV(g) { return g.perfil !== 'uniforme' ? `V = ∫ ${F.frac('λ(s) ds', `4π${eps}r`)} with λ(s) = ${g.perfil === 'lineal' ? 'λ<sub>0</sub> s/L' : 'λ<sub>0</sub>(1 − s/L)'} (numerical integral)` : `V = ${F.frac('λ', `4π${eps}`)} ln${F.frac('r<sub>1</sub> + s', 'r<sub>2</sub> + s − L')}`; },
+      explainV(g) { return g.perfil !== 'uniforme' ? `V = ∫ ${F.frac('λ(s) ds', `4π${eps}r`)} con λ(s) = ${g.perfil === 'lineal' ? 'λ<sub>0</sub> s/L' : 'λ<sub>0</sub>(1 − s/L)'} (integral numérica)` : `V = ${F.frac('λ', `4π${eps}`)} ln${F.frac('r<sub>1</sub> + s', 'r<sub>2</sub> + s − L')}`; },
       anchors: (src, g) => [{ path: ['A'], at: g.A }, { path: ['B'], at: g.B }],
     },
 
     arc: {
-      label: 'Arc (λ)', short: 'Arc', kind: 'lambda', prefix: 'λ', absV: true,
-      fields: [{ k: 'pos', t: 'vec3', label: 'Centre' }, { k: 'axis', t: 'select', label: 'Perpendicular to', options: [['z', 'eje Z (en el plano XY)'], ['y', 'eje Y (en el plano ZX)'], ['x', 'eje X (en el plano YZ)']] }, { k: 'R', t: 'expr', label: 'Radius R' }, { k: 't1', t: 'expr', label: 'From angle (°)' }, { k: 't2', t: 'expr', label: 'To angle (°)' }],
+      label: 'Arco (λ)', short: 'Arco', kind: 'lambda', prefix: 'λ', absV: true,
+      fields: [{ k: 'pos', t: 'vec3', label: 'Centro' }, { k: 'axis', t: 'select', label: 'Perpendicular a', options: [['z', 'eje Z (en el plano XY)'], ['y', 'eje Y (en el plano ZX)'], ['x', 'eje X (en el plano YZ)']] }, { k: 'R', t: 'expr', label: 'Radio R' }, { k: 't1', t: 'expr', label: 'Desde el ángulo (°)' }, { k: 't2', t: 'expr', label: 'Hasta el ángulo (°)' }],
       defaults: () => ({ pos: ['0', '0', '0'], axis: 'z', R: '1', t1: '0', t2: '180', s: { c: '1', sym: 'lambda' } }),
       geom(src, P) {
         const base = { z: [[1, 0, 0], [0, 1, 0]], y: [[0, 0, 1], [1, 0, 0]], x: [[0, 1, 0], [0, 0, 1]] }[src.axis] || [[1, 0, 0], [0, 1, 0]];
         const t1 = (+String(src.t1).replace(',', '.') * PI) / 180, t2 = (+String(src.t2).replace(',', '.') * PI) / 180;
-        if (!isFinite(t1) || !isFinite(t2) || Math.abs(t2 - t1) < 1e-9) throw new Error('the arc angles must be different numbers');
+        if (!isFinite(t1) || !isFinite(t2) || Math.abs(t2 - t1) < 1e-9) throw new Error('los ángulos del arco deben ser números distintos');
         return { pos: src.pos.map(P), axis: src.axis, n: AX[src.axis], e1: base[0], e2: base[1], R: P(src.R), t1: Math.min(t1, t2), t2: Math.max(t1, t2) };
       },
       Qtot: (g) => g.R * (g.t2 - g.t1),
@@ -996,18 +996,18 @@ const Physics = (() => {
       V(g, X) { const c = this.at(g, X); return c && new Ex(c.V); },
       explainE(g, X) {
         const dc = V3.norm(V3.sub(X, g.pos)), ang = F.num(((g.t2 - g.t1) * 180) / PI);
-        return dc < 1e-9 ? [`Arc of radius R = ${F.num(g.R)} and ${ang}°; P is at the centre: all the dl are at the same distance R.`, `d<span class="vv">E</span> = ${F.frac('λ R dθ', `4π${eps}R<sup>2</sup>`)}(−û<sub>r</sub>) ⇒ ${vecE()} = ${F.frac('λ', `4π${eps}R`)} ∫(−cos θ, −sin θ) dθ between ${F.num((g.t1 * 180) / PI)}° and ${F.num((g.t2 * 180) / PI)}°`]
-          : [`Arc of radius R = ${F.num(g.R)} and ${ang}°: the contributions d<span class="vv">E</span> = ${F.frac('λ dl', `4π${eps}r<sup>2</sup>`)} û<sub>r</sub> are added along the arc (numerical integral).`];
+        return dc < 1e-9 ? [`Arco de radio R = ${F.num(g.R)} y ${ang}°; P está en el centro: todos los dl están a la misma distancia R.`, `d<span class="vv">E</span> = ${F.frac('λ R dθ', `4π${eps}R<sup>2</sup>`)}(−û<sub>r</sub>) ⇒ ${vecE()} = ${F.frac('λ', `4π${eps}R`)} ∫(−cos θ, −sen θ) dθ entre ${F.num((g.t1 * 180) / PI)}° y ${F.num((g.t2 * 180) / PI)}°`]
+          : [`Arco de radio R = ${F.num(g.R)} y ${ang}°: se suman las contribuciones d<span class="vv">E</span> = ${F.frac('λ dl', `4π${eps}r<sup>2</sup>`)} û<sub>r</sub> a lo largo del arco (integral numérica).`];
       },
       explainV(g) { return `V = ∫ ${F.frac('λ dl', `4π${eps}r`)}; en el centro, V = ${F.frac('λ θ', `4π${eps}`)} con θ = ${F.num(g.t2 - g.t1)} rad`; },
       anchors: (src, g) => [{ path: ['pos'], at: g.pos }],
     },
 
     hollow: {
-      label: 'Conducting shell (R₁–R₂)', short: 'Shell', kind: 'q', prefix: 'Q', absV: true,
-      fields: [{ k: 'pos', t: 'vec3', label: 'Centre' }, { k: 'R1', t: 'expr', label: 'Inner radius R₁' }, { k: 'R2', t: 'expr', label: 'Outer radius R₂' }],
+      label: 'Corteza conductora (R₁–R₂)', short: 'Corteza', kind: 'q', prefix: 'Q', absV: true,
+      fields: [{ k: 'pos', t: 'vec3', label: 'Centro' }, { k: 'R1', t: 'expr', label: 'Radio interior R₁' }, { k: 'R2', t: 'expr', label: 'Radio exterior R₂' }],
       defaults: () => ({ pos: ['0', '0', '0'], R1: '1', R2: '2', s: { c: '1', sym: 'q' } }),
-      geom(src, P) { const g = { pos: src.pos.map(P), R1: P(src.R1), R2: P(src.R2) }; if (!(g.R2 > g.R1 && g.R1 > 0)) throw new Error('must be 0 < R₁ < R₂'); return g; },
+      geom(src, P) { const g = { pos: src.pos.map(P), R1: P(src.R1), R2: P(src.R2) }; if (!(g.R2 > g.R1 && g.R1 > 0)) throw new Error('debe ser 0 < R₁ < R₂'); return g; },
       Qtot: () => 1,
       E(g, X) {
         const rv = V3.sub(X, g.pos), r = V3.norm(rv);
@@ -1017,16 +1017,16 @@ const Physics = (() => {
       V(g, X) { const r = V3.norm(V3.sub(X, g.pos)); return new Ex(1 / (4 * PI * Math.max(r, g.R2))); },
       explainE(g, X) {
         const r = V3.norm(V3.sub(X, g.pos));
-        return [`Conducting shell in equilibrium: its net charge Q goes to the outer face (R<sub>2</sub> = ${F.num(g.R2)}); on the inner one (R<sub>1</sub> = ${F.num(g.R1)}) only the charge induced by whatever is in the cavity appears.`,
-          r < g.R2 ? `r = ${F.num(r)} &lt; R<sub>2</sub> → the net charge of the outer face creates no field inside` : `r = ${F.num(r)} ≥ R<sub>2</sub> → ${vecE()} = ${F.frac('Q', `4π${eps}r<sup>2</sup>`)} û<sub>r</sub>`];
+        return [`Corteza conductora en equilibrio: su carga neta Q va a la cara exterior (R<sub>2</sub> = ${F.num(g.R2)}); en la interior (R<sub>1</sub> = ${F.num(g.R1)}) solo aparece la carga inducida por lo que haya en el hueco.`,
+          r < g.R2 ? `r = ${F.num(r)} &lt; R<sub>2</sub> → la carga neta de la cara exterior no crea campo dentro` : `r = ${F.num(r)} ≥ R<sub>2</sub> → ${vecE()} = ${F.frac('Q', `4π${eps}r<sup>2</sup>`)} û<sub>r</sub>`];
       },
-      explainV() { return `V = ${F.frac('Q', `4π${eps}r`)} outside; V = ${F.frac('Q', `4π${eps}R<sub>2</sub>`)} in the conductor and in the cavity (due to its net charge)`; },
+      explainV() { return `V = ${F.frac('Q', `4π${eps}r`)} fuera; V = ${F.frac('Q', `4π${eps}R<sub>2</sub>`)} en el conductor y en el hueco (por su carga neta)`; },
       anchors: (src, g) => [{ path: ['pos'], at: g.pos }],
     },
 
     dipole: {
-      label: 'Dipole (source)', short: 'Dipole', kind: 'p', prefix: 'p', absV: true,
-      fields: [{ k: 'pos', t: 'vec3', label: 'Position' }, { k: 'p', t: 'vec3', label: 'Direction of p (× symbol)' }],
+      label: 'Dipolo (fuente)', short: 'Dipolo', kind: 'p', prefix: 'p', absV: true,
+      fields: [{ k: 'pos', t: 'vec3', label: 'Posición' }, { k: 'p', t: 'vec3', label: 'Dirección de p (× símbolo)' }],
       defaults: () => ({ pos: ['0', '0', '0'], p: ['1', '0', '0'], s: { c: '1', sym: 'p' } }),
       geom: (src, P) => ({ pos: src.pos.map(P), p: src.p.map(P) }),
       E(g, X) {
@@ -1123,7 +1123,7 @@ const Physics = (() => {
         if (o === h || !o.g || !o.g.pos) continue;
         const t = o.src.type, dc = V3.norm(V3.sub(o.g.pos, h.g.pos)), Rs = t === 'sphere' ? o.g.R2 : t === 'point' ? 0 : o.g.R;
         if (!['point', 'sphere', 'shell', 'conductor'].includes(t) || !(dc + Rs < h.g.R1 + 1e-9)) continue;
-        if (dc > 1e-9) { errors.push(`${o.name}: inside the shell ${h.name} only centred charges are solved (the induced charge would not be uniform)`); continue; }
+        if (dc > 1e-9) { errors.push(`${o.name}: dentro de la corteza ${h.name} solo se resuelven cargas centradas (la carga inducida no sería uniforme)`); continue; }
         const Q = t === 'point' ? 1 : t === 'sphere' ? o.def.Q(o.g, o.g.R2) : o.def.Qtot(o.g);
         o.def = conInduccion(o.def, { pos: h.g.pos, R1: h.g.R1, R2: h.g.R2, Q });
         o.inducida = h;
@@ -1205,23 +1205,23 @@ const Physics = (() => {
   }
 
   function singularWarn(list) {
-    return list.length ? `<div class="warn">The point is on ${list.map(nameHTML).join(', ')}: the field is not defined there and that contribution has been omitted.</div>` : '';
+    return list.length ? `<div class="warn">El punto está sobre ${list.map(nameHTML).join(', ')}: ahí el campo no está definido y se ha omitido esa contribución.</div>` : '';
   }
   function fieldSteps(ctx, X, F0) {
     const rows = F0.parts.map(({ s, Ep }) => `<li><div class="st-h">${headHTML(s)} <span class="tag">${s.def.label}</span></div>
       ${s.def.explainE(s.g, X, s.name).map((l) => `<div>${l}</div>`).join('')}
       <div class="st-r">${vecE(s.name.replace(/\D/g, '') || '')} = ${F.vec(Ep, 'E')}</div></li>`);
-    return `<p>Superposition principle: ${vecE()}(P) = Σ ${vecE('i')}, with P = ${F.pt(X)}·${F.esc(ctx.unit)}.</p><ol class="steps">${rows.join('')}</ol>
-      <div class="st-r">Sum: ${vecE()}(P) = ${F.vec(F0.E, 'E')}</div>`;
+    return `<p>Principio de superposición: ${vecE()}(P) = Σ ${vecE('i')}, con P = ${F.pt(X)}·${F.esc(ctx.unit)}.</p><ol class="steps">${rows.join('')}</ol>
+      <div class="st-r">Suma: ${vecE()}(P) = ${F.vec(F0.E, 'E')}</div>`;
   }
 
   /* --------------------------- INCÓGNITA --------------------------- */
   const CONDS = {
-    Ecomp: { label: 'A component of E is zero at P', fields: [{ k: 'P', t: 'vec3', label: 'Point P' }, { k: 'comp', t: 'select', label: 'Zero component', options: [['x', 'E_x = 0'], ['y', 'E_y = 0'], ['z', 'E_z = 0']] }] },
-    Epar: { label: 'E at P parallel to a direction (dipole in equilibrium, parallel force…)', fields: [{ k: 'P', t: 'vec3', label: 'Point P' }, { k: 'd', t: 'vec3', label: 'Direction' }] },
-    Ezero: { label: 'E = 0 en P (campo nulo)', fields: [{ k: 'P', t: 'vec3', label: 'Point P' }] },
-    dV: { label: 'V_B − V_A has a given value', fields: [{ k: 'A', t: 'vec3', label: 'Point A' }, { k: 'B', t: 'vec3', label: 'Point B' }, { k: 'val', t: 'value', label: 'V_B − V_A =' }] },
-    V: { label: 'V at P has a given value', fields: [{ k: 'P', t: 'vec3', label: 'Point P' }, { k: 'val', t: 'value', label: 'V(P) =' }] },
+    Ecomp: { label: 'Una componente de E es nula en P', fields: [{ k: 'P', t: 'vec3', label: 'Punto P' }, { k: 'comp', t: 'select', label: 'Componente nula', options: [['x', 'E_x = 0'], ['y', 'E_y = 0'], ['z', 'E_z = 0']] }] },
+    Epar: { label: 'E en P paralelo a una dirección (dipolo en equilibrio, fuerza paralela…)', fields: [{ k: 'P', t: 'vec3', label: 'Punto P' }, { k: 'd', t: 'vec3', label: 'Dirección' }] },
+    Ezero: { label: 'E = 0 en P (campo nulo)', fields: [{ k: 'P', t: 'vec3', label: 'Punto P' }] },
+    dV: { label: 'V_B − V_A tiene un valor dado', fields: [{ k: 'A', t: 'vec3', label: 'Punto A' }, { k: 'B', t: 'vec3', label: 'Punto B' }, { k: 'val', t: 'value', label: 'V_B − V_A =' }] },
+    V: { label: 'V en P tiene un valor dado', fields: [{ k: 'P', t: 'vec3', label: 'Punto P' }, { k: 'val', t: 'value', label: 'V(P) =' }] },
   };
   // admite el formato antiguo {src, cond} y el nuevo {srcs: [...], conds: [...]}
   function normUnknown(scen) {
@@ -1236,8 +1236,8 @@ const Physics = (() => {
     if (!u || !u.srcs?.length) return null;
     const us = u.srcs.map((id) => ctx.sources.find((x) => x.id === id)).filter(Boolean);
     if (!us.length) return null;
-    if (us.some((s) => !s.g)) return { error: 'An unknown source is not well defined.' };
-    if (!u.conds.length) return { error: 'Add at least one condition to solve for the unknown.' };
+    if (us.some((s) => !s.g)) return { error: 'Alguna fuente incógnita no está bien definida.' };
+    if (!u.conds.length) return { error: 'Añade al menos una condición para despejar la incógnita.' };
     const P = ctx.P;
     const xP = (j, b) => Poly.sym('§' + us[j].name, b);
     const sumX = (bs) => bs.reduce((acc, b, j) => acc.add(xP(j, 1).scale(b)), Poly.zero());
@@ -1249,7 +1249,7 @@ const Physics = (() => {
           const X = c.P.map(P);
           const F0 = field(ctx, X);
           const bs = us.map((s) => s.def.E(s.g, X));
-          if (bs.some((b) => !b)) return { error: 'A condition point is on an unknown source.' };
+          if (bs.some((b) => !b)) return { error: 'Un punto de condición está sobre una fuente incógnita.' };
           const Ex3 = [0, 1, 2].map((k) => F0.E[k].add(sumX(bs.map((b) => b[k]))));
           const tot = `${vecE()}(${F.pt(X)}) = ${F.vec(Ex3, 'E')}`;
           if (c.type === 'Ecomp') {
@@ -1264,7 +1264,7 @@ const Physics = (() => {
             const A = VP.cross(dv, F0.E), bb = bs.map((b) => V3.cross(d, b));
             for (let k = 0; k < 3; k++) rows.push({ A: A[k], b: bb.map((b) => b[k]), t: Poly.zero() });
             const lhs = [0, 1, 2].map((k) => A[k].add(sumX(bb.map((b) => b[k]))));
-            eqs.push(`${tot}<br>Parallel to ${F.vecNum(c.d.map(P))} ⇔ û × ${vecE()} = <span class="vv">0</span>: ${F.vec(lhs, 'E')} = <span class="vv">0</span>`);
+            eqs.push(`${tot}<br>Paralelo a ${F.vecNum(c.d.map(P))} ⇔ û × ${vecE()} = <span class="vv">0</span>: ${F.vec(lhs, 'E')} = <span class="vv">0</span>`);
           }
         } else {
           const val = c.val?.sym ? Poly.sym(c.val.sym, P(c.val.c || '0')) : Poly.num(P(c.val?.c || '0'));
@@ -1272,15 +1272,15 @@ const Physics = (() => {
             const Av = c.A.map(P), Bv = c.B.map(P);
             const A = diffV(ctx, Av, Bv).dV;
             const bs = us.map((s) => { const vb = s.def.V(s.g, Bv), va = s.def.V(s.g, Av); return vb && va ? vb.sub(va) : null; });
-            if (bs.some((b) => !b)) return { error: 'A or B are on an unknown source.' };
+            if (bs.some((b) => !b)) return { error: 'A o B están sobre una fuente incógnita.' };
             rows.push({ A, b: bs, t: val });
             eqs.push(`V<sub>B</sub> − V<sub>A</sub> = ${F.poly(A.add(sumX(bs)), 'V')} = ${F.poly(val, 'V')}`);
           } else {
             const X = c.P.map(P);
             const pot = potential(ctx, X);
-            if (!pot.absolute || us.some((s) => !s.def.absV)) return { error: 'There are infinite wires or planes: the absolute potential is not defined. Use the V_B − V_A condition.' };
+            if (!pot.absolute || us.some((s) => !s.def.absV)) return { error: 'Hay hilos o planos infinitos: el potencial absoluto no está definido. Usa la condición V_B − V_A.' };
             const bs = us.map((s) => s.def.V(s.g, X));
-            if (bs.some((b) => !b)) return { error: 'The point is on an unknown source.' };
+            if (bs.some((b) => !b)) return { error: 'El punto está sobre una fuente incógnita.' };
             rows.push({ A: pot.V, b: bs, t: val });
             eqs.push(`V(${F.pt(X)}) = ${F.poly(pot.V.add(sumX(bs)), 'V')} = ${F.poly(val, 'V')}`);
           }
@@ -1319,11 +1319,11 @@ const Physics = (() => {
       }
     }
     if (!out[0]) {
-      if (live.length < n) return { error: `There are ${n} unknowns but only ${live.length} useful equation(s): add conditions.` };
+      if (live.length < n) return { error: `Hay ${n} incógnitas pero solo ${live.length} ecuación(es) útiles: añade condiciones.` };
       const B = live.map((r) => r.b.map((b) => (b instanceof Ex && !b.L.length ? b.a : bnum(b))));
       const M = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => B.reduce((s, row) => s + row[i] * row[j], 0)));
       const Mi = invert(M);
-      if (!Mi) return { error: 'The conditions are not independent: they are not enough to determine the unknowns.' };
+      if (!Mi) return { error: 'Las condiciones no son independientes: no bastan para determinar las incógnitas.' };
       for (let j = 0; j < n; j++) {
         let x = Poly.zero();
         live.forEach((row, i) => {
@@ -1335,13 +1335,13 @@ const Physics = (() => {
       }
       const res = live.reduce((s, r, i) => s + (r.A.value() + B[i].reduce((a, b, j) => a + b * out[j].value(), 0) - r.t.value()) ** 2, 0);
       const scale = live.reduce((s, r) => s + r.A.value() ** 2 + r.t.value() ** 2, 0) + 1e-30;
-      if (res > 1e-10 * scale) check = `<div class="warn">The conditions cannot all be met at once; the best approximate solution is shown (least squares).</div>`;
+      if (res > 1e-10 * scale) check = `<div class="warn">Las condiciones no se pueden cumplir todas a la vez; se muestra la solución que mejor se aproxima (mínimos cuadrados).</div>`;
     }
     us.forEach((s, j) => { s.S = out[j]; s.unknownSolved = true; });
     const lines = us.map((s, j) => `${nameHTML(s)} = ${xHTML?.[j] || F.poly(out[j], s.kind)}`);
     return {
       html: lines.join('<br>'),
-      steps: `<p>Unknowns: ${us.map(nameHTML).join(', ')}. Each condition gives one or several linear equations in them:</p>${eqs.map((e) => `<div class="eq">${e}</div>`).join('')}${check}<div class="st-r">⇒ ${lines.join(', &nbsp;')}</div>`,
+      steps: `<p>Incógnitas: ${us.map(nameHTML).join(', ')}. Cada condición da una o varias ecuaciones lineales en ellas:</p>${eqs.map((e) => `<div class="eq">${e}</div>`).join('')}${check}<div class="st-r">⇒ ${lines.join(', &nbsp;')}</div>`,
       answers: us.map((s, j) => ({ label: s.name, qty: s.kind, val: out[j] })),
     };
   }
@@ -1498,7 +1498,7 @@ const Physics = (() => {
       for (let k = 0; k < 3; k++) if (!(tiny(r0[k]) && tiny(r1[k]))) pieces.push({ k, S, c: 1, num: lin(r0[k], r1[k]), den });
       items.push(() => pieces);
     }
-    if (!items.length) return other.length ? `<div class="sub hint">No closed formula for ${other.join(', ')}: look at the graph.</div>` : '';
+    if (!items.length) return other.length ? `<div class="sub hint">Sin fórmula cerrada para ${other.join(', ')}: mira la gráfica.</div>` : '';
 
     const bps = cuts.sort((x, y) => x - y).filter((c, i, arr) => !i || c - arr[i - 1] > 1e-9);
     const ivs = [];
@@ -1548,7 +1548,7 @@ const Physics = (() => {
     }
     const E = (l) => `${vecE()}(${l})`;
     const lines = [...seen].map(([html, ls]) => `<div>${E(ls[0])} = ${html}${ls.slice(1).map((l) => ` = ${E(l)}`).join('')}</div>`).join('');
-    return lines + (other.length ? `<div class="sub hint">No closed formula for ${other.join(', ')}: look at the graph.</div>` : '');
+    return lines + (other.length ? `<div class="sub hint">Sin fórmula cerrada para ${other.join(', ')}: mira la gráfica.</div>` : '');
   }
 
   /* --------- ES-3: comprobación dimensional de la respuesta del alumno --------- */
@@ -1585,12 +1585,12 @@ const Physics = (() => {
     if (ds.some((x) => x === null)) return '';
     if (piezas.length > 1) {
       const i = ds.findIndex((x, j) => j && (x === 'mixta' || ds[0] === 'mixta' || x.some((n, k) => Math.abs(n - ds[0][k]) > 1e-7)));
-      if (i > 0) return `The terms do not have the same dimensions: «${piezas[0]}» comes out in ${ds[0] === 'mixta' ? '¿?' : dimTxt(ds[0])} and «${piezas[i]}» in ${ds[i] === 'mixta' ? '¿?' : dimTxt(ds[i])}.`;
+      if (i > 0) return `Los sumandos no tienen las mismas dimensiones: «${piezas[0]}» sale en ${ds[0] === 'mixta' ? '¿?' : dimTxt(ds[0])} y «${piezas[i]}» en ${ds[i] === 'mixta' ? '¿?' : dimTxt(ds[i])}.`;
     }
     const d = dimension(raw, ctx); if (d === null) return '';
-    if (d === 'mixta') return 'The dimensions of the expression do not match: there are terms or functions with units that cannot be combined.';
-    if (d.some((n, k) => Math.abs(n - esp[k]) > 1e-7)) return `The dimensions do not match: your expression comes out in ${dimTxt(d)} and should come out in ${dimTxt(esp)}.`;
-    return 'The dimensions do match: check the coefficient.';
+    if (d === 'mixta') return 'Las dimensiones de la expresión no cuadran: hay sumandos o funciones con unidades que no se pueden combinar.';
+    if (d.some((n, k) => Math.abs(n - esp[k]) > 1e-7)) return `Las dimensiones no cuadran: tu expresión sale en ${dimTxt(d)} y debería salir en ${dimTxt(esp)}.`;
+    return 'Las dimensiones sí cuadran: revisa el coeficiente.';
   }
 
   /* --------- Modo práctica: comprobar la respuesta del alumno --------- */
@@ -1613,21 +1613,21 @@ const Physics = (() => {
         }
         const raw = String(inputs[k] ?? '').trim();
         let got;
-        try { got = raw === '' ? 0 : Engine.parseExpr(raw, null, vars); } catch (e) { return { ok: false, msg: 'I do not understand the expression: ' + e.message }; }
+        try { got = raw === '' ? 0 : Engine.parseExpr(raw, null, vars); } catch (e) { return { ok: false, msg: 'No entiendo la expresión: ' + e.message }; }
         const scale = Math.max(Math.abs(exp), ...comps.map(() => 0)) || 1;
         if (Math.abs(got - exp) > 2e-3 * Math.max(Math.abs(exp), 1e-12) && !(Math.abs(exp) < 1e-12 && Math.abs(got) < 1e-9 * scale)) return { ok: false, msg: (ans.vec ? `La componente ${'xyz'[k]} no coincide.` : 'No coincide.') + ' ' + checkDim(raw, ans, ctx) };
       }
     }
-    return { ok: true, msg: 'Correct' };
+    return { ok: true, msg: 'Correcto' };
   }
 
   /* --------------------------- PREGUNTAS --------------------------- */
   // con una incógnita despejada, cada pregunta puede usarla con su valor o como símbolo
-  const UNK = { k: 'unk', t: 'select', label: 'Unknown', options: [['sust', 'with its solved value'], ['libre', 'as a symbol (independent section)']], show: (a, sc) => !!sc?.unknown?.srcs?.length };
+  const UNK = { k: 'unk', t: 'select', label: 'Incógnita', options: [['sust', 'con su valor despejado'], ['libre', 'como símbolo (apartado independiente)']], show: (a, sc) => !!sc?.unknown?.srcs?.length };
   const ANALYSES = {
     E: {
-      label: 'Electric field at a point', short: 'E field',
-      fields: [{ k: 'P', t: 'vec3', label: 'Point P' }, UNK],
+      label: 'Campo eléctrico en un punto', short: 'Campo E',
+      fields: [{ k: 'P', t: 'vec3', label: 'Punto P' }, UNK],
       defaults: () => ({ P: ['1', '1', '0'] }),
       run(an, ctx) {
         const X = an.P.map(ctx.P), F0 = field(ctx, X);
@@ -1641,24 +1641,24 @@ const Physics = (() => {
       },
     },
     V: {
-      label: 'Potential at a point', short: 'Potential V',
-      fields: [{ k: 'P', t: 'vec3', label: 'Point P' }],
+      label: 'Potencial en un punto', short: 'Potencial V',
+      fields: [{ k: 'P', t: 'vec3', label: 'Punto P' }],
       defaults: () => ({ P: ['1', '0', '0'] }),
       run(an, ctx) {
         const X = an.P.map(ctx.P), pot = potential(ctx, X);
-        if (!pot.absolute) return { res: `<div class="warn">There are infinite wires or planes: the absolute potential is not defined (V(∞) = 0 cannot be taken). Use “Potential difference”.</div>`, marks: [{ key: 'P', at: X, label: 'P' }] };
+        if (!pot.absolute) return { res: `<div class="warn">Hay hilos o planos infinitos: el potencial absoluto no está definido (no se puede tomar V(∞) = 0). Usa “Diferencia de potencial”.</div>`, marks: [{ key: 'P', at: X, label: 'P' }] };
         const rows = pot.parts.map(({ s, Vp }) => `<li><div class="st-h">${headHTML(s)}</div><div>${s.def.explainV(s.g, X, X)}</div><div class="st-r">V<sub>${F.esc(s.name)}</sub> = ${F.poly(Vp, 'V')}</div></li>`);
         return {
           res: `V(P) = ${F.poly(pot.V, 'V')}`,
-          steps: singularWarn(pot.singular) + `<p>Superposition with V(∞) = 0.</p><ol class="steps">${rows.join('')}</ol><div class="st-r">V(P) = ${F.poly(pot.V, 'V')}</div>`,
+          steps: singularWarn(pot.singular) + `<p>Superposición con V(∞) = 0.</p><ol class="steps">${rows.join('')}</ol><div class="st-r">V(P) = ${F.poly(pot.V, 'V')}</div>`,
           marks: [{ key: 'P', at: X, label: 'P' }],
           answers: [{ label: 'V(P)', qty: 'V', val: pot.V }],
         };
       },
     },
     dV: {
-      label: 'Potential difference V_B − V_A', short: 'V_B − V_A',
-      fields: [{ k: 'A', t: 'vec3', label: 'Point A' }, { k: 'B', t: 'vec3', label: 'Point B' }, { k: 'sense', t: 'select', label: 'Calculate', options: [['BA', 'V_B − V_A'], ['AB', 'V_A − V_B']] }, UNK],
+      label: 'Diferencia de potencial V_B − V_A', short: 'V_B − V_A',
+      fields: [{ k: 'A', t: 'vec3', label: 'Punto A' }, { k: 'B', t: 'vec3', label: 'Punto B' }, { k: 'sense', t: 'select', label: 'Calcular', options: [['BA', 'V_B − V_A'], ['AB', 'V_A − V_B']] }, UNK],
       defaults: () => ({ A: ['1', '0', '0'], B: ['2', '0', '0'], sense: 'BA' }),
       run(an, ctx) {
         const A = an.A.map(ctx.P), B = an.B.map(ctx.P), d = diffV(ctx, A, B);
@@ -1667,15 +1667,15 @@ const Physics = (() => {
         const rows = d.parts.map(({ s, dV }) => `<li><div class="st-h">${headHTML(s)}</div><div>${s.def.explainV(s.g, A, B)}</div><div class="st-r">ΔV<sub>${F.esc(s.name)}</sub> = ${F.poly(dV, 'V')}</div></li>`);
         return {
           res: `${lab} = ${F.poly(D, 'V')}`,
-          steps: singularWarn(d.singular) + `<p>V<sub>B</sub> − V<sub>A</sub> = −∫<sub>A</sub><sup>B</sup> ${vecE()}·d<span class="vv">l</span>, adding the contribution of each source.</p><ol class="steps">${rows.join('')}</ol><div class="st-r">V<sub>B</sub> − V<sub>A</sub> = ${F.poly(d.dV, 'V')}</div>${ab ? `<div class="st-r">${lab} = −(V<sub>B</sub> − V<sub>A</sub>) = ${F.poly(D, 'V')}</div>` : ''}`,
+          steps: singularWarn(d.singular) + `<p>V<sub>B</sub> − V<sub>A</sub> = −∫<sub>A</sub><sup>B</sup> ${vecE()}·d<span class="vv">l</span>, sumando la contribución de cada fuente.</p><ol class="steps">${rows.join('')}</ol><div class="st-r">V<sub>B</sub> − V<sub>A</sub> = ${F.poly(d.dV, 'V')}</div>${ab ? `<div class="st-r">${lab} = −(V<sub>B</sub> − V<sub>A</sub>) = ${F.poly(D, 'V')}</div>` : ''}`,
           marks: [{ key: 'A', at: A, label: 'A' }, { key: 'B', at: B, label: 'B' }],
           answers: [{ label: ab ? 'V_A − V_B' : 'V_B − V_A', qty: 'V', val: D }],
         };
       },
     },
     force: {
-      label: 'Force on a charge', short: 'Force',
-      fields: [{ k: 'P', t: 'vec3', label: 'Point P' }, { k: 'Q', t: 'charge', label: 'Test charge' }],
+      label: 'Fuerza sobre una carga', short: 'Fuerza',
+      fields: [{ k: 'P', t: 'vec3', label: 'Punto P' }, { k: 'Q', t: 'charge', label: 'Carga de prueba' }],
       defaults: () => ({ P: ['1', '1', '0'], Q: { c: '1', sym: 'q' } }),
       run(an, ctx) {
         const X = an.P.map(ctx.P), F0 = field(ctx, X), Q = Poly.sym(an.Q.sym, ctx.P(an.Q.c));
@@ -1690,14 +1690,14 @@ const Physics = (() => {
       },
     },
     work: {
-      label: 'Work to move a charge from A to B', short: 'Work',
-      fields: [{ k: 'A', t: 'vec3', label: 'From A' }, { k: 'B', t: 'vec3', label: 'To B' }, { k: 'Q', t: 'charge', label: 'Charge' }],
+      label: 'Trabajo para mover una carga de A a B', short: 'Trabajo',
+      fields: [{ k: 'A', t: 'vec3', label: 'Desde A' }, { k: 'B', t: 'vec3', label: 'Hasta B' }, { k: 'Q', t: 'charge', label: 'Carga' }],
       defaults: () => ({ A: ['1', '0', '0'], B: ['2', '0', '0'], Q: { c: '1', sym: 'q' } }),
       run(an, ctx) {
         const A = an.A.map(ctx.P), B = an.B.map(ctx.P), d = diffV(ctx, A, B), Q = Poly.sym(an.Q.sym, ctx.P(an.Q.c));
         const W = Q.mul(d.dV);
         return {
-          res: `<div>W<sub>ext</sub> = Q(V<sub>B</sub> − V<sub>A</sub>) = ${F.poly(W, 'U')}</div><div class="sub">Work of the field: W<sub>field</sub> = −W<sub>ext</sub> = ${F.poly(W.scale(-1), 'U')}</div>`,
+          res: `<div>W<sub>ext</sub> = Q(V<sub>B</sub> − V<sub>A</sub>) = ${F.poly(W, 'U')}</div><div class="sub">Trabajo del campo: W<sub>campo</sub> = −W<sub>ext</sub> = ${F.poly(W.scale(-1), 'U')}</div>`,
           steps: singularWarn(d.singular) + d.parts.map(({ s, dV }) => `<div>${nameHTML(s)}: ${s.def.explainV(s.g, A, B)} → ΔV = ${F.poly(dV, 'V')}</div>`).join('') +
             `<div class="st-r">V<sub>B</sub> − V<sub>A</sub> = ${F.poly(d.dV, 'V')}</div><div class="st-r">W<sub>ext</sub> = (${F.poly(Q, 'q')})·(V<sub>B</sub> − V<sub>A</sub>) = ${F.poly(W, 'U')}</div>`,
           marks: [{ key: 'A', at: A, label: 'A' }, { key: 'B', at: B, label: 'B' }],
@@ -1706,8 +1706,8 @@ const Physics = (() => {
       },
     },
     dipole: {
-      label: 'Dipole at a point (torque, energy, equilibrium)', short: 'Dipole at P',
-      fields: [{ k: 'P', t: 'vec3', label: 'Position' }, { k: 'p', t: 'vec3', label: 'Moment p (× symbol)' }, { k: 'sym', t: 'sym', label: 'Symbol' }, { k: 'rot', t: 'vec3opt', label: 'Rotate it to (optional)' }],
+      label: 'Dipolo en un punto (par, energía, equilibrio)', short: 'Dipolo en P',
+      fields: [{ k: 'P', t: 'vec3', label: 'Posición' }, { k: 'p', t: 'vec3', label: 'Momento p (× símbolo)' }, { k: 'sym', t: 'sym', label: 'Símbolo' }, { k: 'rot', t: 'vec3opt', label: 'Girarlo hasta (opcional)' }],
       defaults: () => ({ P: ['0', '0', '0'], p: ['1', '0', '0'], sym: 'p', rot: ['', '', ''] }),
       run(an, ctx) {
         const X = an.P.map(ctx.P), F0 = field(ctx, X);
@@ -1718,32 +1718,32 @@ const Physics = (() => {
         const En = VP.value(F0.E), pm = V3.norm(pn), Em = V3.norm(En);
         const crossN = V3.norm(V3.cross(pn, En)), dotN = V3.dot(pn, En);
         let eqTxt;
-        if (Em < 1e-14) eqTxt = `<span class="pill"><span class="vv">E</span> = 0 at P: any orientation is an equilibrium (neutral)</span>`;
-        else if (crossN < 1e-9 * pm * Em) eqTxt = dotN > 0 ? `<span class="pill ok">Stable equilibrium</span> <span class="vv">p</span> points like ${vecE()} (U minimum)` : `<span class="pill bad">Unstable equilibrium</span> <span class="vv">p</span> points against ${vecE()} (U maximum)`;
-        else eqTxt = `<span class="pill">Not in equilibrium</span> the torque turns it toward ${vecE()}`;
+        if (Em < 1e-14) eqTxt = `<span class="pill"><span class="vv">E</span> = 0 en P: cualquier orientación es de equilibrio (indiferente)</span>`;
+        else if (crossN < 1e-9 * pm * Em) eqTxt = dotN > 0 ? `<span class="pill ok">Equilibrio estable</span> <span class="vv">p</span> apunta como ${vecE()} (U mínima)` : `<span class="pill bad">Equilibrio inestable</span> <span class="vv">p</span> apunta contra ${vecE()} (U máxima)`;
+        else eqTxt = `<span class="pill">No está en equilibrio</span> el par lo gira hacia ${vecE()}`;
         let rotHTML = '';
         const hasRot = an.rot && an.rot.some((v) => String(v).trim() !== '');
         if (hasRot) {
           const d = V3.unit(an.rot.map((v) => (String(v).trim() === '' ? 0 : ctx.P(v))));
           const pf = d.map((v) => pS.scale(v * pm));
           const Uf = VP.dot(pf, F0.E).scale(-1);
-          rotHTML = `<div class="sub">Rotating it to ${F.vecNum(d)} (same |<span class="vv">p</span>|): U<sub>f</sub> = ${F.poly(Uf, 'U')}, &nbsp;W<sub>ext</sub> = U<sub>f</sub> − U<sub>i</sub> = <b>${F.poly(Uf.sub(U), 'U')}</b></div>`;
+          rotHTML = `<div class="sub">Girándolo hasta ${F.vecNum(d)} (mismo |<span class="vv">p</span>|): U<sub>f</sub> = ${F.poly(Uf, 'U')}, &nbsp;W<sub>ext</sub> = U<sub>f</sub> − U<sub>i</sub> = <b>${F.poly(Uf.sub(U), 'U')}</b></div>`;
         }
         const pmod = pm === 1 ? '' : F.num(pm);
         return {
           res: `<div><span class="vv">M</span> = <span class="vv">p</span> × ${vecE()} = ${F.vec(tau, 'T')}</div><div>U = −<span class="vv">p</span>·${vecE()} = ${F.poly(U, 'U')}</div><div class="sub">${eqTxt}</div>${rotHTML}`,
           steps: singularWarn(F0.singular.filter((s) => s.src.type !== 'dipole')) + fieldSteps(ctx, X, F0) +
             `<div class="st-r"><span class="vv">p</span> = ${F.vec(pv, 'p')} &nbsp;(|<span class="vv">p</span>| = ${pmod}${F.sym(an.sym)})</div>
-             <div class="st-r">Torque: <span class="vv">M</span> = <span class="vv">p</span> × ${vecE()} = ${F.vec(tau, 'T')}</div>
-             <div class="st-r">Potential energy: U = −<span class="vv">p</span>·${vecE()} = ${F.poly(U, 'U')}</div>
-             <p>Equilibrium when <span class="vv">M</span> = 0 (<span class="vv">p</span> ∥ ${vecE()}). Stable if <span class="vv">p</span> has the same direction as ${vecE()}; unstable if it is opposite.</p>`,
+             <div class="st-r">Momento de fuerzas: <span class="vv">M</span> = <span class="vv">p</span> × ${vecE()} = ${F.vec(tau, 'T')}</div>
+             <div class="st-r">Energía potencial: U = −<span class="vv">p</span>·${vecE()} = ${F.poly(U, 'U')}</div>
+             <p>Equilibrio cuando <span class="vv">M</span> = 0 (<span class="vv">p</span> ∥ ${vecE()}). Estable si <span class="vv">p</span> tiene el mismo sentido que ${vecE()}; inestable si es opuesto.</p>`,
           marks: [{ key: 'P', at: X, label: 'p', vec: En, dip: pn }],
           answers: [{ label: 'M⃗', qty: 'T', vec: tau }, { label: 'U', qty: 'U', val: U }],
         };
       },
     },
     energy: {
-      label: 'Electrostatic energy of the system of charges', short: 'Energy',
+      label: 'Energía electrostática del sistema de cargas', short: 'Energía',
       fields: [],
       defaults: () => ({}),
       run(an, ctx) {
@@ -1759,25 +1759,25 @@ const Physics = (() => {
         const others = ctx.sources.length - pts.length;
         return {
           res: `U = ${F.poly(U, 'U')}`,
-          steps: `<p>U = Σ<sub>i&lt;j</sub> ${F.frac('q<sub>i</sub>q<sub>j</sub>', `4π${eps}r<sub>ij</sub>`)} (once per pair).</p><ol class="steps">${rows.join('')}</ol>${others ? `<div class="warn">Only point charges are counted (${others} source(s) of another type ignored).</div>` : ''}`,
+          steps: `<p>U = Σ<sub>i&lt;j</sub> ${F.frac('q<sub>i</sub>q<sub>j</sub>', `4π${eps}r<sub>ij</sub>`)} (una vez cada pareja).</p><ol class="steps">${rows.join('')}</ol>${others ? `<div class="warn">Solo se cuentan las cargas puntuales (${others} fuente(s) de otro tipo ignoradas).</div>` : ''}`,
           marks: [],
           answers: [{ label: 'U', qty: 'U', val: U }],
         };
       },
     },
     findDipole: {
-      label: 'Find the dipole moment from the torque and/or the energy', short: 'Find p',
+      label: 'Hallar el momento dipolar a partir del par y/o la energía', short: 'Hallar p',
       fields: [
-        { k: 'P', t: 'vec3', label: 'Position' }, { k: 'sym', t: 'sym', label: 'Symbol of p' },
-        { k: 'tau', t: 'vec3opt', label: 'Given torque M (coefficients)' },
+        { k: 'P', t: 'vec3', label: 'Posición' }, { k: 'sym', t: 'sym', label: 'Símbolo de p' },
+        { k: 'tau', t: 'vec3opt', label: 'Par M dado (coeficientes)' },
         { k: 'U', t: 'expr', label: 'U dada (mismo convenio, opcional)', optional: true },
-        { k: 'plane', t: 'select', label: 'Constraint', options: [['none', 'ninguna'], ['z', 'en el plano XY (p_z = 0)'], ['y', 'en el plano XZ (p_y = 0)'], ['x', 'en el plano YZ (p_x = 0)']] },
+        { k: 'plane', t: 'select', label: 'Restricción', options: [['none', 'ninguna'], ['z', 'en el plano XY (p_z = 0)'], ['y', 'en el plano XZ (p_y = 0)'], ['x', 'en el plano YZ (p_x = 0)']] },
       ],
       defaults: () => ({ P: ['1', '0', '0'], sym: 'b', tau: ['', '', ''], U: '', plane: 'z' }),
       run(an, ctx) {
         const X = an.P.map(ctx.P), F0 = field(ctx, X);
         const keys = VP.keys(F0.E);
-        if (keys.length !== 1) return { res: `<div class="warn">This calculation needs the field at P to depend on a single symbol (now it depends on ${keys.length}).</div>` };
+        if (keys.length !== 1) return { res: `<div class="warn">Este cálculo necesita que el campo en P dependa de un solo símbolo (ahora depende de ${keys.length}).</div>` };
         const e = F0.E.map((p) => p.coef(keys[0]).value());
         const rows = [], rhs = [];
         const has = (v) => String(v ?? '').trim() !== '';
@@ -1788,35 +1788,35 @@ const Physics = (() => {
         }
         if (has(an.U)) { rows.push([-e[0], -e[1], -e[2]]); rhs.push(ctx.P(an.U)); }
         if (an.plane !== 'none') { const r = [0, 0, 0]; r[AXI[an.plane]] = 1; rows.push(r); rhs.push(0); }
-        if (!rows.length) return { res: `<div class="warn">Enter the torque <span class="vv">M</span> and/or the energy U.</div>` };
+        if (!rows.length) return { res: `<div class="warn">Introduce el par <span class="vv">M</span> y/o la energía U.</div>` };
         // mínimos cuadrados: (AᵀA) p = Aᵀ b
         const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], v = [0, 0, 0];
         rows.forEach((r, k) => { for (let i = 0; i < 3; i++) { v[i] += r[i] * rhs[k]; for (let j = 0; j < 3; j++) M[i][j] += r[i] * r[j]; } });
         const p = solve3(M, v);
-        if (!p) return { res: `<div class="warn">Data missing: with what has been entered <span class="vv">p</span> is not determined. Add U or a constraint.</div>` };
+        if (!p) return { res: `<div class="warn">Faltan datos: con lo introducido <span class="vv">p</span> no queda determinado. Añade U o una restricción.</div>` };
         const res = rows.reduce((s, r, k) => s + (r[0] * p[0] + r[1] * p[1] + r[2] * p[2] - rhs[k]) ** 2, 0);
         const pS = Poly.sym(an.sym, 1), pv = p.map((x) => pS.scale(x));
         const Eu = V3.unit(VP.value(F0.E));
         const pm = V3.norm(p);
         return {
-          res: `<div><span class="vv">p</span> = ${F.vec(pv, 'p', { unitForm: true })}</div><div class="sub">|<span class="vv">p</span>| = ${F.num(pm)}${F.sym(an.sym)}</div>${res > 1e-12 ? '<div class="warn">The data are not entirely compatible; the best approximation is shown.</div>' : ''}`,
-          steps: fieldSteps(ctx, X, F0) + `<p>Unknown <span class="vv">p</span> = (p<sub>x</sub>, p<sub>y</sub>, p<sub>z</sub>). Equations: <span class="vv">M</span> = <span class="vv">p</span> × ${vecE()} (3 equations), U = −<span class="vv">p</span>·${vecE()} and the chosen constraint. Solving the linear system:</p><div class="st-r"><span class="vv">p</span> = ${F.vec(pv, 'p')}</div>`,
+          res: `<div><span class="vv">p</span> = ${F.vec(pv, 'p', { unitForm: true })}</div><div class="sub">|<span class="vv">p</span>| = ${F.num(pm)}${F.sym(an.sym)}</div>${res > 1e-12 ? '<div class="warn">Los datos no son del todo compatibles; se muestra la mejor aproximación.</div>' : ''}`,
+          steps: fieldSteps(ctx, X, F0) + `<p>Incógnita <span class="vv">p</span> = (p<sub>x</sub>, p<sub>y</sub>, p<sub>z</sub>). Ecuaciones: <span class="vv">M</span> = <span class="vv">p</span> × ${vecE()} (3 ecuaciones), U = −<span class="vv">p</span>·${vecE()} y la restricción elegida. Resolviendo el sistema lineal:</p><div class="st-r"><span class="vv">p</span> = ${F.vec(pv, 'p')}</div>`,
           marks: [{ key: 'P', at: X, label: 'p', vec: VP.value(F0.E), dip: p }],
           answers: [{ label: 'p⃗', qty: 'p', vec: pv }],
           action: {
-            label: 'Add this dipole as a source, already in stable equilibrium',
+            label: 'Añadir este dipolo como fuente, ya en equilibrio estable',
             make: () => ({ type: 'dipole', name: 'p', pos: an.P.slice(), p: Eu.map((x) => trimNum(x * pm)), s: { c: '1', sym: an.sym } }),
           },
         };
       },
     },
     flux: {
-      label: 'Flux of E through a closed surface (Gauss)', short: 'Flux (Gauss)',
+      label: 'Flujo de E por una superficie cerrada (Gauss)', short: 'Flujo (Gauss)',
       fields: [
-        { k: 'shape', t: 'select', label: 'Surface', structural: true, options: [['sphere', 'esfera'], ['cyl', 'cilindro']] },
-        { k: 'C', t: 'vec3', label: 'Centre' }, { k: 'R', t: 'expr', label: 'Radius' },
-        { k: 'axis', t: 'select', label: 'Axis', options: [['z', 'eje Z'], ['y', 'eje Y'], ['x', 'eje X']], show: (a) => a.shape === 'cyl' },
-        { k: 'h', t: 'expr', label: 'Height', show: (a) => a.shape === 'cyl' },
+        { k: 'shape', t: 'select', label: 'Superficie', structural: true, options: [['sphere', 'esfera'], ['cyl', 'cilindro']] },
+        { k: 'C', t: 'vec3', label: 'Centro' }, { k: 'R', t: 'expr', label: 'Radio' },
+        { k: 'axis', t: 'select', label: 'Eje', options: [['z', 'eje Z'], ['y', 'eje Y'], ['x', 'eje X']], show: (a) => a.shape === 'cyl' },
+        { k: 'h', t: 'expr', label: 'Altura', show: (a) => a.shape === 'cyl' },
       ],
       defaults: () => ({ shape: 'sphere', C: ['0', '0', '0'], R: '2', axis: 'z', h: '2' }),
       run(an, ctx) {
@@ -1826,15 +1826,15 @@ const Physics = (() => {
         for (const s of ctx.sources) {
           if (!s.g || !s.S) continue;
           let q = qencExact(s, surf), how = 'exacto';
-          if (q === null) { q = fluxNum(s.def, s.g, surf); how = 'numerical integration of E·dA'; }
+          if (q === null) { q = fluxNum(s.def, s.g, surf); how = 'integración numérica de E·dA'; }
           const Qi = s.S.scale(q);
           Q = Q.add(Qi);
-          rows.push(`<li><div class="st-h">${headHTML(s)}</div><div>Enclosed charge (${how}): ${F.poly(Qi, 'q')}</div></li>`);
+          rows.push(`<li><div class="st-h">${headHTML(s)}</div><div>Carga encerrada (${how}): ${F.poly(Qi, 'q')}</div></li>`);
         }
         const Phi = Q.clean();
         return {
           res: `<div>Φ = ∮${vecE()}·d<span class="vv">A</span> = ${F.frac('Q<sub>enc</sub>', eps)} = ${F.poly(Phi, 'Phi')}</div><div class="sub">Q<sub>enc</sub> = ${F.poly(Phi, 'q')}</div>`,
-          steps: `<p>Gauss's law: the flux through a closed surface only depends on the enclosed charge. Surface: ${an.shape === 'sphere' ? `sphere of radius ${F.num(surf.R)}` : `cylinder of radius ${F.num(surf.R)} and height ${F.num(surf.h)}, axis ${an.axis.toUpperCase()}`} centred at ${F.pt(surf.C)}.</p><ol class="steps">${rows.join('')}</ol><div class="st-r">Φ = ${F.poly(Phi, 'Phi')}</div>`,
+          steps: `<p>Ley de Gauss: el flujo por una superficie cerrada solo depende de la carga encerrada. Superficie: ${an.shape === 'sphere' ? `esfera de radio ${F.num(surf.R)}` : `cilindro de radio ${F.num(surf.R)} y altura ${F.num(surf.h)}, eje ${an.axis.toUpperCase()}`} centrada en ${F.pt(surf.C)}.</p><ol class="steps">${rows.join('')}</ol><div class="st-r">Φ = ${F.poly(Phi, 'Phi')}</div>`,
           marks: [{ key: 'C', at: surf.C, label: 'C' }],
           surf,
           answers: [{ label: 'Φ', qty: 'Phi', val: Phi }],
@@ -1842,11 +1842,11 @@ const Physics = (() => {
       },
     },
     profile: {
-      label: 'Profile along a line: E and V as a function of a variable', short: 'E(z), V(z)',
+      label: 'Perfil a lo largo de una recta: E y V en función de una variable', short: 'E(z), V(z)',
       fields: [
-        { k: 'P0', t: 'vec3', label: 'Point of the line' }, { k: 'd', t: 'vec3', label: 'Direction' },
-        { k: 'var', t: 'sym', label: 'Variable' }, { k: 't0', t: 'expr', label: 'From' }, { k: 't1', t: 'expr', label: 'To' },
-        { k: 'at', t: 'expr', label: 'Exact value at', optional: true }, UNK,
+        { k: 'P0', t: 'vec3', label: 'Punto de la recta' }, { k: 'd', t: 'vec3', label: 'Dirección' },
+        { k: 'var', t: 'sym', label: 'Variable' }, { k: 't0', t: 'expr', label: 'Desde' }, { k: 't1', t: 'expr', label: 'Hasta' },
+        { k: 'at', t: 'expr', label: 'Valor exacto en', optional: true }, UNK,
       ],
       defaults: () => ({ P0: ['0', '0', '0'], d: ['0', '0', '1'], var: 'z', t0: '-3', t1: '3', at: '' }),
       run(an, ctx) {
@@ -1871,12 +1871,12 @@ const Physics = (() => {
         let exact = '';
         if (String(an.at ?? '').trim() !== '') {
           const tv = ctx.P(an.at), X = at(tv), F0 = field(ctx, X), pot = potential(ctx, X);
-          exact = `<div class="sub">At ${F.sym(vname)} = ${F.num(tv)}: ${vecE()} = ${F.vec(F0.E, 'E')}${pot.absolute ? `, &nbsp;V = ${F.poly(pot.V, 'V')}` : ''}</div>`;
+          exact = `<div class="sub">En ${F.sym(vname)} = ${F.num(tv)}: ${vecE()} = ${F.vec(F0.E, 'E')}${pot.absolute ? `, &nbsp;V = ${F.poly(pot.V, 'V')}` : ''}</div>`;
         }
-        const yl = si ? 'N/C y V' : '×(symbol)/(πε₀)';
+        const yl = si ? 'N/C y V' : '×(símbolo)/(πε₀)';
         return {
-          res: `${formula}${exact}<canvas class="chart" aria-label="Graph of E and V"></canvas><div class="chart-l"></div>`,
-          steps: `<p>Points of the line: P(${F.sym(vname)}) = ${F.pt(P0)} + ${F.sym(vname)}·${F.vecNum(d)}. The graph is numerical taking all the symbols = 1 ${si ? '' : '(vertical axis in units of symbol/(πε₀aⁿ))'}${absV ? '' : '; V is measured relative to the first point because there are infinite wires or planes'}.</p>`,
+          res: `${formula}${exact}<canvas class="chart" aria-label="Gráfica de E y V"></canvas><div class="chart-l"></div>`,
+          steps: `<p>Puntos de la recta: P(${F.sym(vname)}) = ${F.pt(P0)} + ${F.sym(vname)}·${F.vecNum(d)}. La gráfica es numérica tomando todos los símbolos = 1 ${si ? '' : '(eje vertical en unidades de símbolo/(πε₀aⁿ))'}${absV ? '' : '; V se mide respecto al primer punto porque hay hilos o planos infinitos'}.</p>`,
           marks: [{ key: 'P0', at: P0, label: 'P₀' }],
           seg: [at(t0), at(t1)],
           chart: { xs, xlabel: vname, ylabel: yl, series: [
@@ -1938,7 +1938,7 @@ const Presets = (() => {
 
   const list = [
     {
-      key: 'p1', statement: "Four particles with the same charge q are at the vertices of a square of side 2a in the XY plane, at (±a, ±a, 0). Determine: 1) the electrostatic energy of the system; 2) the electric field at any point of the Z axis; 3) the torque on a dipole p = b(u_x + u_y + u_z), which can only rotate, placed at (0, 0, a).", title: '1 · Square of four charges',
+      key: 'p1', statement: "Cuatro partículas con la misma carga q están en los vértices de un cuadrado de lado 2a en el plano XY, en (±a, ±a, 0). Determinar: 1) la energía electrostática del sistema; 2) el campo eléctrico en cualquier punto del eje Z; 3) el momento de fuerzas sobre un dipolo p = b(u_x + u_y + u_z), que solo puede rotar, colocado en (0, 0, a).", title: '1 · Cuadrado de cuatro cargas',
       make: () => scen({
         view: { plane: 'xz', cut: '0' },
         sources: [S('point', 'q1', { pos: ['1', '1', '0'] }, '1', 'q'), S('point', 'q2', { pos: ['-1', '1', '0'] }, '1', 'q'), S('point', 'q3', { pos: ['-1', '-1', '0'] }, '1', 'q'), S('point', 'q4', { pos: ['1', '-1', '0'] }, '1', 'q')],
@@ -1946,14 +1946,14 @@ const Presets = (() => {
       }),
     },
     {
-      key: 'p2', statement: "Three point charges q1 = 2q, q2 = −q and q3 = q are at the vertices of a right triangle: q1 at the origin, q2 at (3a, 0) and q3 at (0, 4a). Obtain: 1) the electrostatic energy of the system; 2) the potential energy of a dipole p = p0(3u_x + 4u_y) placed at (3a, 4a).", title: '2 · Right triangle of charges',
+      key: 'p2', statement: "Tres cargas puntuales q1 = 2q, q2 = −q y q3 = q están en los vértices de un triángulo rectángulo: q1 en el origen, q2 en (3a, 0) y q3 en (0, 4a). Obtener: 1) la energía electrostática del sistema; 2) la energía potencial de un dipolo p = p0(3u_x + 4u_y) situado en (3a, 4a).", title: '2 · Triángulo rectángulo de cargas',
       make: () => scen({
         sources: [S('point', 'q1', { pos: ['0', '0', '0'] }, '2', 'q'), S('point', 'q2', { pos: ['3', '0', '0'] }, '-1', 'q'), S('point', 'q3', { pos: ['0', '4', '0'] }, '1', 'q')],
         analyses: [A('energy', {}), A('dipole', { P: ['3', '4', '0'], p: ['3', '4', '0'], sym: 'p0', rot: ['', '', ''] })],
       }),
     },
     {
-      key: 'p3', statement: "A charge q1 = −2q0 is at (0, 2a) and a second, unknown charge q2 at (3a, 0). A dipole p = p0(1/2 u_x + √3/2 u_y), which can only rotate and is at the origin, is in equilibrium. Determine: 1) the value of q2; 2) whether the equilibrium is stable or unstable; 3) the work of an external agent to place the dipole parallel to +u_y.", title: '3 · Dipole in equilibrium at 60°',
+      key: 'p3', statement: "Una carga q1 = −2q0 está en (0, 2a) y una segunda carga q2, desconocida, en (3a, 0). Un dipolo p = p0(1/2 u_x + √3/2 u_y), que solo puede rotar y está en el origen, se encuentra en equilibrio. Determinar: 1) el valor de q2; 2) si el equilibrio es estable o inestable; 3) el trabajo de un agente externo para colocar el dipolo paralelo a +u_y.", title: '3 · Dipolo en equilibrio a 60°',
       make: () => {
         const q2 = S('point', 'q2', { pos: ['3', '0', '0'] }, '1', 'q0');
         return scen({
@@ -1965,7 +1965,7 @@ const Presets = (() => {
       },
     },
     {
-      key: 'p4', statement: "A uniformly charged plane coincides with the XZ plane. Two infinite wires parallel to the Z axis cut the XY plane at (3a, 4a), with λ1 = 2λ, and at (−3a, 4a), with λ2 = −λ. Obtain the charge density of the plane knowing that a dipole at (0, a, 0) would be in equilibrium oriented along u_x, and the electric field at that point.", title: '4 · XZ plane and two wires',
+      key: 'p4', statement: "Un plano uniformemente cargado coincide con el plano XZ. Dos hilos indefinidos paralelos al eje Z cortan al plano XY en (3a, 4a), con λ1 = 2λ, y en (−3a, 4a), con λ2 = −λ. Obtener la densidad de carga del plano sabiendo que un dipolo situado en (0, a, 0) estaría en equilibrio orientado según u_x, y el campo eléctrico en ese punto.", title: '4 · Plano XZ y dos hilos',
       make: () => {
         const pl = S('plane', 'σ', { axis: 'y', at: '0' }, '1', 'sigma');
         return scen({
@@ -1976,7 +1976,7 @@ const Presets = (() => {
       },
     },
     {
-      key: 'p5', statement: "An infinite cylinder of radius 2a, uniformly charged and coaxial with the Z axis, and a plane charged with density σ at y = −5a. If a point charge were placed at (4a, 3a, 0), the force would be parallel to the X axis. Determine: 1) the volume charge density of the cylinder; 2) V_B − V_A between A(0, a, 0) and B(0, 3a, 0).", title: '5 · Thick cylinder and plane',
+      key: 'p5', statement: "Un cilindro indefinido de radio 2a, uniformemente cargado y coaxial con el eje Z, y un plano cargado con densidad σ en y = −5a. Si en (4a, 3a, 0) se situara una carga puntual, la fuerza sería paralela al eje X. Determinar: 1) la densidad volumétrica de carga del cilindro; 2) V_B − V_A entre A(0, a, 0) y B(0, 3a, 0).", title: '5 · Cilindro grueso y plano',
       make: () => {
         const cyl = S('line', 'ρ', { pos: ['0', '0', '0'], dir: 'z', mode: 'rho', R: '2' }, '1', 'rho');
         return scen({
@@ -1987,7 +1987,7 @@ const Presets = (() => {
       },
     },
     {
-      key: 'p6', statement: "A point charge q is at the origin and a uniformly charged sphere of radius a has its centre at (2a, 0, 0). If the potential at (3a, 0, 0) is q/(3πε0a), determine the charge density of the sphere and the potential energy of a dipole p = p(u_x + u_y) placed at (2a, 2a, 0).", title: '6 · Displaced sphere and point charge',
+      key: 'p6', statement: "Una carga puntual q está en el origen y una esfera de radio a, uniformemente cargada, tiene su centro en (2a, 0, 0). Si el potencial en (3a, 0, 0) es q/(3πε0a), determinar la densidad de carga de la esfera y la energía potencial de un dipolo p = p(u_x + u_y) situado en (2a, 2a, 0).", title: '6 · Esfera desplazada y carga puntual',
       make: () => {
         const sph = S('sphere', 'ρ', { pos: ['2', '0', '0'], R1: '0', R2: '1' }, '1', 'rho');
         return scen({
@@ -1998,7 +1998,7 @@ const Presets = (() => {
       },
     },
     {
-      key: 'p7', statement: "An infinite wire with density λ, parallel to the X axis, passes through (0, 6a, 0). Determine the charge that must be placed at (0, −3a, 0) so that a dipole p = p u_x, placed at (4a, 0, 0) and able only to rotate, stays in equilibrium. Justify whether the equilibrium is stable or unstable and obtain its potential energy.", title: '7 · Wire parallel to X and unknown charge',
+      key: 'p7', statement: "Un hilo indefinido con densidad λ, paralelo al eje X, pasa por (0, 6a, 0). Determinar la carga que debe situarse en (0, −3a, 0) para que un dipolo p = p u_x, situado en (4a, 0, 0) y que solo puede rotar, permanezca en equilibrio. Justificar si el equilibrio es estable o inestable y obtener su energía potencial.", title: '7 · Hilo paralelo a X y carga desconocida',
       make: () => {
         const Q = S('point', 'Q', { pos: ['0', '-3', '0'] }, '1', 'q');
         return scen({
@@ -2010,7 +2010,7 @@ const Presets = (() => {
       },
     },
     {
-      key: 'p8', statement: "An infinite, uniformly charged sheet of width 2b occupies the region −b < y < b. An infinite wire with density λ, parallel to the Z axis, passes through (0, 4b, 0). Knowing that the electric field is zero on the line x = 0, y = 2b, obtain the density of the sheet and V_B − V_A between A(0, 0, 0) and B(0, 3b, 0).", title: '8 · Thick sheet and zero field',
+      key: 'p8', statement: "Una lámina indefinida de anchura 2b, uniformemente cargada, ocupa la región −b < y < b. Un hilo indefinido con densidad λ, paralelo al eje Z, pasa por (0, 4b, 0). Sabiendo que el campo eléctrico es nulo en la recta x = 0, y = 2b, obtener la densidad de la lámina y V_B − V_A entre A(0, 0, 0) y B(0, 3b, 0).", title: '8 · Lámina gruesa y campo nulo',
       make: () => {
         const sl = S('slab', 'ρ', { axis: 'y', at: '-1', w: '2' }, '1', 'rho');
         return scen({
@@ -2022,7 +2022,7 @@ const Presets = (() => {
       },
     },
     {
-      key: 'p9', statement: "Two infinite planes, y = 0 with density 2σ and y = 2b with density −σ, and an infinite wire with density λ, parallel to the X axis, passing through (0, b, 0). Obtain: 1) the electric field at any point of the XY plane; 2) the relation between σ and λ for V_B − V_A to be zero, with A(0, b/2, 0) and B(0, 3b, 0).", title: '9 · Two different planes and a wire', note: 'Part 1: the profile along Y uses λ as a symbol (it does not depend on part 2); in the XY plane the field only depends on y.',
+      key: 'p9', statement: "Dos planos indefinidos, y = 0 con densidad 2σ e y = 2b con densidad −σ, y un hilo indefinido con densidad λ, paralelo al eje X, que pasa por (0, b, 0). Obtener: 1) el campo eléctrico en cualquier punto del plano XY; 2) la relación entre σ y λ para que V_B − V_A sea nula, con A(0, b/2, 0) y B(0, 3b, 0).", title: '9 · Dos planos distintos y un hilo', note: 'Apartado 1: el perfil a lo largo de Y usa λ como símbolo (no depende del apartado 2); en el plano XY el campo solo depende de y.',
       make: () => {
         const ln = S('line', 'λ', { pos: ['0', '1', '0'], dir: 'x', mode: 'lambda', R: '1' }, '1', 'lambda');
         return scen({
@@ -2034,7 +2034,7 @@ const Presets = (() => {
       },
     },
     {
-      key: 'p10', statement: "A point charge Q is at the origin, the centre of a spherical shell of radii R and 2R charged with density ρ = 3Q/(28πR³). Obtain the work done against the field to move a charge q from (R/2, 0, 0) to (3R, 0, 0).", title: '10 · Charge inside a spherical shell',
+      key: 'p10', statement: "Una carga puntual Q está en el origen, centro de una corona esférica de radios R y 2R cargada con densidad ρ = 3Q/(28πR³). Obtener el trabajo realizado en contra del campo para desplazar una carga q desde (R/2, 0, 0) hasta (3R, 0, 0).", title: '10 · Carga dentro de una corona esférica',
       make: () => scen({
         unit: 'R', order: ['q', 'Q'],
         sources: [S('point', 'Q', { pos: ['0', '0', '0'] }, '1', 'Q'), S('sphere', 'ρ', { pos: ['0', '0', '0'], R1: '1', R2: '2' }, '3/(28*pi)', 'Q')],
@@ -2042,8 +2042,8 @@ const Presets = (() => {
       }),
     },
     {
-      key: 'p11', statement: "An infinite wire with density λ lies on the X axis. At (a, 2a, 0) a dipole contained in the XY plane, able only to rotate, is placed; initially its potential energy is −bλ/(πaε0) and a torque 3bλ/(4πaε0) u_z acts on it. 1) Determine the initial dipole moment. With the dipole now in stable equilibrium: 2) the field at A(a, 4a, 0); 3) the potential difference between A and B(a, 6a, 0).", title: '11 · Wire on the X axis and dipole',
-      note: 'The source dipole is already in its stable equilibrium position (p = 5b, in the +Y direction). Delete it to see only part 1.',
+      key: 'p11', statement: "Un hilo indefinido con densidad λ está sobre el eje X. En (a, 2a, 0) se coloca un dipolo contenido en el plano XY que solo puede rotar; inicialmente su energía potencial es −bλ/(πaε0) y sobre él actúa un momento 3bλ/(4πaε0) u_z. 1) Determinar el momento dipolar inicial. Con el dipolo ya en equilibrio estable: 2) el campo en A(a, 4a, 0); 3) la diferencia de potencial entre A y B(a, 6a, 0).", title: '11 · Hilo en el eje X y dipolo',
+      note: 'El dipolo fuente ya está en su posición de equilibrio estable (p = 5b, en la dirección +Y). Bórralo para ver solo el apartado 1.',
       make: () => scen({
         sources: [S('line', 'λ', { pos: ['0', '0', '0'], dir: 'x', mode: 'lambda', R: '1' }, '1', 'lambda'), S('dipole', 'p', { pos: ['1', '2', '0'], p: ['0', '5', '0'] }, '1', 'b')],
         analyses: [
@@ -2053,21 +2053,21 @@ const Presets = (() => {
       }),
     },
     {
-      key: 'p12', statement: "A rod of length 4a with density λ lies in the XY plane, on the line y = 3a, from x = 0 to x = 4a. 1) Electric field at the origin. 2) A dipole contained in the YZ plane is placed at the origin: obtain p if the torque is p0λ/(30πε0a)(2u_x − u_y + 3u_z).", title: '12 · Finite rod and dipole in YZ',
+      key: 'p12', statement: "Una varilla de longitud 4a con densidad λ está en el plano XY, sobre la recta y = 3a, de x = 0 a x = 4a. 1) Campo eléctrico en el origen. 2) En el origen se coloca un dipolo contenido en el plano YZ: obtener p si el momento de fuerzas es p0λ/(30πε0a)(2u_x − u_y + 3u_z).", title: '12 · Varilla finita y dipolo en YZ',
       make: () => scen({
         sources: [S('rod', 'λ', { A: ['0', '3', '0'], B: ['4', '3', '0'] }, '1', 'lambda')],
         analyses: [A('E', { P: ['0', '0', '0'] }), A('findDipole', { P: ['0', '0', '0'], sym: 'p0', tau: ['1/(15*pi)', '-1/(30*pi)', '1/(10*pi)'], U: '', plane: 'x' })],
       }),
     },
     {
-      key: 'p13', statement: "An infinite wire with density λ coincides with the Z axis and is surrounded by a coaxial cylindrical tube of radius 2a with surface density σ = −λ/(4πa). Obtain: 1) the electric field at (a, 0, 0); 2) the field at (3a, 0, 0); 3) the potential difference V(a, 0, 0) − V(2a, 0, 0).", title: '13 · Wire inside a charged tube',
+      key: 'p13', statement: "Un hilo indefinido con densidad λ coincide con el eje Z y está rodeado por un tubo cilíndrico coaxial de radio 2a con densidad superficial σ = −λ/(4πa). Obtener: 1) el campo eléctrico en (a, 0, 0); 2) el campo en (3a, 0, 0); 3) la diferencia de potencial V(a, 0, 0) − V(2a, 0, 0).", title: '13 · Hilo dentro de un tubo cargado',
       make: () => scen({
         sources: [S('line', 'λ', { pos: ['0', '0', '0'], dir: 'z', mode: 'lambda', R: '1' }, '1', 'lambda'), S('line', 'σ', { pos: ['0', '0', '0'], dir: 'z', mode: 'sigma', R: '2' }, '-1/(4*pi)', 'lambda')],
         analyses: [A('E', { P: ['1', '0', '0'] }), A('E', { P: ['3', '0', '0'] }), A('dV', { A: ['2', '0', '0'], B: ['1', '0', '0'] })],
       }),
     },
     {
-      key: 'p14', statement: "A sphere of radius a centred at the origin has a charge density that grows with the distance to the centre, ρ = ρ0 r/a. Obtain: 1) the electric field at (a/2, 0, 0); 2) the field at (2a, 0, 0); 3) the potential at the centre.", title: '14 · Sphere with ρ = ρ0 r/a',
+      key: 'p14', statement: "Una esfera de radio a centrada en el origen tiene una densidad de carga que crece con la distancia al centro, ρ = ρ0 r/a. Obtener: 1) el campo eléctrico en (a/2, 0, 0); 2) el campo en (2a, 0, 0); 3) el potencial en el centro.", title: '14 · Esfera con ρ = ρ0 r/a',
       make: () => scen({
         sources: [S('sphere', 'ρ', { pos: ['0', '0', '0'], R1: '0', R2: '1', perfil: 'lineal' }, '1', 'rho0')],
         kinds: { rho0: 'rho' },
@@ -2075,7 +2075,7 @@ const Presets = (() => {
       }),
     },
     {
-      key: 'p15', statement: "An infinite cylinder of radius 2a, coaxial with the Z axis, has a charge density ρ = ρ0(1 − r/(2a)), maximum on the axis and zero at the surface. Obtain the electric field at (a, 0, 0) and at (0, 4a, 0).", title: '15 · Cylinder with ρ = ρ0(1 − r/R)',
+      key: 'p15', statement: "Un cilindro indefinido de radio 2a, coaxial con el eje Z, tiene una densidad de carga ρ = ρ0(1 − r/(2a)), máxima en el eje y nula en la superficie. Obtener el campo eléctrico en (a, 0, 0) y en (0, 4a, 0).", title: '15 · Cilindro con ρ = ρ0(1 − r/R)',
       make: () => scen({
         sources: [S('line', 'ρ', { pos: ['0', '0', '0'], dir: 'z', mode: 'rho', R: '2', R1: '', perfil: 'resta' }, '1', 'rho0')],
         kinds: { rho0: 'rho' },
@@ -2083,21 +2083,21 @@ const Presets = (() => {
       }),
     },
     {
-      key: 'p16', statement: "A semicircle of radius a, with linear density λ, lies in the XY plane, centred at the origin and in the region y > 0. Obtain: 1) the electric field at the centre; 2) the potential at the centre; 3) the field at (0, 0, a).", title: '16 · Charged semicircle',
+      key: 'p16', statement: "Una semicircunferencia de radio a, con densidad lineal λ, está en el plano XY, centrada en el origen y en la región y > 0. Obtener: 1) el campo eléctrico en el centro; 2) el potencial en el centro; 3) el campo en (0, 0, a).", title: '16 · Semicircunferencia cargada',
       make: () => scen({
         sources: [S('arc', 'λ', { pos: ['0', '0', '0'], axis: 'z', R: '1', t1: '0', t2: '180' }, '1', 'lambda')],
         analyses: [A('E', { P: ['0', '0', '0'] }), A('V', { P: ['0', '0', '0'] }), A('E', { P: ['0', '0', '1'] })],
       }),
     },
     {
-      key: 'p17', statement: "A point charge q is at the centre of a conducting spherical shell of radii a and 2a, with net charge 2q. Obtain: 1) the electric field at (a/2, 0, 0), at (3a/2, 0, 0) and at (3a, 0, 0); 2) the potential of the shell.", title: '17 · Charge inside a conducting shell',
+      key: 'p17', statement: "Una carga puntual q está en el centro de una corteza esférica conductora de radios a y 2a, con carga neta 2q. Obtener: 1) el campo eléctrico en (a/2, 0, 0), en (3a/2, 0, 0) y en (3a, 0, 0); 2) el potencial de la corteza.", title: '17 · Carga dentro de una corteza conductora',
       make: () => scen({
         sources: [S('point', 'q', { pos: ['0', '0', '0'] }, '1', 'q'), S('hollow', 'Q', { pos: ['0', '0', '0'], R1: '1', R2: '2' }, '2', 'q')],
         analyses: [A('E', { P: ['1/2', '0', '0'] }), A('E', { P: ['3/2', '0', '0'] }), A('E', { P: ['3', '0', '0'] }), A('V', { P: ['3/2', '0', '0'] })],
       }),
     },
     {
-      key: 'p18', statement: "A rod of length 2a on the X axis, from x = a to x = 3a, has a density that grows linearly from 0, λ = λ0 (x − a)/(2a). Obtain the electric field and the potential at the origin.", title: '18 · Rod with linear density',
+      key: 'p18', statement: "Una varilla de longitud 2a sobre el eje X, de x = a a x = 3a, tiene una densidad que crece linealmente desde 0, λ = λ0 (x − a)/(2a). Obtener el campo eléctrico y el potencial en el origen.", title: '18 · Varilla con densidad lineal',
       make: () => scen({
         sources: [S('rod', 'λ', { A: ['1', '0', '0'], B: ['3', '0', '0'], perfil: 'lineal' }, '1', 'lambda0')],
         kinds: { lambda0: 'lambda' },
@@ -2105,7 +2105,7 @@ const Presets = (() => {
       }),
     },
   ];
-  return { section: 'Example exercises', list, newId: id };
+  return { section: 'Ejercicios de ejemplo', list, newId: id };
 })();
 
 
@@ -2150,7 +2150,7 @@ const Canvas = (() => {
     cv.addEventListener('pointerleave', () => { hover = null; if (!drag) redraw(); });
     // con teclado: Intro elige el siguiente punto movible, flechas lo mueven, Esc lo suelta (ver «teclado» más abajo)
     cv.tabIndex = 0; cv.setAttribute('role', 'application'); cv.setAttribute('aria-describedby', 'cv-estado');
-    cv.setAttribute('aria-label', 'Field canvas. Enter picks the next movable point, the arrows move it (with Shift, fine step) and Esc releases it. With no point selected, the arrows pan the view, plus and minus zoom in and out, and 0 fits the view.');
+    cv.setAttribute('aria-label', 'Lienzo del campo. Intro elige el siguiente punto movible, las flechas lo mueven (con Mayús, paso fino) y Esc lo suelta. Sin punto elegido, las flechas desplazan la vista, más y menos acercan o alejan, y 0 encuadra.');
     cv.addEventListener('keydown', teclado);
     cv.addEventListener('blur', () => { if (foco) { foco = null; redraw(); } });
     cv.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom(e.deltaY < 0 ? 1.15 : 0.87); }, { passive: false });
@@ -2459,7 +2459,7 @@ const Canvas = (() => {
     g.textAlign = 'left'; g.fillText(fm(legend.lo) + u, x, y + 12);
     g.textAlign = 'right'; g.fillText(fm(legend.hi) + u, x + w, y + 12);
     g.textAlign = 'left'; g.textBaseline = 'bottom';
-    g.fillText(legend.q === 'V' ? (legend.absV ? 'V' : 'V − V_medio') + (legend.si ? '' : ' ·πε₀a/symb.') : '|E|' + (legend.si ? '' : ' ·πε₀a²/symb.') + ' (log)', x, y - 3);
+    g.fillText(legend.q === 'V' ? (legend.absV ? 'V' : 'V − V_medio') + (legend.si ? '' : ' ·πε₀a/símb.') : '|E|' + (legend.si ? '' : ' ·πε₀a²/símb.') + ' (log)', x, y - 3);
   }
 
   function colorOf(s, C) { return !s.S ? C.axis : s.Snum >= 0 ? C.pos : C.neg; }
@@ -2750,7 +2750,7 @@ const Canvas = (() => {
       g.font = '600 12px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = C.mark; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(m.label || m.key || '', p[0] + 7, p[1] + 3);
     }
     g.font = '11px "IBM Plex Sans", system-ui, sans-serif'; g.fillStyle = C.axis; g.textAlign = 'left'; g.textBaseline = 'bottom';
-    g.fillText('Drag to rotate · Ctrl + wheel or +/− to zoom', 10, H - 8);
+    g.fillText('Arrastra para girar · Ctrl + rueda o +/− para acercar', 10, H - 8);
   }
   function drawLines3D(ctx, C, L) {
     const lim = L * 1.2;
@@ -2887,7 +2887,7 @@ const Canvas = (() => {
     place = spec ? { ...spec, pts: [] } : null;
     cv.classList.toggle('placing', !!place);
     redraw();
-    if (place) decir(`${place.hint || 'Place'}. Con teclado: flechas para mover la vista e Intro para colocarlo en el centro del lienzo.`);
+    if (place) decir(`${place.hint || 'Colocar'}. Con teclado: flechas para mover la vista e Intro para colocarlo en el centro del lienzo.`);
   }
   function down(e) {
     const p = pos(e);
@@ -2945,17 +2945,17 @@ const Canvas = (() => {
   // lo que pasa se dice en la región #cv-estado (aria-live) para quien usa lector de pantalla.
   const clave = (an) => JSON.stringify(an.path);
   const decir = (t) => { const e = el('cv-estado'); if (e) e.textContent = t; };
-  const coma = (x) => String(+x.toFixed(2)).replace('.', '.').replace('-', '−');
+  const coma = (x) => String(+x.toFixed(2)).replace('.', ',').replace('-', '−');
   function dondeEsta(an) {
     const [a, b] = ax(), u = lastOut?.ctx?.unit || 'a';
     return `${an.lab}, en ${'xyz'[a]} = ${coma(an.at[a])}${u}, ${'xyz'[b]} = ${coma(an.at[b])}${u}`;
   }
   function elegido() { return foco ? anchors.find((an) => clave(an) === foco) : null; }
   function elige(dir) {
-    if (!anchors.length) { decir('There is no point that can be moved.'); return; }
+    if (!anchors.length) { decir('No hay ningún punto que se pueda mover.'); return; }
     const i = anchors.findIndex((an) => clave(an) === foco), j = ((i < 0 ? (dir > 0 ? -1 : 0) : i) + dir + anchors.length) % anchors.length;
     foco = clave(anchors[j]); redraw();
-    decir(`Point ${j + 1} of ${anchors.length}: ${dondeEsta(anchors[j])}. Arrows to move it.`);
+    decir(`Punto ${j + 1} de ${anchors.length}: ${dondeEsta(anchors[j])}. Flechas para moverlo.`);
   }
   function teclado(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2970,8 +2970,8 @@ const Canvas = (() => {
         const w = toW(W / 2, H / 2), [a, b] = ax();
         for (const c of [a, b]) w[c] = +(Math.round(w[c] / 0.25) * 0.25).toFixed(2);
         place.pts.push(w);
-        if (place.pts.length >= place.n) { const sp = place; place = null; cv.classList.remove('placing'); sp.done(sp.pts); decir('Point placed.'); }
-        else { redraw(); decir(`Point ${place.pts.length} of ${place.n} placed.`); }
+        if (place.pts.length >= place.n) { const sp = place; place = null; cv.classList.remove('placing'); sp.done(sp.pts); decir('Punto colocado.'); }
+        else { redraw(); decir(`Punto ${place.pts.length} de ${place.n} colocado.`); }
         return;
       }
     }
@@ -2986,7 +2986,7 @@ const Canvas = (() => {
         setTimeout(() => { const nu = anchors.find((x) => clave(x) === ant); if (nu) decir(`${coma(nu.at[a])}${lastOut?.ctx?.unit || 'a'}, ${coma(nu.at[b])}${lastOut?.ctx?.unit || 'a'}`); }, 150);
       } else { view.cx += (flecha[0] * 30) / view.s; view.cy += (flecha[1] * 30) / view.s; redraw(); }
     } else if (k === 'Enter' || k === ' ') { e.preventDefault(); elige(e.shiftKey ? -1 : 1); }
-    else if (k === 'Escape' && foco) { foco = null; redraw(); decir('Point released.'); }
+    else if (k === 'Escape' && foco) { foco = null; redraw(); decir('Punto soltado.'); }
     else if (k === '+' || k === '=') { e.preventDefault(); zoom(1.15); }
     else if (k === '-' || k === '_') { e.preventDefault(); zoom(0.87); }
     else if (k === '0' || k === 'Home') { e.preventDefault(); fit(); redraw(); }
@@ -3052,7 +3052,7 @@ const Canvas = (() => {
   const saveUI = () => store.set(K_UI, ui);
 
   function validScene(s) {
-    if (!s || !Array.isArray(s.sources)) throw new Error('the list of sources is missing');
+    if (!s || !Array.isArray(s.sources)) throw new Error('falta la lista de fuentes');
     const sc = { ...blankScene(), ...s };
     sc.view = { plane: 'xy', cut: '0', ...(s.view || {}) };
     sc.kinds = s.kinds || {};
@@ -3073,7 +3073,7 @@ const Canvas = (() => {
   let ejSel = null; // <select id="ejemplos"> oculto: los ejemplos de la barra «Mis ejercicios»
   function ponCur(o, key = null) {
     cancelPlace();
-    cur = { key, title: o.title || 'Untitled problem', statement: o.statement || '', note: o.note || '', scene: validScene(o.scene) };
+    cur = { key, title: o.title || 'Problema sin título', statement: o.statement || '', note: o.note || '', scene: validScene(o.scene) };
     scen = cur.scene; cur.base = firma();
     guardaCur();
     resetHistory();
@@ -3127,7 +3127,7 @@ const Canvas = (() => {
       h('button', { class: 'sec-h' }, h('span', {}, Presets.section), h('span', { class: 'count' }, String(pres.length))),
       h('div', { class: 'sec-l', role: 'list' }, pres.map((p) => h('div', { class: 'item' + (cur && cur.key === p.key ? ' active' : ''), role: 'listitem' },
         h('button', { class: 'it', title: p.title, onclick: () => openPreset(p.key) }, h('span', { class: 'it-t' }, p.title)))))),
-      query && !pres.length ? h('p', { class: 'side-empty' }, `Nothing matches «${$('#search').value}».`) : null);
+      query && !pres.length ? h('p', { class: 'side-empty' }, `Nada coincide con «${$('#search').value}».`) : null);
   }
 
   /* ---------------- archivos ---------------- */
@@ -3136,14 +3136,14 @@ const Canvas = (() => {
   async function saveFile(filename, text, mime) {
     const dl = await Promise.race([dlPromise, new Promise((r) => setTimeout(() => r(null), 1500))]);
     if (dl) {
-      try { await dl.save({ filename, data: text }); flash('File saved: ' + filename); }
-      catch (e) { flash(e?.code === 'declined' ? 'Saving cancelled' : 'The file could not be saved here (' + (e?.code || 'error') + ')'); }
+      try { await dl.save({ filename, data: text }); flash('Archivo guardado: ' + filename); }
+      catch (e) { flash(e?.code === 'declined' ? 'Guardado cancelado' : 'No se pudo guardar el archivo aquí (' + (e?.code || 'error') + ')'); }
       return;
     }
     // fuera del visor de Claude (archivo abierto en un navegador normal)
     const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: mime })), download: filename });
     document.body.append(a); a.click(); a.remove();
-    flash('File saved: ' + filename);
+    flash('Archivo guardado: ' + filename);
   }
 
   /* ---------------- campos de formulario ---------------- */
@@ -3171,11 +3171,11 @@ const Canvas = (() => {
       case 'vec3':
       case 'vec3opt':
         return fieldRow(f.label, h('span', { class: 'vec' }, ['x', 'y', 'z'].map((c, i) => h('span', { class: 'vc' }, h('i', {}, c), input([...p, i], { cls: 'num', ph: f.t === 'vec3opt' ? '—' : '0', aria: `${f.label} ${c}` })))));
-      case 'expr': return fieldRow(f.label, input(p, { cls: 'num', ph: f.optional ? 'optional' : '0' }));
+      case 'expr': return fieldRow(f.label, input(p, { cls: 'num', ph: f.optional ? 'opcional' : '0' }));
       case 'sym': return fieldRow(f.label, input(p, { cls: 'sym', ph: 'p' }));
       case 'select': return fieldRow(f.label, select(p, f.options, { structural: !!f.structural }));
-      case 'charge': return fieldRow(f.label, h('span', { class: 'chg' }, input([...p, 'c'], { cls: 'num', aria: 'coeficiente' }), h('span', { class: 'x' }, '×'), input([...p, 'sym'], { cls: 'sym', ph: 'q', aria: 'symbol' })));
-      case 'value': return fieldRow(f.label, h('span', { class: 'chg' }, input([...p, 'c'], { cls: 'num', aria: 'coeficiente' }), h('span', { class: 'x' }, '×'), input([...p, 'sym'], { cls: 'sym', ph: 'q', aria: 'symbol' }), h('span', { class: 'x tail' }, scen.mode === 'si' ? 'SI' : '/(ε₀ aⁿ)')));
+      case 'charge': return fieldRow(f.label, h('span', { class: 'chg' }, input([...p, 'c'], { cls: 'num', aria: 'coeficiente' }), h('span', { class: 'x' }, '×'), input([...p, 'sym'], { cls: 'sym', ph: 'q', aria: 'símbolo' })));
+      case 'value': return fieldRow(f.label, h('span', { class: 'chg' }, input([...p, 'c'], { cls: 'num', aria: 'coeficiente' }), h('span', { class: 'x' }, '×'), input([...p, 'sym'], { cls: 'sym', ph: 'q', aria: 'símbolo' }), h('span', { class: 'x tail' }, scen.mode === 'si' ? 'SI' : '/(ε₀ aⁿ)')));
     }
     return null;
   }
@@ -3212,16 +3212,16 @@ const Canvas = (() => {
     const fs = def ? placeFields(def) : [{ label: 'punto de salida' }];
     const n = planeLike ? 1 : fs.length;
     if (scen.view.plane === '3d') {
-      if (kind === 'probe') return flash('Test charges are released in a 2D view (XY, XZ or YZ).');
+      if (kind === 'probe') return flash('Las cargas de prueba se sueltan en una vista 2D (XY, XZ o YZ).');
       return make(null);
     }
     if (!n) return make(null);
     placing = { kind, type };
     markChips();
     $('#cv').scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    const what = planeLike ? 'a point of the plane' : fs.map((f) => f.label.toLowerCase()).join(', luego ');
+    const what = planeLike ? 'un punto del plano' : fs.map((f) => f.label.toLowerCase()).join(', luego ');
     Canvas.setPlace({
-      hint: `Click on the canvas: ${what}` + (kind === 'probe' ? ' · Esc: cancel' : ' · Esc: cancel, button again: default'),
+      hint: `Clic en el lienzo: ${what}` + (kind === 'probe' ? ' · Esc: cancelar' : ' · Esc: cancelar, botón otra vez: por defecto'),
       n, done: (pts) => { placing = null; markChips(); make(pts); },
     });
   }
@@ -3259,13 +3259,13 @@ const Canvas = (() => {
         h('div', { class: 'card-h' },
           h('span', { class: 'badge b-' + src.type }, def.label),
           input([...base, 'name'], { cls: 'name', aria: 'nombre' }),
-          h('button', { class: 'icon', title: 'Duplicate source', 'aria-label': 'Duplicate source', onclick: () => addSource(src.type, src) }, '⧉'),
-          h('button', { class: 'icon del', title: 'Delete source', 'aria-label': 'Delete source', onclick: () => { if (unk) scen.unknown.srcs = scen.unknown.srcs.filter((x) => x !== src.id); scen.sources.splice(i, 1); renderAll(); } }, '×')),
-        unk ? h('div', { class: 'row unkrow' }, h('span', { class: 'lab' }, 'Value'), h('span', { class: 'ctl' }, h('span', { class: 'pill' }, 'unknown'))) :
-          fieldRow('Value', h('span', { class: 'chg' }, input([...base, 's', 'c'], { cls: 'num', aria: 'coeficiente' }), h('span', { class: 'x' }, '×'), input([...base, 's', 'sym'], { cls: 'sym', aria: 'symbol', ph: scen.mode === 'si' ? '(nada)' : '' }), scen.mode === 'si' ? h('span', { class: 'x tail' }, KINDS[def.kindOf ? def.kindOf(src) : def.kind]?.si || '') : null)),
+          h('button', { class: 'icon', title: 'Duplicar fuente', 'aria-label': 'Duplicar fuente', onclick: () => addSource(src.type, src) }, '⧉'),
+          h('button', { class: 'icon del', title: 'Eliminar fuente', 'aria-label': 'Eliminar fuente', onclick: () => { if (unk) scen.unknown.srcs = scen.unknown.srcs.filter((x) => x !== src.id); scen.sources.splice(i, 1); renderAll(); } }, '×')),
+        unk ? h('div', { class: 'row unkrow' }, h('span', { class: 'lab' }, 'Valor'), h('span', { class: 'ctl' }, h('span', { class: 'pill' }, 'incógnita'))) :
+          fieldRow('Valor', h('span', { class: 'chg' }, input([...base, 's', 'c'], { cls: 'num', aria: 'coeficiente' }), h('span', { class: 'x' }, '×'), input([...base, 's', 'sym'], { cls: 'sym', aria: 'símbolo', ph: scen.mode === 'si' ? '(nada)' : '' }), scen.mode === 'si' ? h('span', { class: 'x tail' }, KINDS[def.kindOf ? def.kindOf(src) : def.kind]?.si || '') : null)),
         def.fields.map((f) => buildField({ ...f, structural: f.structural || f.k === 'mode' }, base, src))));
     });
-    if (!scen.sources.length) box.append(h('p', { class: 'empty' }, 'There are no sources yet. Press a button above (Charge, Wire, Plane…) and click on the canvas to place it.'));
+    if (!scen.sources.length) box.append(h('p', { class: 'empty' }, 'Aún no hay fuentes. Pulsa un botón de arriba (Carga, Hilo, Plano…) y haz clic en el lienzo para colocarla.'));
   }
 
   /* ---------------- incógnitas ---------------- */
@@ -3273,9 +3273,9 @@ const Canvas = (() => {
   function renderUnknown() {
     const box = $('#unknown');
     box.replaceChildren();
-    if (!scen.sources.length) { box.append(h('p', { class: 'empty' }, 'First add the sources.')); return; }
+    if (!scen.sources.length) { box.append(h('p', { class: 'empty' }, 'Añade primero las fuentes.')); return; }
     const u = scen.unknown;
-    const list = h('div', { class: 'unk-list', role: 'group', 'aria-label': 'Unknown sources' }, scen.sources.map((s) => {
+    const list = h('div', { class: 'unk-list', role: 'group', 'aria-label': 'Fuentes desconocidas' }, scen.sources.map((s) => {
       const cb = h('input', { type: 'checkbox', id: 'unk-' + s.id, checked: isUnk(s.id) });
       cb.addEventListener('change', () => {
         scen.unknown ||= { srcs: [], conds: [] };
@@ -3286,7 +3286,7 @@ const Canvas = (() => {
       });
       return h('label', { class: 'unk-o' }, cb, h('span', { class: 'math', html: Fmt.sym(s.name || SOURCES[s.type].prefix) }), h('span', { class: 'it-s' }, SOURCES[s.type].label));
     }));
-    box.append(h('div', { class: 'lab' }, 'Sources whose value is unknown:'), list);
+    box.append(h('div', { class: 'lab' }, 'Fuentes cuyo valor es desconocido:'), list);
     if (!u || !u.srcs.length) return;
     u.conds.forEach((c, j) => {
       for (const k of ['P', 'd', 'A', 'B']) c[k] ??= ['0', '0', '0'];
@@ -3294,17 +3294,17 @@ const Canvas = (() => {
       c.comp ??= 'x';
       const base = ['unknown', 'conds', j];
       box.append(h('div', { class: 'card cond' },
-        h('div', { class: 'card-h' }, h('h3', {}, 'Condition ' + (j + 1)), h('button', { class: 'icon del', title: 'Remove condition', 'aria-label': 'Remove condition', onclick: () => { u.conds.splice(j, 1); renderAll(); } }, '×')),
-        fieldRow('Type', select([...base, 'type'], Object.entries(CONDS).map(([k, v]) => [k, v.label]))),
+        h('div', { class: 'card-h' }, h('h3', {}, 'Condición ' + (j + 1)), h('button', { class: 'icon del', title: 'Quitar condición', 'aria-label': 'Quitar condición', onclick: () => { u.conds.splice(j, 1); renderAll(); } }, '×')),
+        fieldRow('Tipo', select([...base, 'type'], Object.entries(CONDS).map(([k, v]) => [k, v.label]))),
         CONDS[c.type].fields.map((f) => buildField(f, base, c))));
     });
     box.append(h('div', { class: 'tools' },
-      h('button', { class: 'chip', onclick: () => { u.conds.push(defaultCond()); renderAll(); } }, '+ Add condition'),
-      h('span', { class: 'hint' }, `${u.srcs.length} unknown${u.srcs.length > 1 ? 's' : ''}: as many equations are needed (E = 0 counts as three).`)));
+      h('button', { class: 'chip', onclick: () => { u.conds.push(defaultCond()); renderAll(); } }, '+ Añadir condición'),
+      h('span', { class: 'hint' }, `${u.srcs.length} incógnita${u.srcs.length > 1 ? 's' : ''}: hacen falta otras tantas ecuaciones (E = 0 cuenta como tres).`)));
     box.append(h('div', { class: 'card an unk-card', id: 'unk-card' },
       h('div', { class: 'result', id: 'unk-res' }),
       h('div', { class: 'prac', id: 'prac-unk' }),
-      h('details', { class: 'steps-d', id: 'unk-steps' }, h('summary', {}, 'See working'), h('div', { class: 'steps-b' }))));
+      h('details', { class: 'steps-d', id: 'unk-steps' }, h('summary', {}, 'Ver desarrollo'), h('div', { class: 'steps-b' }))));
   }
 
   /* ---------------- símbolos ---------------- */
@@ -3312,9 +3312,9 @@ const Canvas = (() => {
     const box = $('#symbols');
     box.replaceChildren();
     const names = Object.keys(ctx.kinds).filter((k) => !k.startsWith('§') && k);
-    if (!names.length) box.append(h('p', { class: 'empty' }, scen.mode === 'si' ? 'In SI mode no symbols are needed: write the numeric values.' : 'They will appear here when you use symbols (q, λ, σ…).'));
+    if (!names.length) box.append(h('p', { class: 'empty' }, scen.mode === 'si' ? 'En modo SI no hacen falta símbolos: escribe los valores numéricos.' : 'Aparecerán aquí cuando uses símbolos (q, λ, σ…).'));
     names.forEach((n) => {
-      const sel = h('select', { class: 'in', id: 'kind-' + n, 'aria-label': 'Type of ' + n }, Object.entries(KINDS).map(([k, v]) => h('option', { value: k, selected: ctx.kinds[n] === k }, `${v.label} (${v.hint})`)));
+      const sel = h('select', { class: 'in', id: 'kind-' + n, 'aria-label': 'Tipo de ' + n }, Object.entries(KINDS).map(([k, v]) => h('option', { value: k, selected: ctx.kinds[n] === k }, `${v.label} (${v.hint})`)));
       sel.addEventListener('change', () => { scen.kinds[n] = sel.value; schedule(); });
       box.append(h('label', { class: 'row' }, h('span', { class: 'lab math', html: Fmt.sym(n) }), h('span', { class: 'ctl' }, sel)));
     });
@@ -3328,14 +3328,14 @@ const Canvas = (() => {
       const def = ANALYSES[an.type];
       const base = ['analyses', i];
       box.append(h('section', { class: 'card an', 'data-i': i, 'data-id': an.id },
-        h('div', { class: 'card-h' }, h('h3', {}, def.label), h('button', { class: 'icon del', title: 'Remove question', 'aria-label': 'Remove question', onclick: () => { scen.analyses.splice(i, 1); renderAll(); } }, '×')),
+        h('div', { class: 'card-h' }, h('h3', {}, def.label), h('button', { class: 'icon del', title: 'Quitar pregunta', 'aria-label': 'Quitar pregunta', onclick: () => { scen.analyses.splice(i, 1); renderAll(); } }, '×')),
         def.fields.length ? h('div', { class: 'an-f' }, def.fields.map((f) => buildField(f, base, an))) : null,
         h('div', { class: 'result math', id: 'res-' + i }),
         h('div', { class: 'prac', id: 'prac-' + i }),
         h('div', { class: 'act', id: 'act-' + i }),
-        h('details', { class: 'steps-d', id: 'steps-' + i }, h('summary', {}, 'See step-by-step working'), h('div', { class: 'steps-b math' }))));
+        h('details', { class: 'steps-d', id: 'steps-' + i }, h('summary', {}, 'Ver desarrollo paso a paso'), h('div', { class: 'steps-b math' }))));
     });
-    if (!scen.analyses.length) box.append(h('p', { class: 'empty' }, 'There are no questions yet. Choose above what you want to calculate: field, potential, force, dipole, flux, profile…'));
+    if (!scen.analyses.length) box.append(h('p', { class: 'empty' }, 'Aún no hay preguntas. Elige arriba qué quieres calcular: campo, potencial, fuerza, dipolo, flujo, perfil…'));
   }
 
   /* ---------------- modo práctica ---------------- */
@@ -3372,11 +3372,11 @@ const Canvas = (() => {
       box.append(h('div', { class: 'prac-r' },
         h('span', { class: 'lab math', html: arrows(ans.label) + ' =' }),
         h('span', { class: n > 1 ? 'vec' : 'one' }, ins),
-        h('span', { class: 'tools' }, h('button', { class: 'btn', onclick: check }, 'Check'), msg)));
+        h('span', { class: 'tools' }, h('button', { class: 'btn', onclick: check }, 'Comprobar'), msg)));
     });
     box.append(h('div', { class: 'tools' },
-      h('button', { class: 'btn ghost', onclick: (e) => { const on = card.classList.toggle('reveal'); e.target.textContent = on ? 'Hide solution' : 'Show solution'; } }, card.classList.contains('reveal') ? 'Hide solution' : 'Show solution'),
-      h('span', { class: 'hint' }, si ? 'Accepts 8.99e9, 2/3…' : 'Write with q, lambda, sigma, rho, a, eps0, pi, sqrt(…); the order does not matter.')));
+      h('button', { class: 'btn ghost', onclick: (e) => { const on = card.classList.toggle('reveal'); e.target.textContent = on ? 'Ocultar solución' : 'Mostrar solución'; } }, card.classList.contains('reveal') ? 'Ocultar solución' : 'Mostrar solución'),
+      h('span', { class: 'hint' }, si ? 'Admite 8.99e9, 2/3…' : 'Escribe con q, lambda, sigma, rho, a, eps0, pi, sqrt(…); no importa el orden.')));
   }
 
   /* ---------------- gráficas E(z), V(z) ---------------- */
@@ -3465,7 +3465,7 @@ const Canvas = (() => {
     persist();
     try { out = Physics.run(scen); } catch (e) { out = null; $('#errors').textContent = 'Error: ' + e.message; $('#errors').hidden = false; return; }
     const { ctx, unknown, results } = out;
-    $('#errors').textContent = ctx.errors.length ? 'Check: ' + ctx.errors.join(' · ') : '';
+    $('#errors').textContent = ctx.errors.length ? 'Revisa: ' + ctx.errors.join(' · ') : '';
     $('#errors').hidden = !ctx.errors.length;
     if (unknown && $('#unk-res')) {
       $('#unk-res').innerHTML = unknown.error ? `<div class="warn">${unknown.error}</div>` : `<div class="math big">${unknown.html}</div>`;
@@ -3476,7 +3476,7 @@ const Canvas = (() => {
     results.forEach((res, i) => {
       const r = $('#res-' + i), st = $('#steps-' + i + ' .steps-b'), act = $('#act-' + i);
       if (!r) return;
-      r.innerHTML = res.error ? `<div class="warn">Could not calculate: ${Fmt.esc(res.error)}</div>` : res.res;
+      r.innerHTML = res.error ? `<div class="warn">No se pudo calcular: ${Fmt.esc(res.error)}</div>` : res.res;
       st.innerHTML = res.steps || '';
       $('#steps-' + i).hidden = !res.steps;
       act.replaceChildren();
@@ -3509,11 +3509,11 @@ const Canvas = (() => {
     $('#unit').value = si ? 'm' : scen.unit || 'a';
     $('#unit').disabled = si;
     $('#hint-src').innerHTML = si
-      ? 'SI numeric mode: lengths in metres and values in SI units (C, C/m, C/m²…), e.g. <code>2e-9</code>. Leave the symbol empty.'
-      : 'Lengths in units of the scale (<code>a</code>). Accepts <code>5/2</code>, <code>2*sqrt(3)</code>, <code>√7</code>, <code>pi</code>. Value = coefficient × symbol.';
+      ? 'Modo numérico SI: longitudes en metros y valores en unidades SI (C, C/m, C/m²…), p. ej. <code>2e-9</code>. Deja el símbolo vacío.'
+      : 'Longitudes en unidades de la escala (<code>a</code>). Admite <code>5/2</code>, <code>2*sqrt(3)</code>, <code>√7</code>, <code>pi</code>. Valor = coeficiente × símbolo.';
     $('#hint-an').textContent = si
-      ? 'Numeric results in SI units (ε₀ = 8.854·10⁻¹² F/m).'
-      : 'Exact results in the form of the textbook: coefficient · symbols / (π ε₀ aⁿ). Open “See working” to follow each step.';
+      ? 'Resultados numéricos en unidades SI (ε₀ = 8,854·10⁻¹² F/m).'
+      : 'Resultados exactos en la forma del libro: coeficiente · símbolos / (π ε₀ aⁿ). Abre “Ver desarrollo” para seguir cada paso.';
     const plane = scen.view?.plane || 'xy';
     $('#plane').value = plane;
     $('#cut').value = scen.view?.cut ?? '0';
@@ -3542,8 +3542,8 @@ const Canvas = (() => {
   }
   function scheduleCommit() { clearTimeout(commitT); commitT = setTimeout(commit, 450); }
   function restore(s) { cur.scene = scen = JSON.parse(s); hist.last = s; renderAll(); updateHistBtns(); }
-  function undo() { commit(); if (!hist.past.length) return flash('Nothing to undo'); hist.future.push(hist.last); restore(hist.past.pop()); }
-  function redo() { commit(); if (!hist.future.length) return flash('Nothing to redo'); hist.past.push(hist.last); restore(hist.future.pop()); }
+  function undo() { commit(); if (!hist.past.length) return flash('Nada que deshacer'); hist.future.push(hist.last); restore(hist.past.pop()); }
+  function redo() { commit(); if (!hist.future.length) return flash('Nada que rehacer'); hist.past.push(hist.last); restore(hist.future.pop()); }
   function updateHistBtns() { $('#undo').disabled = !hist.past.length; $('#redo').disabled = !hist.future.length; }
 
   /* ---------------- exportar la solución ---------------- */
@@ -3583,14 +3583,14 @@ const Canvas = (() => {
   function exportMD() {
     const L = [`# ${cur.title}`, ''];
     if (cur.statement.trim()) L.push(...cur.statement.trim().split('\n').map((l) => '> ' + l), '');
-    L.push(`*Length unit: ${scen.mode === 'si' ? 'm (SI numeric mode)' : scen.unit || 'a'}*`, '', '## Datos', '');
+    L.push(`*Unidad de longitud: ${scen.mode === 'si' ? 'm (modo numérico SI)' : scen.unit || 'a'}*`, '', '## Datos', '');
     for (const s of scen.sources) {
       const def = SOURCES[s.type];
       L.push(`- **${s.name}** (${def.label}): ${isUnk(s.id) ? 'valor desconocido' : `valor = ${s.s.c}${s.s.sym ? '·' + s.s.sym : ''}`}; ${describe(def, s)}`);
     }
     if (out?.unknown) {
       L.push('', '## Incógnitas', '');
-      scen.unknown.conds.forEach((c, j) => L.push(`- Condition ${j + 1}: ${CONDS[c.type].label}; ${describe(CONDS[c.type], c)}`));
+      scen.unknown.conds.forEach((c, j) => L.push(`- Condición ${j + 1}: ${CONDS[c.type].label}; ${describe(CONDS[c.type], c)}`));
       L.push('', '**Resultado:** ' + (out.unknown.error || htmlText(out.unknown.html)).replace(/\n/g, '; '), '');
       if (out.unknown.steps) L.push('**Desarrollo**', '', htmlText(out.unknown.steps), '');
     }
@@ -3600,31 +3600,31 @@ const Canvas = (() => {
       L.push('', `### ${i + 1}. ${def.label}`, '');
       const d = describe(def, an);
       if (d) L.push(d, '');
-      L.push('**Resultado:**', '', res.error ? 'Could not calculate: ' + res.error : htmlText(res.res), '');
+      L.push('**Resultado:**', '', res.error ? 'No se pudo calcular: ' + res.error : htmlText(res.res), '');
       if (res.steps) L.push('**Desarrollo**', '', htmlText(res.steps), '');
     });
-    L.push('', '---', `*Generated with the Electrostatics Simulator · ${new Date().toLocaleString('en')}*`, '');
+    L.push('', '---', `*Generado con el Simulador de Electrostática · ${new Date().toLocaleString('es-ES')}*`, '');
     saveFile(slug(cur.title) + '-solucion.md', L.join('\n'), 'text/markdown');
   }
   // la solución de un ejercicio como HTML (datos, incógnitas y preguntas con su desarrollo): la usan «Exportar solución» y la hoja para imprimir.
   // Usa la escena y los resultados de ahora (scen, out); la hoja los cambia un momento con conEscena.
   function fichaHTML(titulo, enunciado, { img = '', charts = {}, h1 = 'h1' } = {}) {
     const esc = Fmt.esc;
-    const srcRows = scen.sources.map((s) => { const def = SOURCES[s.type]; return `<li><b>${esc(s.name)}</b> (${esc(def.label)}): ${isUnk(s.id) ? '<i>unknown value</i>' : `valor = ${esc(s.s.c)}${s.s.sym ? '·' + esc(s.s.sym) : ''}`}; ${esc(describe(def, s))}</li>`; }).join('');
+    const srcRows = scen.sources.map((s) => { const def = SOURCES[s.type]; return `<li><b>${esc(s.name)}</b> (${esc(def.label)}): ${isUnk(s.id) ? '<i>valor desconocido</i>' : `valor = ${esc(s.s.c)}${s.s.sym ? '·' + esc(s.s.sym) : ''}`}; ${esc(describe(def, s))}</li>`; }).join('');
     let unk = '';
     if (out?.unknown) {
-      unk = `<section class="card" data-h="resultados"><h2>Unknowns</h2><ul>${scen.unknown.conds.map((c, j) => `<li>Condition ${j + 1}: ${esc(CONDS[c.type].label)}; ${esc(describe(CONDS[c.type], c))}</li>`).join('')}</ul>
-        <div class="result math">${out.unknown.error ? `<div class="warn">${out.unknown.error}</div>` : out.unknown.html}</div>${out.unknown.steps ? `<h4>Working</h4><div class="steps-b math">${out.unknown.steps}</div>` : ''}</section>`;
+      unk = `<section class="card" data-h="resultados"><h2>Incógnitas</h2><ul>${scen.unknown.conds.map((c, j) => `<li>Condición ${j + 1}: ${esc(CONDS[c.type].label)}; ${esc(describe(CONDS[c.type], c))}</li>`).join('')}</ul>
+        <div class="result math">${out.unknown.error ? `<div class="warn">${out.unknown.error}</div>` : out.unknown.html}</div>${out.unknown.steps ? `<h4>Desarrollo</h4><div class="steps-b math">${out.unknown.steps}</div>` : ''}</section>`;
     }
     const qs = scen.analyses.map((an, i) => {
       const def = ANALYSES[an.type], res = out?.results[i] || {};
-      const body = res.error ? `<div class="warn">Could not calculate: ${esc(res.error)}</div>` : String(res.res || '').replace(/<canvas class="chart"[^>]*><\/canvas><div class="chart-l"><\/div>/, charts[i] ? `<img class="chart-img" alt="Graph" src="${charts[i]}">` : '');
-      return `<section class="card"><h3>${i + 1}. ${esc(def.label)}</h3><p class="hint">${esc(describe(def, an))}</p><div class="result math">${body}</div>${res.steps ? `<h4>Working</h4><div class="steps-b math">${res.steps}</div>` : ''}</section>`;
+      const body = res.error ? `<div class="warn">No se pudo calcular: ${esc(res.error)}</div>` : String(res.res || '').replace(/<canvas class="chart"[^>]*><\/canvas><div class="chart-l"><\/div>/, charts[i] ? `<img class="chart-img" alt="Gráfica" src="${charts[i]}">` : '');
+      return `<section class="card"><h3>${i + 1}. ${esc(def.label)}</h3><p class="hint">${esc(describe(def, an))}</p><div class="result math">${body}</div>${res.steps ? `<h4>Desarrollo</h4><div class="steps-b math">${res.steps}</div>` : ''}</section>`;
     }).join('');
     return `${h1 ? `<${h1}>${esc(titulo)}</${h1}>` : ''}${enunciado.trim() ? `<div class="stmt">${esc(enunciado.trim())}</div>` : ''}
-<p class="hint">Length unit: ${scen.mode === 'si' ? 'm (SI numeric mode)' : esc(scen.unit || 'a')}</p>
-${img ? `<img class="snap" alt="Problem diagram" src="${img}">` : ''}
-<section class="card" data-h="datos"><h2>Data</h2><ul>${srcRows}</ul></section>${unk}<h2>Questions</h2>${qs}`;
+<p class="hint">Unidad de longitud: ${scen.mode === 'si' ? 'm (modo numérico SI)' : esc(scen.unit || 'a')}</p>
+${img ? `<img class="snap" alt="Esquema del problema" src="${img}">` : ''}
+<section class="card" data-h="datos"><h2>Datos</h2><ul>${srcRows}</ul></section>${unk}<h2>Preguntas</h2>${qs}`;
   }
   function exportHTML() {
     const esc = Fmt.esc;
@@ -3632,7 +3632,7 @@ ${img ? `<img class="snap" alt="Problem diagram" src="${img}">` : ''}
     const img = Canvas.snapshot();
     const charts = {};
     scen.analyses.forEach((an, i) => { const c = $(`#res-${i} canvas.chart`); if (c) charts[i] = c.toDataURL('image/png'); });
-    const doc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(cur.title)} · solution</title>
+    const doc = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(cur.title)} · solución</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <style>${styles}
 body { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; font: 14px/1.5 var(--f-ui) }
@@ -3641,9 +3641,9 @@ h1 { font: 600 26px var(--f-math); margin: 0 0 8px } h2 { font: 600 13px var(--f
 .snap { width: 100%; border: 1px solid var(--line); border-radius: 8px } .chart-img { width: 100%; max-width: 640px; display: block } .printbar { display: flex; gap: 8px; margin: 10px 0 }
 @media print { .printbar { display: none } body { padding: 0 } :root { --bg: #fff } }
 </style></head><body>
-<div class="printbar"><button class="btn ghost" onclick="print()">Print or save as PDF</button></div>
+<div class="printbar"><button class="btn ghost" onclick="print()">Imprimir o guardar como PDF</button></div>
 ${fichaHTML(cur.title, cur.statement, { img, charts })}
-<p class="hint">Generated with the Electrostatics Simulator · ${esc(new Date().toLocaleString('en'))}</p></body></html>`;
+<p class="hint">Generado con el Simulador de Electrostática · ${esc(new Date().toLocaleString('es-ES'))}</p></body></html>`;
     saveFile(slug(cur.title) + '-solucion.html', doc, 'text/html');
   }
 
@@ -3678,7 +3678,7 @@ ${fichaHTML(cur.title, cur.statement, { img, charts })}
       mayores.at(-1).rs.push(r);
     }
     $('#ver-log').replaceChildren(...mayores.map((g, i) => h('details', { open: i === 0 },
-      h('summary', {}, g.m === '0' ? 'Beta (0.x)' : `Version ${g.m}`, h('span', { class: 'ver-c' }, g.rs.length === 1 ? '1 version' : `${g.rs.length} versiones`)),
+      h('summary', {}, g.m === '0' ? 'Beta (0.x)' : `Versión ${g.m}`, h('span', { class: 'ver-c' }, g.rs.length === 1 ? '1 versión' : `${g.rs.length} versiones`)),
       ...g.rs.map((r) => h('details', { class: 'ver-sub', open: r.v === Version.current }, h('summary', {}, `${r.v} · ${r.fecha.split('-').reverse().join('/')}`), h('ul', {}, r.cambios.map((c) => h('li', {}, c))))))));
     $('#guide-x').addEventListener('click', () => $('#guide').close());
     $('#guide').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
@@ -3690,21 +3690,21 @@ ${fichaHTML(cur.title, cur.statement, { img, charts })}
       markGuide(id || 'g-vista');
     }, { passive: true });
     $('#export').addEventListener('click', (e) => { e.stopPropagation(); openMenu($('#export-w'), 'export', [
-      { label: 'Page to print or PDF (.html)', run: exportHTML },
-      { label: 'Markdown text (.md)', run: exportMD },
+      { label: 'Página para imprimir o PDF (.html)', run: exportHTML },
+      { label: 'Texto Markdown (.md)', run: exportMD },
     ]); });
     $('#title').addEventListener('input', (e) => { cur.title = e.target.value; persist(); });
     $('#statement').addEventListener('input', (e) => { cur.statement = e.target.value; autosize(e.target); persist(); });
     $('#search')?.addEventListener('input', (e) => { query = norm(e.target.value.trim()); renderSidebar(); });
     $('#unit').addEventListener('input', (e) => { scen.unit = e.target.value.trim() || 'a'; schedule(); });
-    $('#mode').addEventListener('change', (e) => { scen.mode = e.target.value; renderAll(); flash(scen.mode === 'si' ? 'SI numeric mode: use values in SI units and lengths in metres' : 'Symbolic mode'); });
+    $('#mode').addEventListener('change', (e) => { scen.mode = e.target.value; renderAll(); flash(scen.mode === 'si' ? 'Modo numérico SI: usa valores en unidades SI y longitudes en metros' : 'Modo simbólico'); });
     $('#practice').addEventListener('change', (e) => { ui.practice = e.target.checked; saveUI(); document.querySelectorAll('.card.reveal').forEach((c) => c.classList.remove('reveal')); renderAll(); });
     $('#undo').addEventListener('click', undo);
     $('#redo').addEventListener('click', redo);
     $('#plane').addEventListener('change', (e) => { cancelPlace(); scen.view.plane = e.target.value; Canvas.fit(); renderAll(); });
     $('#cut').addEventListener('input', (e) => { scen.view.cut = e.target.value; schedule(); });
     const chipsS = $('#chips-src');
-    for (const [k, d] of Object.entries(SOURCES)) chipsS.append(h('button', { class: 'chip', 'data-place': 'src:' + k, title: 'Add ' + d.label.toLowerCase() + ' (click on the canvas to place it)', onclick: () => chipAdd('src', k) }, '+ ' + (d.short || d.label)));
+    for (const [k, d] of Object.entries(SOURCES)) chipsS.append(h('button', { class: 'chip', 'data-place': 'src:' + k, title: 'Añadir ' + d.label.toLowerCase() + ' (clic en el lienzo para colocarla)', onclick: () => chipAdd('src', k) }, '+ ' + (d.short || d.label)));
     const chipsA = $('#chips-an');
     for (const [k, d] of Object.entries(ANALYSES)) chipsA.append(h('button', { class: 'chip', 'data-place': 'an:' + k, title: d.label, onclick: () => chipAdd('an', k) }, '+ ' + (d.short || d.label)));
     $('#probe-p').addEventListener('click', () => chipAdd('probe', '+'));
@@ -3751,7 +3751,7 @@ ${fichaHTML(cur.title, cur.statement, { img, charts })}
   window.App = { onDrag, endDrag: () => setTimeout(commit, 30), get scen() { return scen; } };
   // Ejemplos de la barra «Mis ejercicios»: un <select id="ejemplos"> oculto con los problemas de presets.js (biblioteca.js lee sus opciones)
   if (WEB) {
-    ejSel = h('select', { id: 'ejemplos', hidden: true, tabindex: '-1', 'aria-hidden': 'true' }, h('option', { value: '' }, 'Examples…'), Presets.list.map((p) => h('option', { value: p.key }, p.title)));
+    ejSel = h('select', { id: 'ejemplos', hidden: true, tabindex: '-1', 'aria-hidden': 'true' }, h('option', { value: '' }, 'Ejemplos…'), Presets.list.map((p) => h('option', { value: p.key }, p.title)));
     document.body.append(ejSel);
     ejSel.addEventListener('change', () => { if (ejSel.value) openPreset(ejSel.value); });
   }
@@ -3764,7 +3764,7 @@ ${fichaHTML(cur.title, cur.statement, { img, charts })}
   if (dEnlace) {
     try {
       const d = JSON.parse(decodeURIComponent(escape(atob(dEnlace[1].replace(/-/g, '+').replace(/_/g, '/')))));
-      if (d?.scene) { store.set(CLAVE, { title: String(d.title || 'Shared exercise'), statement: String(d.statement || ''), scene: d.scene }); try { sessionStorage.removeItem(claveActivo); } catch (e) { /* sin almacenamiento */ } }
+      if (d?.scene) { store.set(CLAVE, { title: String(d.title || 'Ejercicio compartido'), statement: String(d.statement || ''), scene: d.scene }); try { sessionStorage.removeItem(claveActivo); } catch (e) { /* sin almacenamiento */ } }
     } catch (e) { /* enlace roto: se ignora */ }
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* file:// */ }
   }
@@ -3810,7 +3810,7 @@ const Personal = (() => {
     const r = recientes();
     return { continuar: r[0] || null, favoritas: favoritos(), recientes: r.slice(1, 6) };
   }
-  function borra() { try { localStorage.removeItem(K_REC); localStorage.removeItem(K_FAV); } catch (e) { /* sin almacenamiento */ } }
+  function borra() { try { localStorage.removeItem(K_REC); localStorage.removeItem(K_FAV); localStorage.removeItem('simu-examen'); localStorage.removeItem('simu-examen-historial'); } catch (e) { /* sin almacenamiento */ } }
   // «hace 5 min», «hace 3 h», «ayer», «hace 4 días»
   function hace(t, ahora = Date.now()) {
     const m = Math.max(0, Math.round((ahora - t) / 60000));
@@ -3818,7 +3818,7 @@ const Personal = (() => {
     if (m < 60) return `hace ${m} min`;
     if (m < 60 * 24) return `hace ${Math.round(m / 60)} h`;
     const d = Math.round(m / 1440);
-    return d === 1 ? 'ayer' : `${d} days ago`;
+    return d === 1 ? 'ayer' : `hace ${d} días`;
   }
 
   const CSS = '.fav-btn { display: inline-flex; align-items: center; gap: 6px; font: 600 13.5px var(--f-ui, system-ui); color: var(--ink); background: var(--vidrio, var(--panel)); -webkit-backdrop-filter: var(--blur, none); backdrop-filter: var(--blur, none); border: 1px solid var(--vidrio-borde, var(--line)); border-radius: 999px; padding: 5px 12px; cursor: pointer; white-space: nowrap } .fav-btn:hover, .fav-btn[aria-pressed=true] { border-color: var(--accent); color: var(--accent) } @media print { .fav-btn { display: none !important } }';
@@ -3829,7 +3829,7 @@ const Personal = (() => {
     const sitio = document.querySelector('.miga-der'); if (!sitio || sitio.querySelector('.fav-btn')) return;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'fav-btn';
-    const pinta = () => { const on = esFavorita(ruta); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Remove from your favourites (home page)' : 'Add to your favourites (home page)'; b.innerHTML = `<span aria-hidden="true">${on ? '★' : '☆'}</span> Favourite`; };
+    const pinta = () => { const on = esFavorita(ruta); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Quitar de tus favoritas (portada)' : 'Añadir a tus favoritas (portada)'; b.innerHTML = `<span aria-hidden="true">${on ? '★' : '☆'}</span> Favorita`; };
     b.addEventListener('click', () => { alterna(ruta); pinta(); });
     pinta(); sitio.append(b);
   }

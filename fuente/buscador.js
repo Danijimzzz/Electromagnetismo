@@ -28,6 +28,7 @@ function indice() {
     e.push(['f', f.nombre, f.desc, `fenomenos/${f.clave}/`, n(V.clave), ['vida real fenómeno', ...f.asignaturas.map(nombreDe), ...f.herramientas.map(herr)].join(' ')]);
   e.push(['a', V.nombre, V.resumen || '', 'fenomenos/', n(V.clave), 'fenómenos vida real cotidiano']);
   e.push(['p', 'Novedades', `Versión ${Version.de('web').current}: qué hay de nuevo en la web.`, 'novedades/', -1, 'versiones cambios actualizaciones']);
+  e.push(['p', 'Modo examen', 'Un examen con ejercicios inventados, con tiempo y nota.', 'examen/', -1, 'examen test prueba simulacro nota cronometro practica']);
   e.push(['p', 'Foro', 'Preguntas y respuestas entre estudiantes.', 'foro/', -1, 'comunidad dudas']);
   return { asig, e };
 }

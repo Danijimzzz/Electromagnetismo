@@ -76,6 +76,7 @@ function generales() {
     { ruta: '', archivo: 'index.html', dic: '_g-portada' },
     ...Catalogo.asignaturas.map((a) => ({ ruta: `${a.clave}/`, archivo: `${a.clave}/index.html`, dic: '_g-asignaturas' })),
     { ruta: 'novedades/', archivo: 'novedades/index.html', dic: '_g-novedades' },
+    { ruta: 'examen/', archivo: 'examen/index.html', dic: '_g-examen' },
     { ruta: 'foro/', archivo: 'foro/index.html', dic: '_g-foro' },
     { ruta: 'fenomenos/', archivo: 'fenomenos/index.html', dic: '_g-fenomenos' },
     ...['aviso-legal', 'privacidad', 'cookies', 'contacto'].map((f) => ({ ruta: `${f}.html`, archivo: `${f}.html`, dic: '_g-legal' })),
