@@ -52,6 +52,7 @@ module.exports = {
   series: [
     ['¿Cómo se sabe si una serie converge?', 'Primero la condición necesaria: si aₙ no tiende a 0, diverge. Luego se prueba el criterio del cociente (L = lím |aₙ₊₁/aₙ|: converge si L < 1, diverge si L > 1), el de la raíz o la comparación con 1/nᵖ, que converge si p > 1. Por ejemplo, Σ 2ⁿ/n! tiene L = lím 2/(n + 1) = 0 y converge; su suma desde n = 0 es e² ≈ 7,389.'],
     ['¿Qué diferencia hay entre convergencia absoluta y condicional?', 'Converge absolutamente si Σ|aₙ| converge, y condicionalmente si Σaₙ converge pero Σ|aₙ| no. Σ(−1)ⁿ/n² converge absolutamente (suma −π²/12), mientras que Σ(−1)ⁿ/n converge solo condicionalmente por el criterio de Leibniz (suma −ln 2).'],
+    ['¿Cómo se halla el radio y el intervalo de convergencia de una serie de potencias?', 'Se elige «Serie de potencias» y se escribe cₙ. El radio es R = 1/L con L = lím |cₙ₊₁/cₙ|, y los extremos se prueban sustituyendo. Para Σ xⁿ/(n·2ⁿ): L = 1/2, R = 2; en x = 2 queda la armónica (diverge) y en x = −2 la armónica alternada (converge), así que el intervalo es [−2, 2).'],
   ],
   lagrange: [
     ['¿Cómo se usan los multiplicadores de Lagrange?', 'Para optimizar f con la restricción g = c se resuelve ∇f = λ∇g junto con g = c. Para f = x² + y² con x + y = 2: 2x = λ, 2y = λ y x + y = 2 dan x = y = 1, λ = 2 y f = 2, que es el mínimo.'],
