@@ -1,7 +1,7 @@
 (() => {
   const { $, esc, copia, txt } = Herramienta;
   const F = Fluidos, f = F.f, CLAVE = 'fluidos-v1';
-  const MODOS = [['presion', 'Pressure at a depth'], ['tuboU', 'U-tube with two liquids'], ['prensa', 'Hydraulic press (Pascal)'], ['empuje', 'Buoyancy (Archimedes)'], ['bernoulli', 'Pipe: continuity and Bernoulli'], ['torricelli', 'Jet from a tank (Torricelli)'], ['viscosidad', 'Viscosity (Poiseuille and Stokes)'], ['medidor', 'Pitot tube and Venturi meter'], ['pared', 'Force on a wall or gate'], ['capilar', 'Capillarity (Jurin\'s law)']];
+  const MODOS = [['presion', 'Pressure at a depth'], ['tuboU', 'U-tube with two liquids'], ['prensa', 'Hydraulic press (Pascal)'], ['empuje', 'Buoyancy (Archimedes)'], ['bernoulli', 'Pipe: continuity and Bernoulli'], ['torricelli', 'Jet from a tank (Torricelli)'], ['tuberia', 'Head losses in a pipe (Darcy-Weisbach)'], ['viscosidad', 'Viscosity (Poiseuille and Stokes)'], ['medidor', 'Pitot tube and Venturi meter'], ['pared', 'Force on a wall or gate'], ['capilar', 'Capillarity (Jurin\'s law)']];
 
   let sc = copia(F.ejemplos[0].sc);
   try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g && MODOS.some(([k]) => k === g.modo)) sc = g; } catch (e) { /* sin almacenamiento */ }
@@ -21,6 +21,7 @@
     viscosidad: 'Viscosity of water 10⁻³ Pa·s, of blood about 4·10⁻³ Pa·s, of glycerine 1.5 Pa·s. In Poiseuille the inner diameter is in mm and the flow rate in mL/s; in Stokes, the radius of the sphere in mm.',
     medidor: 'The manometer level difference is in cm. In the Venturi, leave the manometer density empty if it is two open vertical tubes with the same fluid.',
     pared: 'For a dam or the wall of a tank leave the depth of the top edge empty: the wall is wetted from the surface. For a submerged gate, give the depth at which it starts.',
+    tuberia: 'Choose the fluid and the material to fill in the density, viscosity and roughness, or type them yourself. Table values (CRC Handbook, Moody); viscosity is in Pa·s, diameter in cm and flow rate in L/s. With Re between 2000 and 4000 the flow regime is uncertain.',
     capilar: 'Surface tension of water 0.073 N/m (angle 0°), of mercury 0.49 N/m (about 140°). The radius of the tube is in mm.',
     torricelli: 'H is the height of the liquid above the hole. The rest is optional: with the height of the hole the range is obtained, with its diameter the flow rate and with that of the tank the emptying time.',
   };
@@ -41,6 +42,9 @@
     } else if (sc.modo === 'bernoulli') {
       h += elige('datos', 'Data', [['v1', 'I know the speed at 1'], ['Q', 'I know the flow rate']]);
       h += fila('rho', 'Density of the fluid', 'kg/m³') + fila('d1', 'Diameter at 1', 'cm') + fila('d2', 'Diameter at 2', 'cm') + (sc.datos === 'Q' ? fila('Q', 'Flow rate', 'L/s') : fila('v1', 'Speed at 1', 'm/s')) + fila('p1', 'Pressure at 1', 'Pa') + sep('Optional') + fila('h1', 'Height of 1', 'm') + fila('h2', 'Height of 2', 'm') + fila('g', 'Gravity', 'm/s²');
+    } else if (sc.modo === 'tuberia') {
+      h += sep('Fluid') + elige('fluido', 'Fluid (ρ and η from the table)', [['', 'Other (I type ρ and η)'], ...F.FLUIDOS.map((x) => [x.clave, `${x.nombre} a ${x.T} °C`])]) + fila('rho', 'Density ρ', 'kg/m³') + fila('eta', 'Dynamic viscosity η', 'Pa·s')
+        + sep('Pipe') + elige('material', 'Material (roughness from the table)', [['', 'Other (I type ε)'], ...F.MATERIALES_TUBO.map(([k, n, e]) => [k, `${n}: ε = ${String(e).replace('.', '.')} mm`])]) + fila('eps', 'Roughness ε', 'mm') + fila('d', 'Inner diameter', 'cm') + fila('L', 'Length', 'm') + fila('Q', 'Flow rate', 'L/s') + gr;
     } else if (sc.modo === 'viscosidad') {
       h += elige('tipo', 'Case', [['poiseuille', 'A fluid through a tube (Poiseuille)'], ['stokes', 'A falling sphere (Stokes)']]);
       if (sc.tipo === 'stokes') h += elige('datos', 'What you are looking for', [['eta', 'The terminal velocity'], ['v', 'Viscosity (the speed is measured)']]) + fila('r', 'Radius of the sphere', 'mm') + fila('rhoE', 'Density of the sphere', 'kg/m³') + fila('rhoF', 'Density of the fluid', 'kg/m³') + (sc.datos === 'v' ? fila('v', 'Measured terminal velocity', 'm/s') : fila('eta', 'Viscosity η', 'Pa·s')) + gr;
@@ -65,7 +69,10 @@
     if (t.tagName !== 'SELECT') return;
     sc[t.dataset.k] = t.value;
     if (t.dataset.k === 'modo') sc = copia(F.ejemplos.find((x) => x.sc.modo === t.value).sc);
-    else { const ej = F.ejemplos.find((x) => x.sc.modo === sc.modo && x.sc[t.dataset.k] === t.value); if (ej) for (const [k, v] of Object.entries(ej.sc)) if (vacioC(sc[k])) sc[k] = v; }
+    else if (t.dataset.k === 'fluido' || t.dataset.k === 'material') {
+      const fl = F.FLUIDOS.find((x) => x.clave === sc.fluido), ma = F.MATERIALES_TUBO.find((x) => x[0] === sc.material), c = (x) => String(+x.toPrecision(6)).replace('.', '.');
+      if (t.dataset.k === 'fluido' && fl) { sc.rho = c(fl.rho); sc.eta = c(fl.eta); } if (t.dataset.k === 'material' && ma) sc.eps = c(ma[2]);
+    } else { const ej = F.ejemplos.find((x) => x.sc.modo === sc.modo && x.sc[t.dataset.k] === t.value); if (ej) for (const [k, v] of Object.entries(ej.sc)) if (vacioC(sc[k])) sc[k] = v; }
     $('#ejemplos').value = ''; formulario(); calcula();
   });
 
@@ -109,6 +116,10 @@
     } else if (sol.modo === 'bernoulli') {
       h = dato('Speed at 2', `v₂ = ${f(sol.v2)} m/s`) + dato('Pressure at 2', `p₂ = ${f(sol.p2)} Pa`) + dato('Flow rate', `Q = ${f(sol.Q * 1000)} L/s`) + (sol.datos === 'Q' ? dato('Speed at 1', `v₁ = ${f(sol.v1)} m/s`) : '');
       ley = 'Each dot is a drop of fluid: it goes faster where the pipe is narrow. The height of the tubes above shows the pressure.';
+    } else if (sol.modo === 'tuberia') {
+      h = dato('Mean velocity', `v = ${f(sol.v)} m/s`) + dato('Reynolds number', `Re = ${f(sol.Re)} (${sol.lam ? 'laminar' : sol.zona ? 'critical' : 'turbulento'})`) + dato('Friction factor', `f = ${f(sol.fr)}`)
+        + dato('Head loss', `h<sub>f</sub> = ${f(sol.hf)} m (${f(sol.gradiente * 100)} m per 100 m)`) + dato('Pressure drop', `Δp = ${f(sol.dp)} Pa = ${f(sol.dp / 1e5)} bar`) + dato('Minimum pumping power', `P = ${f(sol.W)} W`);
+      ley = sol.lam ? 'Laminar flow: the velocity profile is a parabola (the centre moves at twice the mean speed) and the loss is proportional to the flow rate.' : 'Turbulent flow: the profile is flatter and the loss grows almost with the square of the speed. The line above is the pressure along the pipe.';
     } else if (sol.modo === 'viscosidad') {
       if (sol.tipo === 'stokes') { h = (sol.datos === 'v' ? dato('Viscosity', `η = ${f(sol.eta)} Pa·s`) : dato('Terminal velocity', `v = ${f(sol.v)} m/s`)) + dato('Reynolds number', `Re = ${f(sol.Re)}`) + dato('Characteristic time', `τ = ${f(sol.tau)} s`); ley = 'The sphere accelerates and is slowed down to its terminal velocity: in red the weight, in green the buoyant force and in orange the viscous drag, which grows with speed.'; }
       else { h = (sol.datos === 'Q' ? dato('Pressure difference', `Δp = ${f(sol.dp)} Pa`) : dato('Flow rate', `Q = ${f(sol.Q * 1e6)} mL/s`)) + dato('Mean velocity', `v̄ = ${f(sol.vm)} m/s`) + dato('Velocity at the centre', `v<sub>max</sub> = ${f(sol.vmax)} m/s`) + dato('Reynolds number', `Re = ${f(sol.Re)}`); ley = 'Parabolic profile: the fluid goes faster at the centre and is still next to the wall. The arrows are the velocity of each layer.'; }
@@ -174,6 +185,22 @@
       texto(g, x2 + 22, ySup - 10, sol.p0 ? `p₀ = ${txt(f(sol.p0))} Pa` : 'vacuum (p₀ = 0)', col['--muted'], 'left');
       texto(g, 14, 16, `p = ${txt(f(sol.pa))} Pa · gauge ${txt(f(sol.pm))} Pa`, col['--ink'], 'left', '600 ');
       if (sol.A) texto(g, xp, yF - 30, `F = ${txt(f(sol.F))} N on the bottom`, col['--ink'], 'center', '600 ');
+    } else if (sol.modo === 'tuberia') {
+      const x1 = 30, x2 = w - 140, yc = h * 0.58, R = Math.min(h * 0.2, 48), n = 7, umax = sol.lam ? 2 : (2 * n + 1) * (n + 1) / (2 * n * n), perfil = (u) => (sol.lam ? 1 - u * u : (1 - Math.abs(u)) ** (1 / n)) * umax; // u = r/R, en unidades de la velocidad media
+      g.fillStyle = col['--suelo']; g.fillRect(x1, yc - R - 7, x2 - x1, 7); g.fillRect(x1, yc + R, x2 - x1, 7);
+      g.globalAlpha = 0.35; g.fillStyle = col['--agua']; g.fillRect(x1, yc - R, x2 - x1, 2 * R); g.globalAlpha = 1;
+      const N = 26, vis = (x2 - x1) * 0.18;
+      for (let k = 0; k < N; k++) {
+        const u = ((k * 0.618) % 1) * 2 - 1, y = yc + u * R * 0.93, ancho = x2 - x1, x = x1 + ((k * 97.3) % ancho + t * vis * perfil(u * 0.93)) % ancho;
+        punto(g, x, y, 2.6, col['--accent']);
+      }
+      for (const fx of [0.2, 0.5, 0.8]) { const xp = x1 + (x2 - x1) * fx; g.strokeStyle = col['--peso']; g.lineWidth = 1.6; g.beginPath(); for (let k = 0; k <= 24; k++) { const u = -1 + k / 12, xx = xp + (perfil(u) / umax) * 40; k ? g.lineTo(xx, yc + u * R) : g.moveTo(xx, yc + u * R); } g.stroke(); g.strokeStyle = col['--muted']; g.lineWidth = 1; g.beginPath(); g.moveTo(xp, yc - R); g.lineTo(xp, yc + R); g.stroke(); }
+      const yP0 = h * 0.2, yP1 = h * 0.2 + Math.min(h * 0.18, 12 + 60 * (1 - Math.exp(-sol.hf / (sol.L * 0.05 + 1))));
+      g.strokeStyle = col['--ink']; g.lineWidth = 2; g.beginPath(); g.moveTo(x1, yP0); g.lineTo(x2, yP1); g.stroke(); g.setLineDash([4, 4]); g.lineWidth = 1; g.strokeStyle = col['--muted']; g.beginPath(); g.moveTo(x1, yP0); g.lineTo(x2, yP0); g.stroke(); g.setLineDash([]);
+      cota(g, x2 + 14, yP0, yP1, `Δp = ${txt(f(sol.dp))} Pa`, col['--ink']);
+      texto(g, x1, yP0 - 14, 'pressure', col['--muted'], 'left');
+      texto(g, 14, 16, `${sol.lam ? 'Laminar' : sol.zona ? 'Critical' : 'Turbulent'} · Re = ${txt(f(sol.Re))} · f = ${txt(f(sol.fr))} · hf = ${txt(f(sol.hf))} m`, col['--ink'], 'left', '600 ');
+      texto(g, (x1 + x2) / 2, yc + R + 24, `d = ${txt(f(sol.d * 100))} cm · L = ${txt(f(sol.L))} m`, col['--muted'], 'center');
     } else if (sol.modo === 'tuboU') {
       const ciclo = 6, s = suave((t % ciclo) / 2.5);
       const ancho = 38, xa = w * 0.3, xb = Math.min(w * 0.62, xa + 260), yb = h - 36, yi0 = h * 0.62;
@@ -374,6 +401,7 @@
       () => ({ modo: 'medidor', tipo: 'pitot', rhoF: '1,2', rhoM: '1000', dh: String(ent(2, 30)), d1: '', d2: '', g: '9,8' }),
       () => ({ modo: 'medidor', tipo: 'venturi', rhoF: '1000', rhoM: '13600', dh: String(ent(1, 10)), d1: String(ent(8, 15)), d2: String(ent(3, 6)), g: '9,8' }),
       () => ({ modo: 'pared', rho: '1000', b: String(ent(2, 60)), hc: String(ent(2, 30)), h0: '', g: '9,8' }),
+      () => { const fl = de(['agua20', 'agua20', 'agua60', 'aceite20', 'aire20']), x = F.FLUIDOS.find((q) => q.clave === fl), c1 = (n) => String(+n.toPrecision(5)).replace('.', '.'), mat = fl === 'aire20' || fl === 'aceite20' ? 'liso' : de(['acero', 'pvc', 'fundido']); return { modo: 'tuberia', fluido: fl, material: mat, rho: c1(x.rho), eta: c1(x.eta), Q: fl === 'aceite20' ? c(de([0.1, 0.2, 0.5])) : fl === 'aire20' ? String(ent(100, 400)) : String(ent(2, 30)), d: String(de([5, 8, 10, 15, 20])), L: String(ent(2, 20) * 10), eps: c1(F.MATERIALES_TUBO.find((q) => q[0] === mat)[2]), g: '9,8' }; },
       () => ({ modo: 'capilar', gamma: '0,073', r: c(de([0.1, 0.2, 0.5, 1])), rho: '1000', theta: '0', g: '9,8' }),
     ];
     sc = de(tipos)();
@@ -392,6 +420,7 @@
       case 'viscosidad': return sc.tipo === 'stokes' ? `A sphere of ${e(sc.r)} mm radius and ${e(sc.rhoE)} kg/m³ falls in a liquid of ${e(sc.rhoF)} kg/m³ and viscosity ${e(sc.eta)} Pa·s. Calculate its terminal velocity and check whether Stokes' law applies.` : `A fluid of viscosity ${e(sc.eta)} Pa·s flows through a tube of ${e(sc.d)} mm inner diameter and ${e(sc.L)} m length with a pressure difference of ${e(sc.dp)} Pa. Calculate the flow rate, the mean and maximum velocities and the Reynolds number.`;
       case 'medidor': return sc.tipo === 'venturi' ? `A Venturi meter in a water pipe of ${e(sc.d1)} cm narrows to ${e(sc.d2)} cm. Its mercury manometer shows a level difference of ${e(sc.dh)} cm. Calculate the speed of the water and the flow rate.` : `The Pitot tube of a light aircraft (air of ${e(sc.rhoF)} kg/m³) has a water manometer reading ${e(sc.dh)} cm. How fast is it flying relative to the air?`;
       case 'pared': return `A dam ${e(sc.b)} m wide holds water up to a height of ${e(sc.hc)} m. Calculate the force of the water, the depth at which it acts and the moment about the base.`;
+      case 'tuberia': return `A fluid of ${e(sc.rho)} kg/m³ and viscosity ${e(sc.eta)} Pa·s flows at ${e(sc.Q)} L/s through a pipe of ${e(sc.d)} cm inner diameter, ${e(sc.L)} m long and with roughness ${e(sc.eps)} mm. Calculate the Reynolds number, the friction factor, the head loss and the pressure drop.`;
       case 'capilar': return `How high does water rise (γ = ${e(sc.gamma)} N/m, contact angle ${e(sc.theta)}°) in a capillary tube of ${e(sc.r)} mm radius?`;
       default: return 'Solve the problem.';
     }

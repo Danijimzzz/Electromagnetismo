@@ -18,7 +18,7 @@ textarea.in { font-family: var(--f-math); resize: vertical }
 <header class="top"><a class="logo" href="../../">Cienci<i>fy</i></a><span class="crumb"><a href="../../">Inicio</a> / <a href="../">Física general</a> / Óptica geométrica: lentes y espejos</span></header>
 <div class="wrap">
 <h1>Óptica geométrica: lentes y espejos</h1>
-<p class="lead">Elige una lente o un espejo, la distancia focal y dónde pones el objeto, o encadena varias lentes (microscopio, telescopio, lentes en contacto): se dibujan los rayos y se calcula dónde se forma la imagen, su aumento y si es real o virtual.</p>
+<p class="lead">Elige una lente o un espejo, la distancia focal y dónde pones el objeto, o encadena varias lentes (microscopio, telescopio, lentes en contacto): se dibujan los rayos y se calcula dónde se forma la imagen, su aumento y si es real o virtual. También la ley de Snell con el ángulo crítico, el rayo en un prisma y el aumento de una lupa o un telescopio.</p>
 <div class="layout">
   <div class="card">
     <h2>Datos</h2>
@@ -53,6 +53,17 @@ textarea.in { font-family: var(--f-math); resize: vertical }
   <p class="m">Con dos o más lentes se resuelve una detrás de otra: la imagen de la primera es el objeto de la segunda. Si las lentes están separadas una distancia $d$ y la primera forma su imagen en $s′_1$, el objeto de la segunda está a $s_2 = d − s′_1$. Si $s′_1 > d$ la imagen cae «detrás» de la segunda lente y se comporta como un <b>objeto virtual</b> ($s_2 < 0$): la ecuación sigue valiendo sin cambiar nada. El aumento total es el producto de los aumentos:</p>
   <p class="f m">$m = m_1 · m_2 · … · m_n$</p>
   <p class="m">Cuando la imagen intermedia cae justo en el foco de la siguiente lente, los rayos salen paralelos (imagen en el infinito) y esa lente forma la suya en su plano focal. Para dos lentes delgadas separadas $d$, el conjunto equivale a una lente de focal $f$ con $1/f = 1/f_1 + 1/f_2 − d/(f_1 f_2)$; en contacto ($d = 0$) las potencias se suman. Si $1/f = 0$ el sistema es <b>afocal</b>, como un telescopio: un haz paralelo sale paralelo. El microscopio compuesto es el ejemplo clásico: el objetivo forma una imagen real muy aumentada que el ocular usa como lupa. Aquí el resultado se comprueba con las matrices de rayos (ABCD), que dan el mismo valor.</p>
+  <h2>Refracción: ley de Snell y ángulo crítico</h2>
+  <p class="m">Al pasar de un medio de índice $n_1$ a otro de índice $n_2$, el rayo se desvía según la ley de Snell, con los ángulos medidos desde la normal:</p>
+  <p class="f m">$n_1 sin θ_1 = n_2 sin θ_2$</p>
+  <p class="m">Si la luz pasa a un medio menos denso ($n_1 > n_2$), el rayo se aleja de la normal y existe un <strong>ángulo crítico</strong> $θ_c = arcsin(n_2/n_1)$: por encima de él no hay rayo refractado y la luz se refleja entera (reflexión total interna, la base de la fibra óptica y de los prismas de los prismáticos). El <strong>ángulo de Brewster</strong> $θ_B = arctan(n_2/n_1)$ es aquel con el que la luz polarizada paralela al plano de incidencia no se refleja (más en Fresnel).</p>
+  <h2>El prisma</h2>
+  <p class="m">En un prisma de ápice $A$ la luz se refracta en las dos caras y se desvía hacia la base. Con $r_1 + r_2 = A$ y el índice relativo $n$ del prisma:</p>
+  <p class="f m">$δ = θ_1 + θ_4 − A$, y la desviación mínima $δ_{mín} = 2 arcsin(n sin(A/2)) − A$</p>
+  <p class="m">La desviación es mínima cuando el rayo pasa simétrico por el prisma. Si $r_2$ supera el ángulo crítico, la luz no sale por la segunda cara. Como $n$ depende del color, el prisma separa la luz blanca en un espectro.</p>
+  <h2>Lupa y telescopio</h2>
+  <p class="m">Una <strong>lupa</strong> es una lente convergente que se usa con el objeto dentro del foco. Su aumento angular compara el ángulo con la lupa con el que se vería a simple vista a la distancia $D$ del punto próximo (unos 25 cm): $M = D/f$ con la imagen en el infinito (ojo relajado) y $M = 1 + D/f$ con la imagen en el punto próximo.</p>
+  <p class="m">Un <strong>telescopio</strong> tiene un objetivo de focal $f_o$ largo y un ocular de focal $f_e$ corto con los focos coincidentes (afocal). Su aumento es $M = −f_o/f_e$; en el de Kepler el ocular es convergente (imagen invertida, tubo $f_o + f_e$) y en el de Galileo divergente (imagen derecha, tubo $f_o − |f_e|$). La pupila de salida es $D_o/M$ y la resolución, por el criterio de Rayleigh, $θ = 1,22 λ/D_o$.</p>
 </section>
 </div>
 <footer><a href="../../">Inicio</a>·<a href="../../contacto.html">Contacto</a>·<a href="../../aviso-legal.html">Aviso legal</a>·<a href="../../privacidad.html">Privacidad</a>·<a href="../../cookies.html">Cookies</a>· Óptica geométrica: lentes y espejos <span id="ver"></span> (beta)</footer>

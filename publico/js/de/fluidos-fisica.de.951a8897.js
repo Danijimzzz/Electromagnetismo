@@ -247,7 +247,48 @@ const Fluidos = (() => {
     return { modo: 'capilar', ga, r, rho, th, c, h, dp, g, pasos };
   }
 
+  const FLUIDOS = [
+    { clave: 'agua0', nombre: 'Wasser', T: 0, rho: 999.84, eta: 1.792e-3, fuente: 'CRC Handbook' },
+    { clave: 'agua20', nombre: 'Wasser', T: 20, rho: 998.2, eta: 1.002e-3, fuente: 'CRC Handbook' },
+    { clave: 'agua40', nombre: 'Wasser', T: 40, rho: 992.2, eta: 0.653e-3, fuente: 'CRC Handbook' },
+    { clave: 'agua60', nombre: 'Wasser', T: 60, rho: 983.2, eta: 0.467e-3, fuente: 'CRC Handbook' },
+    { clave: 'agua80', nombre: 'Wasser', T: 80, rho: 971.8, eta: 0.355e-3, fuente: 'CRC Handbook' },
+    { clave: 'agua100', nombre: 'Wasser', T: 100, rho: 958.4, eta: 0.282e-3, fuente: 'CRC Handbook' },
+    { clave: 'mar20', nombre: 'Meerwasser', T: 20, rho: 1025, eta: 1.08e-3, fuente: 'CRC Handbook (≈ 35 g/kg Salz)' },
+    { clave: 'aire0', nombre: 'Luft', T: 0, rho: 1.293, eta: 1.716e-5, fuente: 'CRC Handbook' },
+    { clave: 'aire20', nombre: 'Luft', T: 20, rho: 1.204, eta: 1.825e-5, fuente: 'CRC Handbook' },
+    { clave: 'mercurio20', nombre: 'Quecksilber', T: 20, rho: 13546, eta: 1.526e-3, fuente: 'CRC Handbook' },
+    { clave: 'etanol20', nombre: 'Ethanol', T: 20, rho: 789.3, eta: 1.074e-3, fuente: 'CRC Handbook' },
+    { clave: 'benceno20', nombre: 'Benzol', T: 20, rho: 876.5, eta: 0.652e-3, fuente: 'CRC Handbook' },
+    { clave: 'aceite20', nombre: 'Olivenöl', T: 20, rho: 912, eta: 0.084, fuente: 'CRC Handbook (≈)' },
+    { clave: 'glicerina20', nombre: 'Glyzerin', T: 20, rho: 1261, eta: 1.412, fuente: 'CRC Handbook' },
+  ];
+  const MATERIALES_TUBO = [['liso', 'Glas, Kupfer oder glatter Kunststoff', 0], ['pvc', 'PVC', 0.0015], ['acero', 'Handelsüblicher Stahl', 0.045], ['galv', 'Verzinktes Eisen', 0.15], ['fundido', 'Gusseisen', 0.26], ['hormigon', 'Beton', 0.5]];
+
+  function tuberia(sc) {
+    const rho = lee(sc, 'rho', 'die Dichte des Fluids'), eta = lee(sc, 'eta', 'die Viskosität des Fluids'), Q = lee(sc, 'Q', 'der Volumenstrom') / 1000, d = lee(sc, 'd', 'der Innendurchmesser') / 100, L = lee(sc, 'L', 'die Länge des Rohrs');
+    const eps = (lee(sc, 'eps', 'la rugosidad', { opcional: true, cero: true }) ?? 0) / 1000, g = gDe(sc), A = (Math.PI * d * d) / 4, v = Q / A, Re = (rho * v * d) / eta, rel = eps / d;
+    const lam = Re < 2000, zona = Re >= 2000 && Re <= 4000;
+    let fr, it = 0;
+    if (lam) fr = 64 / Re;
+    else {
+      fr = 0.25 / Math.log10(rel / 3.7 + 5.74 / Re ** 0.9) ** 2; // Swamee-Jain como arranque
+      for (; it < 100; it++) { const nuevo = (-2 * Math.log10(rel / 3.7 + 2.51 / (Re * Math.sqrt(fr)))) ** -2; if (Math.abs(nuevo - fr) < 1e-13) { fr = nuevo; break; } fr = nuevo; }
+    }
+    const hf = (fr * L * v * v) / (2 * d * g), dp = rho * g * hf, W = dp * Q;
+    const pasos = [{ t: 'Daten', html: `Fluid mit $ρ = ${f(rho)} "kg/m"^3$ und $η = ${f(eta)} "Pa·s"$; Rohr mit $d = ${f(d * 100)} "cm"$, $L = ${f(L)} "m"$, Rauheit $ε = ${f(eps * 1000)} "mm"$; Volumenstrom $Q = ${f(Q * 1000)} "L/s"$` }];
+    pasos.push({ t: 'Mittlere Geschwindigkeit', html: `$v = Q/A = {4 Q}/{π d^2} = {4 · ${f(Q)}}/{π · ${f(d)}^2} = ${f(v)} "m/s"$` });
+    pasos.push({ t: 'Reynolds-Zahl', html: `$Re = {ρ v d}/η = {${f(rho)} · ${f(v)} · ${f(d)}}/{${f(eta)}} = ${f(Re)}$ ⇒ ${lam ? '<b>laminare</b> Strömung (Re < 2000)' : zona ? '<b>kritische</b> Strömung (2000 bis 4000: sie kann laminar oder turbulent sein, das Ergebnis ist ein Richtwert)' : '<b>turbulente</b> Strömung (Re > 4000)'}` });
+    pasos.push(lam
+      ? { t: 'Reibungsbeiwert (laminar)', html: `$f = 64/Re = 64/${f(Re)} = ${f(fr)}$ (entspricht dem Gesetz von Poiseuille)` }
+      : { t: 'Reibungsbeiwert (Colebrook-White)', html: `Relative Rauheit $ε/d = ${f(rel)}$. Die iterative Lösung von $1/√f = −2 log_{10}(ε/(3,7 d) + 2,51/(Re √f))$ ergibt $f = ${f(fr)}$ (${it} Iterationen ausgehend von Swamee-Jain)` });
+    pasos.push({ t: 'Druckverlust (Darcy-Weisbach)', html: `$h_f = f · L/d · v^2/(2 g) = ${f(fr)} · ${f(L)}/${f(d)} · ${f(v)}^2/(2 · ${f(g)}) = ${f(hf)} "m"$ Flüssigkeitssäule` });
+    pasos.push({ t: 'Druckabfall und Leistung', html: `$Δp = ρ g h_f = ${f(rho)} · ${f(g)} · ${f(hf)} = ${f(dp)} "Pa"$ (${f(dp / 1e5)} bar) und, um den Volumenstrom aufrechtzuerhalten, liefert die Pumpe mindestens $P = Δp · Q = ${f(W)} "W"$` });
+    return { modo: 'tuberia', rho, eta, Q, d, L, eps, g, A, v, Re, rel, lam, zona, fr, hf, dp, W, gradiente: hf / L, pasos };
+  }
+
   function resolver(sc) {
+    if (sc.modo === 'tuberia') return tuberia(sc);
     if (sc.modo === 'viscosidad') return viscosidad(sc);
     if (sc.modo === 'medidor') return medidor(sc);
     if (sc.modo === 'pared') return pared(sc);
@@ -284,9 +325,12 @@ const Fluidos = (() => {
     { clave: 'presa', nombre: 'Kraft des Wassers auf eine Staumauer', sc: { modo: 'pared', rho: '1000', b: '50', hc: '20', h0: '', g: '9,8' } },
     { clave: 'compuerta', nombre: 'Eingetauchtes Schütz in einem Behälter', sc: { modo: 'pared', rho: '1000', b: '1,5', hc: '2', h0: '3', g: '9,8' } },
     { clave: 'capilar', nombre: 'Wasser, das in einer Kapillare steigt', sc: { modo: 'capilar', gamma: '0,073', r: '0,5', rho: '1000', theta: '0', g: '9,8' } },
+    { clave: 'tuberia-agua', nombre: 'Druckverlust: Wasser bei 20 °C in 100 m Stahlrohr von 10 cm', sc: { modo: 'tuberia', fluido: 'agua20', material: 'acero', rho: '998,2', eta: '1,002e-3', Q: '10', d: '10', L: '100', eps: '0,045', g: '9,8' } },
+    { clave: 'tuberia-aceite', nombre: 'Olivenöl in einem glatten Rohr: laminare Strömung', sc: { modo: 'tuberia', fluido: 'aceite20', material: 'liso', rho: '912', eta: '0,084', Q: '0,2', d: '5', L: '20', eps: '0', g: '9,8' } },
+    { clave: 'tuberia-aire', nombre: 'Luft bei 20 °C in einem glatten Kanal von 20 cm', sc: { modo: 'tuberia', fluido: 'aire20', material: 'liso', rho: '1,204', eta: '1,825e-5', Q: '200', d: '20', L: '30', eps: '0', g: '9,8' } },
     { clave: 'mercurio', nombre: 'Quecksilber, das in einer Kapillare sinkt', sc: { modo: 'capilar', gamma: '0,49', r: '1', rho: '13600', theta: '140', g: '9,8' } },
   ];
 
-  return { resolver, presion, tuboU, prensa, empuje, bernoulli, torricelli, viscosidad, medidor, pared, capilar, ejemplos, f, ATM };
+  return { resolver, tuberia, FLUIDOS, MATERIALES_TUBO, presion, tuboU, prensa, empuje, bernoulli, torricelli, viscosidad, medidor, pared, capilar, ejemplos, f, ATM };
 })();
 

@@ -9,6 +9,12 @@
      resolver(sc) con sc.modo = 'sistema': varias lentes seguidas (sc.datos: una línea por lente,
                    «tipo f separación»); la imagen de cada una es el objeto de la siguiente y se
                    comprueba con las matrices de rayos (ABCD).
+     resolver(sc) con sc.modo = 'refraccion': ley de Snell con ángulo crítico y ángulo de Brewster
+                   (sc.sub = 'snell': n1, n2, θ1) o prisma (sc.sub = 'prisma': ápice A, índice n, θ1)
+                   con la desviación, la mínima y el ángulo de incidencia por debajo del cual no sale luz.
+     resolver(sc) con sc.modo = 'instrumento': lupa (aumento angular según dónde se forme la imagen)
+                   y telescopio de Kepler o de Galileo (aumento, longitud del tubo, pupila de salida,
+                   resolución y aumentos útiles).
      ejemplos      [{ clave, nombre, sc }] para el desplegable y Mis ejercicios
      TIPOS         los cuatro elementos: clave, nombre, lente o espejo y signo de f
    ===================================================================== */
@@ -100,8 +106,92 @@ const Optica = (() => {
     return { modo: 'sistema', s: s0, h, filas, n, sp: spF, m: mTot, hp, real, derecha, tam, enfoque: !isFinite(spF), feq, potencia: isFinite(feq) ? 100 / feq : 0, xImg, rayoA: A, rayoB: B, pasos, lente: true };
   }
 
+  /* ---------- Refracción: Snell y prisma ---------- */
+  const RAD = Math.PI / 180, gr = (x) => x / RAD;
+  function num(sc, k, nom, { pos = false, min, max } = {}) {
+    if (vacio(sc[k])) throw new Error(`Falta ${nom}`);
+    const v = leeNum(sc[k]), Nom = nom[0].toUpperCase() + nom.slice(1);
+    if (!isFinite(v)) throw new Error(`${Nom} debe ser un número`);
+    if (pos && v <= 0) throw new Error(`${Nom} debe ser mayor que 0`);
+    if (min !== undefined && v < min) throw new Error(`${Nom} no puede ser menor que ${min}`);
+    if (max !== undefined && v > max) throw new Error(`${Nom} no puede ser mayor que ${max}`);
+    return v;
+  }
+  function refraccion(sc) {
+    return sc.sub === 'prisma' ? prisma(sc) : snell(sc);
+  }
+  function snell(sc) {
+    const n1 = num(sc, 'n1', 'el índice del primer medio', { pos: true }), n2 = num(sc, 'n2', 'el índice del segundo medio', { pos: true }), t1 = num(sc, 't1', 'el ángulo de incidencia', { min: 0, max: 90 });
+    const sen2 = (n1 * Math.sin(t1 * RAD)) / n2, tir = sen2 > 1 + 1e-12, t2 = tir ? NaN : gr(Math.asin(Math.min(1, sen2)));
+    const crit = n1 > n2 ? gr(Math.asin(n2 / n1)) : NaN, brew = gr(Math.atan(n2 / n1)), R0 = ((n1 - n2) / (n1 + n2)) ** 2;
+    const pasos = [{ t: 'Datos', html: `$n_1 = ${f(n1)}$, $n_2 = ${f(n2)}$, ángulo de incidencia $θ_1 = ${f(t1)}°$ (medido desde la normal)` }];
+    pasos.push({ t: 'Ley de Snell', html: `$n_1 sin θ_1 = n_2 sin θ_2$, luego $sin θ_2 = ${f(n1)}·sin ${f(t1)}°/${f(n2)} = ${f(sen2)}$` });
+    pasos.push(tir
+      ? { t: 'Reflexión total interna', html: `$sin θ_2 > 1$: no hay rayo refractado y toda la luz se refleja con $θ_r = θ_1 = ${f(t1)}°$` }
+      : { t: 'Ángulo refractado', html: `$θ_2 = arcsin(${f(sen2)}) = ${f(t2)}°$ ${n1 > n2 ? '(se aleja de la normal: el segundo medio es menos denso ópticamente)' : n1 < n2 ? '(se acerca a la normal)' : '(no se desvía)'}; el rayo se desvía $|θ_1 − θ_2| = ${f(Math.abs(t1 - t2))}°$` });
+    pasos.push(n1 > n2
+      ? { t: 'Ángulo crítico', html: `$θ_c = arcsin(n_2/n_1) = arcsin(${f(n2 / n1)}) = ${f(crit)}°$: con $θ_1 > θ_c$ hay reflexión total` }
+      : { t: 'Ángulo crítico', html: `No hay: $n_1 ≤ n_2$, la luz siempre se refracta al pasar a un medio más denso` });
+    pasos.push({ t: 'Brewster y reflexión a incidencia normal', html: `$θ_B = arctan(n_2/n_1) = ${f(brew)}°$ (con ese ángulo la componente paralela al plano de incidencia no se refleja); a incidencia normal se refleja $R = ((n_1 − n_2)/(n_1 + n_2))^2 = ${f(R0 * 100)} %$` });
+    return { modo: 'refraccion', sub: 'snell', n1, n2, t1, t2, tir, crit, brew, R0, desv: tir ? NaN : Math.abs(t1 - t2), pasos };
+  }
+  function prisma(sc) {
+    const A = num(sc, 'A', 'el ángulo del prisma', { pos: true, max: 150 }), n = num(sc, 'n', 'el índice del prisma', { pos: true }), n0 = num(sc, 'n0', 'el índice del medio', { pos: true }), t1 = num(sc, 't1', 'el ángulo de incidencia', { min: -90, max: 90 });
+    const nr = n / n0, crit = nr > 1 ? gr(Math.asin(1 / nr)) : NaN;
+    const pasos = [{ t: 'Datos', html: `Prisma de ápice $A = ${f(A)}°$ e índice $n = ${f(n)}$ en un medio de índice $${f(n0)}$ (índice relativo $${f(nr)}$); incidencia $θ_1 = ${f(t1)}°$ en la primera cara` }];
+    if (nr <= 1) throw new Error('El prisma tiene que ser ópticamente más denso que el medio que lo rodea (n mayor que el del medio)');
+    const sr1 = Math.sin(t1 * RAD) / nr, r1 = gr(Math.asin(sr1)), r2 = A - r1, sr2 = nr * Math.sin(r2 * RAD);
+    pasos.push({ t: 'Primera cara', html: `$sin r_1 = sin θ_1/n = ${f(sr1)}$, luego $r_1 = ${f(r1)}°$` });
+    pasos.push({ t: 'Dentro del prisma', html: `En el triángulo del rayo, $r_1 + r_2 = A$, luego $r_2 = ${f(A)}° − ${f(r1)}° = ${f(r2)}°$` });
+    const tir = sr2 > 1 + 1e-12 || r2 < -90 || r2 > 90, A2 = A;
+    // incidencia mínima con la que todavía sale luz (r₂ = θc) y desviación mínima
+    const th1lim = A2 > 2 * crit ? NaN : gr(Math.asin(Math.min(1, nr * Math.sin((A2 - crit) * RAD)))), simetrico = nr * Math.sin((A2 / 2) * RAD) <= 1;
+    const t1min = simetrico ? gr(Math.asin(nr * Math.sin((A2 / 2) * RAD))) : NaN, dmin = simetrico ? 2 * t1min - A2 : NaN;
+    let t4 = NaN, desv = NaN;
+    if (tir) pasos.push({ t: 'Segunda cara', html: `$sin θ_4 = n sin r_2 = ${f(sr2)} > 1$: reflexión total interna, no sale luz por la segunda cara` + (isFinite(th1lim) ? `; hace falta $θ_1 ≥ ${f(th1lim)}°$ para que salga` : '; con este ápice no sale luz con ninguna incidencia') });
+    else {
+      t4 = gr(Math.asin(sr2)); desv = t1 + t4 - A;
+      pasos.push({ t: 'Segunda cara', html: `$sin θ_4 = n sin r_2 = ${f(nr)}·sin ${f(r2)}° = ${f(sr2)}$, luego $θ_4 = ${f(t4)}°$` });
+      pasos.push({ t: 'Desviación', html: `$δ = θ_1 + θ_4 − A = ${f(t1)}° + ${f(t4)}° − ${f(A)}° = ${f(desv)}°$` });
+    }
+    pasos.push(simetrico
+      ? { t: 'Desviación mínima', html: `Ocurre con el rayo simétrico ($θ_4 = θ_1$): $θ_1 = arcsin(n sin(A/2)) = ${f(t1min)}°$ y $δ_{mín} = 2 θ_1 − A = ${f(dmin)}°$` }
+      : { t: 'Desviación mínima', html: `El rayo simétrico no llega a salir ($n sin(A/2) > 1$): con este ápice no hay desviación mínima` });
+    return { modo: 'refraccion', sub: 'prisma', A, n, n0, nr, t1, r1, r2, t4, tir, desv, dmin, t1min, th1lim, crit, pasos };
+  }
+
+  /* ---------- Instrumentos: lupa y telescopio ---------- */
+  function instrumento(sc) {
+    return sc.sub === 'telescopio' ? telescopio(sc) : lupa(sc);
+  }
+  function lupa(sc) {
+    const fm = num(sc, 'f', 'la distancia focal', { pos: true }), D = num(sc, 'D', 'la distancia del punto próximo', { pos: true }), enInf = sc.imagen === 'infinito';
+    const s = enInf ? fm : (fm * D) / (fm + D), M = enInf ? D / fm : 1 + D / fm, P = 100 / fm;
+    const pasos = [{ t: 'Datos', html: `Lupa de $f = ${f(fm)} "cm"$ (potencia $P = 1/f = ${f(P)} "D"$) y ojo con punto próximo $D = ${f(D)} "cm"$` }];
+    pasos.push({ t: 'Aumento angular', html: `Es el cociente entre el ángulo con la lupa y el ángulo a simple vista a la distancia $D$: $M = θ′/θ$` });
+    pasos.push(enInf
+      ? { t: 'Imagen en el infinito (ojo relajado)', html: `El objeto va en el foco: $s = f = ${f(s)} "cm"$ y $M = D/f = ${f(D)}/${f(fm)} = ${f(M)}$` }
+      : { t: 'Imagen en el punto próximo (máximo aumento)', html: `$1/s = 1/f + 1/D$, luego $s = ${f(s)} "cm"$ (dentro del foco); la imagen virtual queda a $${f(D)} "cm"$ y $M = 1 + D/f = 1 + ${f(D)}/${f(fm)} = ${f(M)}$` });
+    return { modo: 'instrumento', sub: 'lupa', f: fm, D, enInf, s, M, P, pasos };
+  }
+  function telescopio(sc) {
+    const fo = num(sc, 'fo', 'la focal del objetivo', { pos: true }), fe = num(sc, 'fe', 'la focal del ocular', { pos: true }), Do = num(sc, 'Do', 'el diámetro del objetivo', { pos: true }), gal = sc.tipo === 'galileo', lam = num(sc, 'lam', 'la longitud de onda', { pos: true });
+    const M = fo / fe, L = gal ? fo - fe : fo + fe;
+    if (gal && fe >= fo) throw new Error('En el telescopio de Galileo el ocular tiene que ser más corto que el objetivo');
+    const pupila = Do / M, res = 1.22 * (lam * 1e-9) / (Do / 100), mmin = Do * 10 / 7, mmax = Do * 10 * 2;
+    const pasos = [{ t: 'Datos', html: `Objetivo $f_o = ${f(fo)} "cm"$ de diámetro $D_o = ${f(Do)} "cm"$; ocular ${gal ? 'divergente' : 'convergente'} de $|f_e| = ${f(fe)} "cm"$` }];
+    pasos.push({ t: 'Aumento angular', html: `$M = −f_o/f_e = ${gal ? '' : '−'}${f(fo)}/${f(fe)} = ${f(gal ? M : -M)}$ (${gal ? 'imagen derecha' : 'imagen invertida'})` });
+    pasos.push({ t: 'Longitud del tubo', html: gal ? `El ocular divergente está antes del foco del objetivo: $L = f_o − |f_e| = ${f(L)} "cm"$` : `Los focos coinciden: $L = f_o + f_e = ${f(L)} "cm"$` });
+    pasos.push({ t: 'Pupila de salida', html: `$D_s = D_o/M = ${f(Do)}/${f(M)} = ${f(pupila * 10)} "mm"$ (si es mayor que la pupila del ojo, unos 7 mm de noche, se pierde luz)` });
+    pasos.push({ t: 'Poder de resolución', html: `Criterio de Rayleigh con $λ = ${f(lam)} "nm"$: $θ_{mín} = 1,22 λ/D_o = ${f(res)} "rad" = ${f(res * 206264.806)}″$` });
+    pasos.push({ t: 'Aumentos útiles', html: `Mínimo (pupila de salida de 7 mm) $≈ D_o/7 "mm" = ${f(mmin)}$; máximo útil $≈ 2 D_o("mm") = ${f(mmax)}$` + (M < mmin ? ': con este aumento la pupila de salida es mayor que la del ojo' : M > mmax ? ': con este aumento la imagen sale borrosa, no se ve más detalle' : '') });
+    return { modo: 'instrumento', sub: 'telescopio', tipo: gal ? 'galileo' : 'kepler', fo, fe, Do, lam, M, L, pupila, res, mmin, mmax, pasos };
+  }
+
   function resolver(sc) {
     if (sc.modo === 'sistema') return sistema(sc);
+    if (sc.modo === 'refraccion') return refraccion(sc);
+    if (sc.modo === 'instrumento') return instrumento(sc);
     const T = TIPOS.find((x) => x.clave === sc.tipo);
     if (!T) throw new Error('Elige el tipo de lente o de espejo');
     const fm = lee(sc, 'f', 'la distancia focal'), s = lee(sc, 's', 'la distancia del objeto'), h = lee(sc, 'h', 'la altura del objeto');
@@ -141,6 +231,14 @@ const Optica = (() => {
     { clave: 'sis-contacto', nombre: 'Dos lentes en contacto (f equivalente)', sc: { modo: 'sistema', s: '60', h: '2', datos: 'convergente 20\nconvergente 30 0' } },
     { clave: 'sis-microscopio', nombre: 'Microscopio compuesto (objetivo y ocular)', sc: { modo: 'sistema', s: '1.2', h: '0.1', datos: 'convergente 1\nconvergente 5 9' } },
     { clave: 'sis-afocal', nombre: 'Imagen final en el infinito', sc: { modo: 'sistema', s: '30', h: '2', datos: 'convergente 10\nconvergente 5 20' } },
+    { clave: 'snell-agua', nombre: 'Snell: del aire al agua con 40°', sc: { modo: 'refraccion', sub: 'snell', n1: '1', n2: '1,33', t1: '40' } },
+    { clave: 'snell-total', nombre: 'Reflexión total: del vidrio al aire con 50°', sc: { modo: 'refraccion', sub: 'snell', n1: '1,5', n2: '1', t1: '50' } },
+    { clave: 'prisma-60', nombre: 'Prisma equilátero de vidrio (n = 1,5) con 40° de incidencia', sc: { modo: 'refraccion', sub: 'prisma', A: '60', n: '1,5', n0: '1', t1: '40' } },
+    { clave: 'prisma-no-sale', nombre: 'Prisma de 60° donde no sale la luz (incidencia pequeña)', sc: { modo: 'refraccion', sub: 'prisma', A: '60', n: '1,5', n0: '1', t1: '10' } },
+    { clave: 'lupa-aumento', nombre: 'Lupa de 8 cm de focal con el ojo relajado', sc: { modo: 'instrumento', sub: 'lupa', f: '8', D: '25', imagen: 'infinito' } },
+    { clave: 'lupa-cercano', nombre: 'Lupa de 5 cm con la imagen en el punto próximo', sc: { modo: 'instrumento', sub: 'lupa', f: '5', D: '25', imagen: 'cercano' } },
+    { clave: 'kepler', nombre: 'Telescopio de Kepler: objetivo de 100 cm y ocular de 2,5 cm', sc: { modo: 'instrumento', sub: 'telescopio', tipo: 'kepler', fo: '100', fe: '2,5', Do: '10', lam: '550' } },
+    { clave: 'galileo', nombre: 'Anteojo de Galileo: objetivo de 30 cm y ocular divergente de 6 cm', sc: { modo: 'instrumento', sub: 'telescopio', tipo: 'galileo', fo: '30', fe: '6', Do: '3', lam: '550' } },
     { clave: 'retrovisor', nombre: 'Retrovisor (espejo convexo)', sc: { tipo: 'convexo', f: '30', s: '200', h: '150' } },
   ];
 

@@ -4,7 +4,9 @@
    y la densidad a partir de dos pesadas), continuidad y Bernoulli en una
    tubería, el chorro de Torricelli con su alcance y el tiempo de vaciado,
    viscosidad (Poiseuille y Stokes), tubo de Pitot y medidor de Venturi,
-   fuerza y centro de presiones sobre una pared o compuerta, y capilaridad.
+   fuerza y centro de presiones sobre una pared o compuerta, y capilaridad, y pérdidas de carga en una
+   tubería (Darcy-Weisbach con Colebrook, laminar o turbulenta) con una tabla de densidades y viscosidades
+   (FLUIDOS: valor, temperatura y fuente) y rugosidades (MATERIALES_TUBO).
    Unidades del SI, salvo los diámetros de émbolos, tuberías y orificios
    (en cm), el caudal (en L/s), los radios de capilares y esferas (en mm)
    y los desniveles de los manómetros (en cm), que es como vienen en los
@@ -281,7 +283,55 @@ const Fluidos = (() => {
     return { modo: 'capilar', ga, r, rho, th, c, h, dp, g, pasos };
   }
 
+  /* ---------- Tablas de datos ---------- */
+  // Densidad ρ (kg/m³) y viscosidad dinámica η (Pa·s) a la temperatura T (°C) y 1 atm. Valores redondeados del
+  // CRC Handbook of Chemistry and Physics (agua: tablas IAPWS) y de la Wikipedia en inglés para el aire.
+  const FLUIDOS = [
+    { clave: 'agua0', nombre: 'Agua', T: 0, rho: 999.84, eta: 1.792e-3, fuente: 'CRC Handbook' },
+    { clave: 'agua20', nombre: 'Agua', T: 20, rho: 998.2, eta: 1.002e-3, fuente: 'CRC Handbook' },
+    { clave: 'agua40', nombre: 'Agua', T: 40, rho: 992.2, eta: 0.653e-3, fuente: 'CRC Handbook' },
+    { clave: 'agua60', nombre: 'Agua', T: 60, rho: 983.2, eta: 0.467e-3, fuente: 'CRC Handbook' },
+    { clave: 'agua80', nombre: 'Agua', T: 80, rho: 971.8, eta: 0.355e-3, fuente: 'CRC Handbook' },
+    { clave: 'agua100', nombre: 'Agua', T: 100, rho: 958.4, eta: 0.282e-3, fuente: 'CRC Handbook' },
+    { clave: 'mar20', nombre: 'Agua de mar', T: 20, rho: 1025, eta: 1.08e-3, fuente: 'CRC Handbook (≈ 35 g/kg de sal)' },
+    { clave: 'aire0', nombre: 'Aire', T: 0, rho: 1.293, eta: 1.716e-5, fuente: 'CRC Handbook' },
+    { clave: 'aire20', nombre: 'Aire', T: 20, rho: 1.204, eta: 1.825e-5, fuente: 'CRC Handbook' },
+    { clave: 'mercurio20', nombre: 'Mercurio', T: 20, rho: 13546, eta: 1.526e-3, fuente: 'CRC Handbook' },
+    { clave: 'etanol20', nombre: 'Etanol', T: 20, rho: 789.3, eta: 1.074e-3, fuente: 'CRC Handbook' },
+    { clave: 'benceno20', nombre: 'Benceno', T: 20, rho: 876.5, eta: 0.652e-3, fuente: 'CRC Handbook' },
+    { clave: 'aceite20', nombre: 'Aceite de oliva', T: 20, rho: 912, eta: 0.084, fuente: 'CRC Handbook (≈)' },
+    { clave: 'glicerina20', nombre: 'Glicerina', T: 20, rho: 1261, eta: 1.412, fuente: 'CRC Handbook' },
+  ];
+  // Rugosidad absoluta ε de tuberías nuevas (mm); valores de uso común en tablas de hidráulica (Moody, Crane TP-410).
+  const MATERIALES_TUBO = [['liso', 'Vidrio, cobre o plástico liso', 0], ['pvc', 'PVC', 0.0015], ['acero', 'Acero comercial', 0.045], ['galv', 'Hierro galvanizado', 0.15], ['fundido', 'Hierro fundido', 0.26], ['hormigon', 'Hormigón', 0.5]];
+
+  /* ---------- Pérdidas de carga en una tubería (Darcy-Weisbach) ---------- */
+  // sc: { rho, eta, Q (L/s), d (cm), L (m), eps (mm), g }. Laminar (Re < 2000): f = 64/Re (Poiseuille).
+  // Turbulento (Re > 4000): f de Colebrook-White por iteración. Entre medias se avisa y se usa Colebrook.
+  function tuberia(sc) {
+    const rho = lee(sc, 'rho', 'la densidad del fluido'), eta = lee(sc, 'eta', 'la viscosidad del fluido'), Q = lee(sc, 'Q', 'el caudal') / 1000, d = lee(sc, 'd', 'el diámetro interior') / 100, L = lee(sc, 'L', 'la longitud de la tubería');
+    const eps = (lee(sc, 'eps', 'la rugosidad', { opcional: true, cero: true }) ?? 0) / 1000, g = gDe(sc), A = (Math.PI * d * d) / 4, v = Q / A, Re = (rho * v * d) / eta, rel = eps / d;
+    const lam = Re < 2000, zona = Re >= 2000 && Re <= 4000;
+    let fr, it = 0;
+    if (lam) fr = 64 / Re;
+    else {
+      fr = 0.25 / Math.log10(rel / 3.7 + 5.74 / Re ** 0.9) ** 2; // Swamee-Jain como arranque
+      for (; it < 100; it++) { const nuevo = (-2 * Math.log10(rel / 3.7 + 2.51 / (Re * Math.sqrt(fr)))) ** -2; if (Math.abs(nuevo - fr) < 1e-13) { fr = nuevo; break; } fr = nuevo; }
+    }
+    const hf = (fr * L * v * v) / (2 * d * g), dp = rho * g * hf, W = dp * Q;
+    const pasos = [{ t: 'Datos', html: `Fluido de $ρ = ${f(rho)} "kg/m"^3$ y $η = ${f(eta)} "Pa·s"$; tubería de $d = ${f(d * 100)} "cm"$, $L = ${f(L)} "m"$, rugosidad $ε = ${f(eps * 1000)} "mm"$; caudal $Q = ${f(Q * 1000)} "L/s"$` }];
+    pasos.push({ t: 'Velocidad media', html: `$v = Q/A = {4 Q}/{π d^2} = {4 · ${f(Q)}}/{π · ${f(d)}^2} = ${f(v)} "m/s"$` });
+    pasos.push({ t: 'Número de Reynolds', html: `$Re = {ρ v d}/η = {${f(rho)} · ${f(v)} · ${f(d)}}/{${f(eta)}} = ${f(Re)}$ ⇒ régimen ${lam ? '<b>laminar</b> (Re < 2000)' : zona ? '<b>crítico</b> (2000 a 4000: puede ser laminar o turbulento, el resultado es orientativo)' : '<b>turbulento</b> (Re > 4000)'}` });
+    pasos.push(lam
+      ? { t: 'Factor de fricción (laminar)', html: `$f = 64/Re = 64/${f(Re)} = ${f(fr)}$ (equivale a la ley de Poiseuille)` }
+      : { t: 'Factor de fricción (Colebrook-White)', html: `Rugosidad relativa $ε/d = ${f(rel)}$. Se resuelve por iteración $1/√f = −2 log_{10}(ε/(3,7 d) + 2,51/(Re √f))$ y sale $f = ${f(fr)}$ (${it} iteraciones desde Swamee-Jain)` });
+    pasos.push({ t: 'Pérdida de carga (Darcy-Weisbach)', html: `$h_f = f · L/d · v^2/(2 g) = ${f(fr)} · ${f(L)}/${f(d)} · ${f(v)}^2/(2 · ${f(g)}) = ${f(hf)} "m"$ de columna de fluido` });
+    pasos.push({ t: 'Caída de presión y potencia', html: `$Δp = ρ g h_f = ${f(rho)} · ${f(g)} · ${f(hf)} = ${f(dp)} "Pa"$ (${f(dp / 1e5)} bar) y, para mantener el caudal, la bomba aporta $P = Δp · Q = ${f(W)} "W"$ como mínimo` });
+    return { modo: 'tuberia', rho, eta, Q, d, L, eps, g, A, v, Re, rel, lam, zona, fr, hf, dp, W, gradiente: hf / L, pasos };
+  }
+
   function resolver(sc) {
+    if (sc.modo === 'tuberia') return tuberia(sc);
     if (sc.modo === 'viscosidad') return viscosidad(sc);
     if (sc.modo === 'medidor') return medidor(sc);
     if (sc.modo === 'pared') return pared(sc);
@@ -318,9 +368,12 @@ const Fluidos = (() => {
     { clave: 'presa', nombre: 'Fuerza del agua sobre una presa', sc: { modo: 'pared', rho: '1000', b: '50', hc: '20', h0: '', g: '9,8' } },
     { clave: 'compuerta', nombre: 'Compuerta sumergida en un depósito', sc: { modo: 'pared', rho: '1000', b: '1,5', hc: '2', h0: '3', g: '9,8' } },
     { clave: 'capilar', nombre: 'Agua que sube por un tubo capilar', sc: { modo: 'capilar', gamma: '0,073', r: '0,5', rho: '1000', theta: '0', g: '9,8' } },
+    { clave: 'tuberia-agua', nombre: 'Pérdida de carga: agua a 20 °C en 100 m de tubería de acero de 10 cm', sc: { modo: 'tuberia', fluido: 'agua20', material: 'acero', rho: '998,2', eta: '1,002e-3', Q: '10', d: '10', L: '100', eps: '0,045', g: '9,8' } },
+    { clave: 'tuberia-aceite', nombre: 'Aceite de oliva por un tubo liso: régimen laminar', sc: { modo: 'tuberia', fluido: 'aceite20', material: 'liso', rho: '912', eta: '0,084', Q: '0,2', d: '5', L: '20', eps: '0', g: '9,8' } },
+    { clave: 'tuberia-aire', nombre: 'Aire a 20 °C por un conducto liso de 20 cm', sc: { modo: 'tuberia', fluido: 'aire20', material: 'liso', rho: '1,204', eta: '1,825e-5', Q: '200', d: '20', L: '30', eps: '0', g: '9,8' } },
     { clave: 'mercurio', nombre: 'Mercurio que baja en un capilar', sc: { modo: 'capilar', gamma: '0,49', r: '1', rho: '13600', theta: '140', g: '9,8' } },
   ];
 
-  return { resolver, presion, tuboU, prensa, empuje, bernoulli, torricelli, viscosidad, medidor, pared, capilar, ejemplos, f, ATM };
+  return { resolver, tuberia, FLUIDOS, MATERIALES_TUBO, presion, tuboU, prensa, empuje, bernoulli, torricelli, viscosidad, medidor, pared, capilar, ejemplos, f, ATM };
 })();
 if (typeof module !== 'undefined') module.exports = Fluidos;

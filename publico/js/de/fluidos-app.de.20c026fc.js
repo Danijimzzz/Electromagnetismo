@@ -1,7 +1,7 @@
 (() => {
   const { $, esc, copia, txt } = Herramienta;
   const F = Fluidos, f = F.f, CLAVE = 'fluidos-v1';
-  const MODOS = [['presion', 'Pression à une profondeur'], ['tuboU', 'Tube en U avec deux liquides'], ['prensa', 'Presse hydraulique (Pascal)'], ['empuje', 'Poussée (Archimède)'], ['bernoulli', 'Conduite : continuité et Bernoulli'], ['torricelli', 'Jet d’un réservoir (Torricelli)'], ['viscosidad', 'Viscosité (Poiseuille et Stokes)'], ['medidor', 'Tube de Pitot et débitmètre de Venturi'], ['pared', 'Force sur une paroi ou une vanne'], ['capilar', 'Capillarité (loi de Jurin)']];
+  const MODOS = [['presion', 'Druck in einer Tiefe'], ['tuboU', 'U-Rohr mit zwei Flüssigkeiten'], ['prensa', 'Hydraulische Presse (Pascal)'], ['empuje', 'Auftrieb (Archimedes)'], ['bernoulli', 'Rohr: Kontinuität und Bernoulli'], ['torricelli', 'Strahl aus einem Behälter (Torricelli)'], ['tuberia', 'Druckverluste in einem Rohr (Darcy-Weisbach)'], ['viscosidad', 'Viskosität (Poiseuille und Stokes)'], ['medidor', 'Pitot-Rohr und Venturi-Messer'], ['pared', 'Kraft auf eine Wand oder ein Schütz'], ['capilar', 'Kapillarität (Jurinsches Gesetz)']];
 
   let sc = copia(F.ejemplos[0].sc);
   try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g && MODOS.some(([k]) => k === g.modo)) sc = g; } catch (e) { /* sin almacenamiento */ }
@@ -13,47 +13,51 @@
   const elige = (k, nom, lista) => `<label for="f-${k}">${nom}</label><select id="f-${k}" class="in" data-k="${k}">${opciones(k, lista)}</select>`;
   const sep = (t) => `<div class="sep">${t}</div>`;
   const NOTAS = {
-    presion: 'Si tu laisses vide la pression à la surface, on prend l’atmosphérique, 101 325 Pa. Mets 0 s’il y a du vide au-dessus, comme dans un baromètre. L’aire est facultative : avec elle, on obtient la force sur le fond.',
-    tuboU: 'Le liquide du fond est le plus dense (eau, mercure). Les hauteurs se mesurent depuis la surface de séparation des deux liquides.',
-    prensa: 'Les diamètres des pistons sont en centimètres, comme la course.',
-    empuje: 'Masses volumiques : eau 1000 kg/m³, eau de mer 1025 kg/m³. Le volume est en m³ : on accepte 2e-3 ou 2·10^-3.',
-    bernoulli: 'Les diamètres sont en centimètres et le débit en litres par seconde. La pression peut être absolue ou manométrique : p₂ sort du même type.',
-    viscosidad: 'Viscosité de l’eau 10⁻³ Pa·s, du sang environ 4·10⁻³ Pa·s, de la glycérine 1,5 Pa·s. Dans Poiseuille, le diamètre intérieur est en mm et le débit en mL/s ; dans Stokes, le rayon de la sphère en mm.',
-    medidor: 'La dénivellation du manomètre est en cm. Dans le Venturi, laisse vide la masse volumique du manomètre s’il s’agit de deux tubes verticaux ouverts avec le même fluide.',
-    pared: 'Pour un barrage ou la paroi d’un réservoir, laisse vide la profondeur du bord supérieur : la paroi est mouillée depuis la surface. Pour une vanne immergée, indique à quelle profondeur elle commence.',
-    capilar: 'Tension superficielle de l’eau 0,073 N/m (angle 0°), du mercure 0,49 N/m (environ 140°). Le rayon du tube est en mm.',
-    torricelli: 'H est la hauteur du liquide au-dessus du trou. Le reste est facultatif : avec la hauteur du trou, on obtient la portée, avec son diamètre le débit et avec celui du réservoir le temps de vidange.',
+    presion: 'Lässt du den Druck an der Oberfläche leer, wird der Atmosphärendruck verwendet, 101 325 Pa. Gib 0 ein, wenn darüber Vakuum ist, wie bei einem Barometer. Die Fläche ist optional: Mit ihr erhält man die Kraft auf den Boden.',
+    tuboU: 'Die Flüssigkeit am Boden ist die dichtere (Wasser, Quecksilber). Die Höhen werden von der Trennfläche der beiden Flüssigkeiten aus gemessen.',
+    prensa: 'Die Durchmesser der Kolben sind in Zentimetern anzugeben, ebenso der Weg.',
+    empuje: 'Dichte von Wasser 1000 kg/m³, von Meerwasser 1025 kg/m³. Das Volumen ist in m³ anzugeben: 2e-3 oder 2·10^-3 sind zulässig.',
+    bernoulli: 'Die Durchmesser sind in Zentimetern und der Volumenstrom in Litern pro Sekunde anzugeben. Der Druck kann absolut oder Überdruck sein: p₂ ergibt sich in derselben Art.',
+    viscosidad: 'Viskosität von Wasser 10⁻³ Pa·s, von Blut etwa 4·10⁻³ Pa·s, von Glycerin 1,5 Pa·s. Bei Poiseuille ist der Innendurchmesser in mm und der Volumenstrom in mL/s anzugeben; bei Stokes der Radius der Kugel in mm.',
+    medidor: 'Der Höhenunterschied im Manometer ist in cm anzugeben. Beim Venturi-Messer lässt du die Dichte der Manometerflüssigkeit leer, wenn es zwei offene senkrechte Rohre mit demselben Fluid sind.',
+    pared: 'Für eine Staumauer oder die Wand eines Behälters lässt du die Tiefe der Oberkante leer: Die Wand ist von der Oberfläche an benetzt. Für ein eingetauchtes Schütz gibst du an, in welcher Tiefe es beginnt.',
+    tuberia: 'Wähle das Fluid und das Material, um Dichte, Viskosität und Rauheit auszufüllen, oder gib sie selbst ein. Tabellenwerte (CRC Handbook, Moody); die Viskosität in Pa·s, der Durchmesser in cm und der Volumenstrom in L/s. Bei Re zwischen 2000 und 4000 ist die Strömungsform unsicher.',
+    capilar: 'Oberflächenspannung von Wasser 0,073 N/m (Winkel 0°), von Quecksilber 0,49 N/m (etwa 140°). Der Radius des Rohrs ist in mm anzugeben.',
+    torricelli: 'H ist die Höhe der Flüssigkeit über dem Loch. Der Rest ist optional: Mit der Höhe des Lochs erhält man die Reichweite, mit seinem Durchmesser den Volumenstrom und mit dem des Behälters die Entleerungszeit.',
   };
   function formulario() {
-    let h = elige('modo', 'Que calculer', MODOS);
-    const gr = sep('Facultatif') + fila('g', 'Gravité', 'm/s²');
+    let h = elige('modo', 'Was berechnen', MODOS);
+    const gr = sep('Optional') + fila('g', 'Erdbeschleunigung', 'm/s²');
     if (sc.modo === 'presion') {
-      h += fila('rho', 'Masse volumique du liquide', 'kg/m³') + fila('h', 'Profondeur', 'm') + sep('Facultatif') + fila('p0', 'Pression à la surface', 'Pa') + fila('A', 'Aire du fond', 'm²') + fila('g', 'Gravité', 'm/s²');
+      h += fila('rho', 'Dichte der Flüssigkeit', 'kg/m³') + fila('h', 'Tiefe', 'm') + sep('Optional') + fila('p0', 'Druck an der Oberfläche', 'Pa') + fila('A', 'Bodenfläche', 'm²') + fila('g', 'Erdbeschleunigung', 'm/s²');
     } else if (sc.modo === 'tuboU') {
-      h += elige('buscar', 'Que cherches-tu', [['altura', 'La hauteur de l’autre côté'], ['densidad', 'La masse volumique du liquide ajouté']]);
-      h += fila('rho1', 'Masse volumique du liquide du fond ρ₁', 'kg/m³') + (sc.buscar === 'densidad' ? fila('h1', 'Hauteur du liquide du fond h₁', 'm') : fila('rho2', 'Masse volumique du liquide ajouté ρ₂', 'kg/m³')) + fila('h2', 'Colonne du liquide ajouté h₂', 'm');
+      h += elige('buscar', 'Was suchst du', [['altura', 'Die Höhe auf der anderen Seite'], ['densidad', 'Die Dichte der hinzugefügten Flüssigkeit']]);
+      h += fila('rho1', 'Dichte der Flüssigkeit am Boden ρ₁', 'kg/m³') + (sc.buscar === 'densidad' ? fila('h1', 'Höhe der Flüssigkeit am Boden h₁', 'm') : fila('rho2', 'Dichte der hinzugefügten Flüssigkeit ρ₂', 'kg/m³')) + fila('h2', 'Säule der hinzugefügten Flüssigkeit h₂', 'm');
     } else if (sc.modo === 'prensa') {
-      h += elige('datos', 'Données', [['fuerza', 'Je connais la force sur le petit piston'], ['masa', 'Je connais la masse à soulever']]);
-      h += (sc.datos === 'masa' ? fila('m', 'Masse soulevée', 'kg') : fila('F1', 'Force sur le petit piston F₁', 'N')) + fila('d1', 'Diamètre du petit piston', 'cm') + fila('d2', 'Diamètre du grand piston', 'cm') + sep('Facultatif') + fila('x1', 'Course du petit piston', 'cm') + fila('g', 'Gravité', 'm/s²');
+      h += elige('datos', 'Daten', [['fuerza', 'Ich kenne die Kraft auf den kleinen Kolben'], ['masa', 'Ich kenne die Masse, die angehoben werden soll']]);
+      h += (sc.datos === 'masa' ? fila('m', 'Angehobene Masse', 'kg') : fila('F1', 'Kraft auf den kleinen Kolben F₁', 'N')) + fila('d1', 'Durchmesser des kleinen Kolbens', 'cm') + fila('d2', 'Durchmesser des großen Kolbens', 'cm') + sep('Optional') + fila('x1', 'Weg des kleinen Kolbens', 'cm') + fila('g', 'Erdbeschleunigung', 'm/s²');
     } else if (sc.modo === 'empuje') {
-      h += elige('datos', 'Données', [['cuerpo', 'Je connais le corps : flotte-t-il ou coule-t-il ?'], ['pesadas', 'Je le pèse dans l’air et dans le fluide']]);
-      h += (sc.datos === 'pesadas' ? fila('P', 'Poids dans l’air', 'N') + fila('Pa', 'Poids dans le fluide', 'N') : fila('rhoC', 'Masse volumique du corps', 'kg/m³') + fila('V', 'Volume du corps', 'm³')) + fila('rhoF', 'Masse volumique du fluide', 'kg/m³') + gr;
+      h += elige('datos', 'Daten', [['cuerpo', 'Ich kenne den Körper: Schwimmt er oder sinkt er?'], ['pesadas', 'Ich wiege ihn in Luft und im Fluid']]);
+      h += (sc.datos === 'pesadas' ? fila('P', 'Gewicht in Luft', 'N') + fila('Pa', 'Gewicht im Fluid', 'N') : fila('rhoC', 'Dichte des Körpers', 'kg/m³') + fila('V', 'Volumen des Körpers', 'm³')) + fila('rhoF', 'Dichte des Fluids', 'kg/m³') + gr;
     } else if (sc.modo === 'bernoulli') {
-      h += elige('datos', 'Données', [['v1', 'Je connais la vitesse en 1'], ['Q', 'Je connais le débit']]);
-      h += fila('rho', 'Masse volumique du fluide', 'kg/m³') + fila('d1', 'Diamètre en 1', 'cm') + fila('d2', 'Diamètre en 2', 'cm') + (sc.datos === 'Q' ? fila('Q', 'Débit', 'L/s') : fila('v1', 'Vitesse en 1', 'm/s')) + fila('p1', 'Pression en 1', 'Pa') + sep('Facultatif') + fila('h1', 'Hauteur de 1', 'm') + fila('h2', 'Hauteur de 2', 'm') + fila('g', 'Gravité', 'm/s²');
+      h += elige('datos', 'Daten', [['v1', 'Ich kenne die Geschwindigkeit bei 1'], ['Q', 'Ich kenne den Volumenstrom']]);
+      h += fila('rho', 'Dichte des Fluids', 'kg/m³') + fila('d1', 'Durchmesser bei 1', 'cm') + fila('d2', 'Durchmesser bei 2', 'cm') + (sc.datos === 'Q' ? fila('Q', 'Volumenstrom', 'L/s') : fila('v1', 'Geschwindigkeit bei 1', 'm/s')) + fila('p1', 'Druck bei 1', 'Pa') + sep('Optional') + fila('h1', 'Höhe von 1', 'm') + fila('h2', 'Höhe von 2', 'm') + fila('g', 'Erdbeschleunigung', 'm/s²');
+    } else if (sc.modo === 'tuberia') {
+      h += sep('Fluid') + elige('fluido', 'Fluid (ρ und η aus der Tabelle)', [['', 'Anderes (ich gebe ρ und η ein)'], ...F.FLUIDOS.map((x) => [x.clave, `${x.nombre} a ${x.T} °C`])]) + fila('rho', 'Dichte ρ', 'kg/m³') + fila('eta', 'Dynamische Viskosität η', 'Pa·s')
+        + sep('Rohr') + elige('material', 'Material (Rauheit aus der Tabelle)', [['', 'Anderes (ich gebe ε ein)'], ...F.MATERIALES_TUBO.map(([k, n, e]) => [k, `${n}: ε = ${String(e).replace('.', ',')} mm`])]) + fila('eps', 'Rauheit ε', 'mm') + fila('d', 'Innendurchmesser', 'cm') + fila('L', 'Länge', 'm') + fila('Q', 'Volumenstrom', 'L/s') + gr;
     } else if (sc.modo === 'viscosidad') {
-      h += elige('tipo', 'Cas', [['poiseuille', 'Un fluide dans un tube (Poiseuille)'], ['stokes', 'Une sphère qui tombe (Stokes)']]);
-      if (sc.tipo === 'stokes') h += elige('datos', 'Que cherches-tu', [['eta', 'La vitesse limite'], ['v', 'La viscosité (je mesure la vitesse)']]) + fila('r', 'Rayon de la sphère', 'mm') + fila('rhoE', 'Masse volumique de la sphère', 'kg/m³') + fila('rhoF', 'Masse volumique du fluide', 'kg/m³') + (sc.datos === 'v' ? fila('v', 'Vitesse limite mesurée', 'm/s') : fila('eta', 'Viscosité η', 'Pa·s')) + gr;
-      else h += elige('datos', 'Que cherches-tu', [['dp', 'Le débit'], ['Q', 'La différence de pression']]) + fila('eta', 'Viscosité η', 'Pa·s') + fila('L', 'Longueur du tube', 'm') + fila('d', 'Diamètre intérieur', 'mm') + (sc.datos === 'Q' ? fila('Q', 'Débit', 'mL/s') : fila('dp', 'Différence de pression Δp', 'Pa')) + sep('Facultatif') + fila('rho', 'Masse volumique (pour le nombre de Reynolds)', 'kg/m³');
+      h += elige('tipo', 'Fall', [['poiseuille', 'Ein Fluid in einem Rohr (Poiseuille)'], ['stokes', 'Eine fallende Kugel (Stokes)']]);
+      if (sc.tipo === 'stokes') h += elige('datos', 'Was suchst du', [['eta', 'Die Endgeschwindigkeit'], ['v', 'Die Viskosität (ich messe die Geschwindigkeit)']]) + fila('r', 'Radius der Kugel', 'mm') + fila('rhoE', 'Dichte der Kugel', 'kg/m³') + fila('rhoF', 'Dichte des Fluids', 'kg/m³') + (sc.datos === 'v' ? fila('v', 'Gemessene Endgeschwindigkeit', 'm/s') : fila('eta', 'Viskosität η', 'Pa·s')) + gr;
+      else h += elige('datos', 'Was suchst du', [['dp', 'Der Volumenstrom'], ['Q', 'Die Druckdifferenz']]) + fila('eta', 'Viskosität η', 'Pa·s') + fila('L', 'Länge des Rohrs', 'm') + fila('d', 'Innendurchmesser', 'mm') + (sc.datos === 'Q' ? fila('Q', 'Volumenstrom', 'mL/s') : fila('dp', 'Druckdifferenz Δp', 'Pa')) + sep('Optional') + fila('rho', 'Dichte (für die Reynolds-Zahl)', 'kg/m³');
     } else if (sc.modo === 'medidor') {
-      h += elige('tipo', 'Appareil', [['pitot', 'Tube de Pitot'], ['venturi', 'Débitmètre de Venturi']]) + fila('rhoF', 'Masse volumique du fluide mesuré', 'kg/m³') + fila('dh', 'Dénivellation dans le manomètre Δh', 'cm');
-      h += sc.tipo === 'venturi' ? fila('d1', 'Diamètre de la conduite', 'cm') + fila('d2', 'Diamètre de l’étranglement', 'cm') + sep('Facultatif') + fila('rhoM', 'Masse volumique du liquide du manomètre', 'kg/m³') + fila('g', 'Gravité', 'm/s²') : fila('rhoM', 'Masse volumique du liquide du manomètre', 'kg/m³') + gr;
+      h += elige('tipo', 'Gerät', [['pitot', 'Pitot-Rohr'], ['venturi', 'Venturi-Messer']]) + fila('rhoF', 'Dichte des gemessenen Fluids', 'kg/m³') + fila('dh', 'Höhenunterschied im Manometer Δh', 'cm');
+      h += sc.tipo === 'venturi' ? fila('d1', 'Durchmesser des Rohrs', 'cm') + fila('d2', 'Durchmesser der Verengung', 'cm') + sep('Optional') + fila('rhoM', 'Dichte der Manometerflüssigkeit', 'kg/m³') + fila('g', 'Erdbeschleunigung', 'm/s²') : fila('rhoM', 'Dichte der Manometerflüssigkeit', 'kg/m³') + gr;
     } else if (sc.modo === 'pared') {
-      h += fila('rho', 'Masse volumique du liquide', 'kg/m³') + fila('b', 'Largeur de la paroi ou de la vanne', 'm') + fila('hc', 'Hauteur mouillée (ou de la vanne)', 'm') + sep('Facultatif') + fila('h0', 'Profondeur du bord supérieur', 'm') + fila('g', 'Gravité', 'm/s²');
+      h += fila('rho', 'Dichte der Flüssigkeit', 'kg/m³') + fila('b', 'Breite der Wand oder des Schützes', 'm') + fila('hc', 'Benetzte Höhe (oder des Schützes)', 'm') + sep('Optional') + fila('h0', 'Tiefe der Oberkante', 'm') + fila('g', 'Erdbeschleunigung', 'm/s²');
     } else if (sc.modo === 'capilar') {
-      h += fila('gamma', 'Tension superficielle γ', 'N/m') + fila('r', 'Rayon du tube', 'mm') + fila('rho', 'Masse volumique du liquide', 'kg/m³') + sep('Facultatif') + fila('theta', 'Angle de contact θ', '°') + fila('g', 'Gravité', 'm/s²');
+      h += fila('gamma', 'Oberflächenspannung γ', 'N/m') + fila('r', 'Radius des Rohrs', 'mm') + fila('rho', 'Dichte der Flüssigkeit', 'kg/m³') + sep('Optional') + fila('theta', 'Kontaktwinkel θ', '°') + fila('g', 'Erdbeschleunigung', 'm/s²');
     } else {
-      h += fila('H', 'Hauteur du liquide au-dessus du trou H', 'm') + sep('Facultatif') + fila('y', 'Hauteur du trou au-dessus du sol', 'm') + fila('d', 'Diamètre du trou', 'cm') + fila('D', 'Diamètre du réservoir', 'm') + fila('g', 'Gravité', 'm/s²');
+      h += fila('H', 'Höhe der Flüssigkeit über dem Loch H', 'm') + sep('Optional') + fila('y', 'Höhe des Lochs über dem Boden', 'm') + fila('d', 'Durchmesser des Lochs', 'cm') + fila('D', 'Durchmesser des Behälters', 'm') + fila('g', 'Erdbeschleunigung', 'm/s²');
     }
     $('#campos').innerHTML = h;
     $('#nota').textContent = NOTAS[sc.modo];
@@ -65,12 +69,15 @@
     if (t.tagName !== 'SELECT') return;
     sc[t.dataset.k] = t.value;
     if (t.dataset.k === 'modo') sc = copia(F.ejemplos.find((x) => x.sc.modo === t.value).sc);
-    else { const ej = F.ejemplos.find((x) => x.sc.modo === sc.modo && x.sc[t.dataset.k] === t.value); if (ej) for (const [k, v] of Object.entries(ej.sc)) if (vacioC(sc[k])) sc[k] = v; }
+    else if (t.dataset.k === 'fluido' || t.dataset.k === 'material') {
+      const fl = F.FLUIDOS.find((x) => x.clave === sc.fluido), ma = F.MATERIALES_TUBO.find((x) => x[0] === sc.material), c = (x) => String(+x.toPrecision(6)).replace('.', ',');
+      if (t.dataset.k === 'fluido' && fl) { sc.rho = c(fl.rho); sc.eta = c(fl.eta); } if (t.dataset.k === 'material' && ma) sc.eps = c(ma[2]);
+    } else { const ej = F.ejemplos.find((x) => x.sc.modo === sc.modo && x.sc[t.dataset.k] === t.value); if (ej) for (const [k, v] of Object.entries(ej.sc)) if (vacioC(sc[k])) sc[k] = v; }
     $('#ejemplos').value = ''; formulario(); calcula();
   });
 
   const sel = $('#ejemplos');
-  sel.innerHTML = '<option value="">Exemples…</option>' + F.ejemplos.map((e) => `<option value="${e.clave}">${e.nombre}</option>`).join('');
+  sel.innerHTML = '<option value="">Beispiele…</option>' + F.ejemplos.map((e) => `<option value="${e.clave}">${e.nombre}</option>`).join('');
   sel.addEventListener('change', () => { if (sel.value) abrirEjemplo(sel.value); });
   function abrirEjemplo(clave) {
     const e = F.ejemplos.find((x) => x.clave === clave);
@@ -90,47 +97,51 @@
     err.hidden = true; guarda();
     let h = '', ley = '';
     if (sol.modo === 'presion') {
-      h = dato('Pression manométrique', `p<sub>man</sub> = ${f(sol.pm)} Pa`) + dato('Pression absolue', `p = ${f(sol.pa)} Pa`) + dato('En atmosphères', `p = ${f(sol.pa / F.ATM)} atm`) + (sol.A ? dato('Force sur le fond', `F = ${f(sol.F)} N`) : '');
-      ley = 'Les flèches représentent la pression sur la sonde : à une même profondeur, elle pousse également dans toutes les directions.';
+      h = dato('Überdruck', `p<sub>Über</sub> = ${f(sol.pm)} Pa`) + dato('Absoluter Druck', `p = ${f(sol.pa)} Pa`) + dato('In Atmosphären', `p = ${f(sol.pa / F.ATM)} atm`) + (sol.A ? dato('Kraft auf den Boden', `F = ${f(sol.F)} N`) : '');
+      ley = 'Die Pfeile sind der Druck auf die Sonde: In gleicher Tiefe drückt er in alle Richtungen gleich stark.';
     } else if (sol.modo === 'tuboU') {
-      h = (sol.buscar === 'densidad' ? dato('Masse volumique du liquide ajouté', `ρ₂ = ${f(sol.rho2)} kg/m³`) : dato('Hauteur de l’autre côté', `h₁ = ${f(sol.h1)} m`)) + dato('Dénivelé entre les surfaces', `Δh = ${f(sol.dh)} m`);
-      ley = 'Quand on verse le liquide le moins dense dans une branche, l’autre monte dans la branche opposée. Sur la ligne pointillée, la pression est la même des deux côtés.';
+      h = (sol.buscar === 'densidad' ? dato('Dichte der hinzugefügten Flüssigkeit', `ρ₂ = ${f(sol.rho2)} kg/m³`) : dato('Höhe auf der anderen Seite', `h₁ = ${f(sol.h1)} m`)) + dato('Höhenunterschied zwischen den Oberflächen', `Δh = ${f(sol.dh)} m`);
+      ley = 'Gießt man die weniger dichte Flüssigkeit in einen Schenkel, steigt die andere im gegenüberliegenden. Auf der gepunkteten Linie ist der Druck auf beiden Seiten gleich.';
     } else if (sol.modo === 'prensa') {
-      h = (sol.datos === 'masa' ? dato('Force nécessaire', `F₁ = ${f(sol.F1)} N`) : dato('Force sur le grand piston', `F₂ = ${f(sol.F2)} N`)) + dato('Pression dans le liquide', `p = ${f(sol.pr)} Pa`) + dato('Multiplie la force par', `A₂/A₁ = ${f(sol.k)}`) + (sol.x1 ? dato('Le grand piston monte', `x₂ = ${f(sol.x2)} cm`) : '');
-      ley = 'Quand le petit piston descend, le liquide pousse le grand avec la même pression et une force bien plus grande, mais le fait monter beaucoup moins.';
+      h = (sol.datos === 'masa' ? dato('Erforderliche Kraft', `F₁ = ${f(sol.F1)} N`) : dato('Kraft auf den großen Kolben', `F₂ = ${f(sol.F2)} N`)) + dato('Druck in der Flüssigkeit', `p = ${f(sol.pr)} Pa`) + dato('Vervielfacht die Kraft um', `A₂/A₁ = ${f(sol.k)}`) + (sol.x1 ? dato('Der große Kolben steigt um', `x₂ = ${f(sol.x2)} cm`) : '');
+      ley = 'Wenn der kleine Kolben sinkt, drückt die Flüssigkeit den großen mit demselben Druck und einer viel größeren Kraft, hebt ihn aber viel weniger.';
     } else if (sol.modo === 'empuje') {
       if (sol.datos === 'pesadas') {
-        h = dato('Poussée', `E = ${f(sol.E)} N`) + dato('Volume', `V = ${f(sol.V)} m³`) + dato('Masse volumique du corps', `ρ = ${f(sol.rhoC)} kg/m³`);
-        ley = 'Le dynamomètre indique moins à mesure que le corps entre dans le fluide : la différence est la poussée.';
+        h = dato('Auftrieb', `E = ${f(sol.E)} N`) + dato('Volumen', `V = ${f(sol.V)} m³`) + dato('Dichte des Körpers', `ρ = ${f(sol.rhoC)} kg/m³`);
+        ley = 'Der Kraftmesser zeigt weniger an, je weiter der Körper ins Fluid eintaucht: Die Differenz ist der Auftrieb.';
       } else {
-        h = dato('Poids', `P = ${f(sol.P)} N`) + dato('Poussée totalement immergé', `E = ${f(sol.Emax)} N`) + (sol.flota ? dato('Il flotte avec une partie immergée', `${f((100 * sol.rhoC) / sol.rhoF)} %`) + dato('Volume immergé', `V<sub>s</sub> = ${f(sol.Vs)} m³`) : sol.flota === false ? dato('Il coule avec un poids apparent', `P<sub>ap</sub> = ${f(sol.Pa)} N`) + dato('Accélération au lâcher', `a = ${f(sol.a)} m/s²`) : dato('Équilibre', 'ne monte ni ne descend'));
-        ley = sol.flota ? 'En rouge le poids et en vert la poussée, qui augmente avec la partie immergée. Le corps oscille jusqu’à ce que les deux s’égalent.' : 'En rouge le poids et en vert la poussée. Le poids l’emporte et le corps va au fond.';
+        h = dato('Gewichtskraft', `P = ${f(sol.P)} N`) + dato('Auftrieb bei ganz eingetauchtem Körper', `E = ${f(sol.Emax)} N`) + (sol.flota ? dato('Er schwimmt mit eingetauchtem Anteil', `${f((100 * sol.rhoC) / sol.rhoF)} %`) + dato('Eingetauchtes Volumen', `V<sub>e</sub> = ${f(sol.Vs)} m³`) : sol.flota === false ? dato('Er sinkt mit scheinbarem Gewicht', `P<sub>sch</sub> = ${f(sol.Pa)} N`) + dato('Beschleunigung beim Loslassen', `a = ${f(sol.a)} m/s²`) : dato('Gleichgewicht', 'steigt nicht und sinkt nicht'));
+        ley = sol.flota ? 'In Rot die Gewichtskraft und in Grün der Auftrieb, der mit dem eingetauchten Teil wächst. Der Körper schwingt, bis beide gleich sind.' : 'In Rot die Gewichtskraft und in Grün der Auftrieb. Die Gewichtskraft überwiegt, und der Körper sinkt auf den Grund.';
       }
     } else if (sol.modo === 'bernoulli') {
-      h = dato('Vitesse en 2', `v₂ = ${f(sol.v2)} m/s`) + dato('Pression en 2', `p₂ = ${f(sol.p2)} Pa`) + dato('Débit', `Q = ${f(sol.Q * 1000)} L/s`) + (sol.datos === 'Q' ? dato('Vitesse en 1', `v₁ = ${f(sol.v1)} m/s`) : '');
-      ley = 'Chaque point est une goutte de fluide : elle va plus vite là où le tuyau est étroit. La hauteur des tubes au-dessus indique la pression.';
+      h = dato('Geschwindigkeit bei 2', `v₂ = ${f(sol.v2)} m/s`) + dato('Druck bei 2', `p₂ = ${f(sol.p2)} Pa`) + dato('Volumenstrom', `Q = ${f(sol.Q * 1000)} L/s`) + (sol.datos === 'Q' ? dato('Geschwindigkeit bei 1', `v₁ = ${f(sol.v1)} m/s`) : '');
+      ley = 'Jeder Punkt ist ein Fluidteilchen: Es strömt schneller, wo das Rohr eng ist. Die Höhe der oberen Rohre zeigt den Druck an.';
+    } else if (sol.modo === 'tuberia') {
+      h = dato('Mittlere Geschwindigkeit', `v = ${f(sol.v)} m/s`) + dato('Reynolds-Zahl', `Re = ${f(sol.Re)} (${sol.lam ? 'laminar' : sol.zona ? 'kritisch' : 'turbulento'})`) + dato('Reibungsbeiwert', `f = ${f(sol.fr)}`)
+        + dato('Druckverlust', `h<sub>f</sub> = ${f(sol.hf)} m (${f(sol.gradiente * 100)} m je 100 m)`) + dato('Druckabfall', `Δp = ${f(sol.dp)} Pa = ${f(sol.dp / 1e5)} bar`) + dato('Minimale Pumpenleistung', `P = ${f(sol.W)} W`);
+      ley = sol.lam ? 'Laminare Strömung: Das Geschwindigkeitsprofil ist eine Parabel (die Mitte strömt mit der doppelten mittleren Geschwindigkeit) und der Verlust ist dem Volumenstrom proportional.' : 'Turbulente Strömung: Das Profil ist flacher und der Verlust wächst fast mit dem Quadrat der Geschwindigkeit. Die obere Linie ist der Druck entlang des Rohrs.';
     } else if (sol.modo === 'viscosidad') {
-      if (sol.tipo === 'stokes') { h = (sol.datos === 'v' ? dato('Viscosité', `η = ${f(sol.eta)} Pa·s`) : dato('Vitesse limite', `v = ${f(sol.v)} m/s`)) + dato('Nombre de Reynolds', `Re = ${f(sol.Re)}`) + dato('Temps caractéristique', `τ = ${f(sol.tau)} s`); ley = 'La sphère accélère puis est freinée jusqu’à sa vitesse limite : en rouge le poids, en vert la poussée et en orange le frottement visqueux, qui augmente avec la vitesse.'; }
-      else { h = (sol.datos === 'Q' ? dato('Différence de pression', `Δp = ${f(sol.dp)} Pa`) : dato('Débit', `Q = ${f(sol.Q * 1e6)} mL/s`)) + dato('Vitesse moyenne', `v̄ = ${f(sol.vm)} m/s`) + dato('Vitesse au centre', `v<sub>max</sub> = ${f(sol.vmax)} m/s`) + dato('Nombre de Reynolds', `Re = ${f(sol.Re)}`); ley = 'Profil parabolique : le fluide va plus vite au centre et est immobile contre la paroi. Les flèches représentent la vitesse de chaque couche.'; }
+      if (sol.tipo === 'stokes') { h = (sol.datos === 'v' ? dato('Viskosität', `η = ${f(sol.eta)} Pa·s`) : dato('Endgeschwindigkeit', `v = ${f(sol.v)} m/s`)) + dato('Reynolds-Zahl', `Re = ${f(sol.Re)}`) + dato('Charakteristische Zeit', `τ = ${f(sol.tau)} s`); ley = 'Die Kugel beschleunigt und wird bis zu ihrer Endgeschwindigkeit gebremst: in Rot die Gewichtskraft, in Grün der Auftrieb und in Orange die zähe Reibung, die mit der Geschwindigkeit wächst.'; }
+      else { h = (sol.datos === 'Q' ? dato('Druckdifferenz', `Δp = ${f(sol.dp)} Pa`) : dato('Volumenstrom', `Q = ${f(sol.Q * 1e6)} mL/s`)) + dato('Mittlere Geschwindigkeit', `v̄ = ${f(sol.vm)} m/s`) + dato('Geschwindigkeit in der Mitte', `v<sub>max</sub> = ${f(sol.vmax)} m/s`) + dato('Reynolds-Zahl', `Re = ${f(sol.Re)}`); ley = 'Parabelförmiges Profil: Das Fluid strömt in der Mitte am schnellsten und steht an der Wand still. Die Pfeile sind die Geschwindigkeit jeder Schicht.'; }
     } else if (sol.modo === 'medidor') {
-      h = dato('Différence de pression', `Δp = ${f(sol.dp)} Pa`) + (sol.tipo === 'venturi' ? dato('Vitesse dans la conduite', `v₁ = ${f(sol.v1)} m/s`) + dato('Débit', `Q = ${f(sol.Q * 1000)} L/s`) : dato('Vitesse du fluide', `v = ${f(sol.v)} m/s = ${f(sol.v * 3.6)} km/h`));
-      ley = sol.tipo === 'venturi' ? 'Dans l’étranglement, le fluide va plus vite et la pression baisse : le manomètre mesure cette différence et le débit en découle.' : 'L’ouverture du tube freine le fluide (pression totale) et la prise latérale mesure la pression statique : la dénivellation donne la vitesse.';
+      h = dato('Druckdifferenz', `Δp = ${f(sol.dp)} Pa`) + (sol.tipo === 'venturi' ? dato('Geschwindigkeit im Rohr', `v₁ = ${f(sol.v1)} m/s`) + dato('Volumenstrom', `Q = ${f(sol.Q * 1000)} L/s`) : dato('Geschwindigkeit des Fluids', `v = ${f(sol.v)} m/s = ${f(sol.v * 3.6)} km/h`));
+      ley = sol.tipo === 'venturi' ? 'In der Verengung strömt das Fluid schneller und der Druck sinkt: Das Manometer misst diese Differenz, und daraus ergibt sich der Volumenstrom.' : 'Die Öffnung des Rohrs bremst das Fluid ab (Gesamtdruck), und die seitliche Bohrung misst den statischen Druck: Der Höhenunterschied ergibt die Geschwindigkeit.';
     } else if (sol.modo === 'pared') {
-      h = dato('Force du liquide', `F = ${f(sol.F)} N`) + dato('Centre de poussée', `à ${f(sol.yc)} m de profondeur`) + dato('Moment au bord inférieur', `M = ${f(sol.M)} N·m`);
-      ley = 'Les flèches représentent la pression, qui augmente avec la profondeur. La résultante s’exerce au centre de poussée, sous le centre de la paroi.';
+      h = dato('Kraft der Flüssigkeit', `F = ${f(sol.F)} N`) + dato('Druckmittelpunkt', `in ${f(sol.yc)} m Tiefe`) + dato('Moment an der Unterkante', `M = ${f(sol.M)} N·m`);
+      ley = 'Die Pfeile sind der Druck, der mit der Tiefe wächst. Die Resultierende greift im Druckmittelpunkt an, unterhalb des Schwerpunkts der Wand.';
     } else if (sol.modo === 'capilar') {
-      h = dato(sol.h >= 0 ? 'Monte' : 'Descend', `h = ${f(Math.abs(sol.h) * 1000)} mm`) + dato('Pression sous le ménisque', `Δp = ${f(sol.dp)} Pa`);
-      ley = sol.h >= 0 ? 'Le liquide mouille le tube, le ménisque est concave et la tension superficielle le fait monter.' : 'Le liquide ne mouille pas le tube, le ménisque est convexe et reste en dessous du niveau extérieur.';
+      h = dato(sol.h >= 0 ? 'Steigt' : 'Sinkt', `h = ${f(Math.abs(sol.h) * 1000)} mm`) + dato('Druck unter dem Meniskus', `Δp = ${f(sol.dp)} Pa`);
+      ley = sol.h >= 0 ? 'Die Flüssigkeit benetzt das Rohr, der Meniskus ist konkav, und die Oberflächenspannung zieht sie hoch.' : 'Die Flüssigkeit benetzt das Rohr nicht, der Meniskus ist konvex und liegt unter dem Außenpegel.';
     } else {
-      h = dato('Vitesse de sortie', `v = ${f(sol.v)} m/s`) + (sol.x !== null ? dato('Portée', `x = ${f(sol.x)} m`) : '') + (sol.Q ? dato('Débit', `Q = ${f(sol.Q * 1000)} L/s`) : '') + (sol.tv ? dato('Temps de vidange', `t = ${f(sol.tv)} s`) : '');
-      ley = 'Le jet sort à l’horizontale avec la vitesse de chute libre depuis la surface, puis tombe comme un tir horizontal.';
+      h = dato('Austrittsgeschwindigkeit', `v = ${f(sol.v)} m/s`) + (sol.x !== null ? dato('Wurfweite', `x = ${f(sol.x)} m`) : '') + (sol.Q ? dato('Volumenstrom', `Q = ${f(sol.Q * 1000)} L/s`) : '') + (sol.tv ? dato('Entleerungszeit', `t = ${f(sol.tv)} s`) : '');
+      ley = 'Der Strahl tritt waagerecht mit der Geschwindigkeit des freien Falls von der Oberfläche aus und fällt dann wie bei einem waagerechten Wurf.';
     }
     $('#resumen').innerHTML = h; $('#leyenda').textContent = ley;
     $('#pasos').innerHTML = sol.pasos.map((p) => `<li><strong>${Mates.html(p.t)}</strong>${Mates.html(p.html, true)}</li>`).join('');
     tA = 0; gotas = null; bernoulliPaso = null; dibuja();
   }
 
-  $('#play').addEventListener('click', () => { anda = !anda; $('#play').textContent = anda ? '⏸ Pause' : '▶ Reprendre'; });
+  $('#play').addEventListener('click', () => { anda = !anda; $('#play').textContent = anda ? '⏸ Pause' : '▶ Weiter'; });
   function colores() { const cs = getComputedStyle(document.documentElement); for (const k of ['--ink', '--muted', '--line', '--accent', '--bg', '--peso', '--normal', '--roz', '--suelo', '--cuerpo', '--panel', '--agua', '--aceite']) col[k] = cs.getPropertyValue(k).trim(); }
   function texto(g, x, y, t, color = col['--ink'], al = 'center', peso = '') { g.font = `${peso}12px "IBM Plex Sans", system-ui, sans-serif`; g.fillStyle = color; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(t, x, y); }
   function flecha(g, x, y, dx, dy, color) {
@@ -171,9 +182,25 @@
       for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4, cx = Math.cos(a), cy = Math.sin(a); flecha(g, xp + cx * (L + 9), yp + cy * (L + 9), -cx * L, -cy * L, col['--peso']); }
       punto(g, xp, yp, 7, col['--ink']);
       cota(g, x2 + 16, ySup, yp, `h = ${txt(f(sol.h))} m`);
-      texto(g, x2 + 22, ySup - 10, sol.p0 ? `p₀ = ${txt(f(sol.p0))} Pa` : 'vide (p₀ = 0)', col['--muted'], 'left');
-      texto(g, 14, 16, `p = ${txt(f(sol.pa))} Pa · manométrique ${txt(f(sol.pm))} Pa`, col['--ink'], 'left', '600 ');
-      if (sol.A) texto(g, xp, yF - 30, `F = ${txt(f(sol.F))} N sur le fond`, col['--ink'], 'center', '600 ');
+      texto(g, x2 + 22, ySup - 10, sol.p0 ? `p₀ = ${txt(f(sol.p0))} Pa` : 'Vakuum (p₀ = 0)', col['--muted'], 'left');
+      texto(g, 14, 16, `p = ${txt(f(sol.pa))} Pa · Überdruck ${txt(f(sol.pm))} Pa`, col['--ink'], 'left', '600 ');
+      if (sol.A) texto(g, xp, yF - 30, `F = ${txt(f(sol.F))} N auf den Boden`, col['--ink'], 'center', '600 ');
+    } else if (sol.modo === 'tuberia') {
+      const x1 = 30, x2 = w - 140, yc = h * 0.58, R = Math.min(h * 0.2, 48), n = 7, umax = sol.lam ? 2 : (2 * n + 1) * (n + 1) / (2 * n * n), perfil = (u) => (sol.lam ? 1 - u * u : (1 - Math.abs(u)) ** (1 / n)) * umax; // u = r/R, en unidades de la velocidad media
+      g.fillStyle = col['--suelo']; g.fillRect(x1, yc - R - 7, x2 - x1, 7); g.fillRect(x1, yc + R, x2 - x1, 7);
+      g.globalAlpha = 0.35; g.fillStyle = col['--agua']; g.fillRect(x1, yc - R, x2 - x1, 2 * R); g.globalAlpha = 1;
+      const N = 26, vis = (x2 - x1) * 0.18;
+      for (let k = 0; k < N; k++) {
+        const u = ((k * 0.618) % 1) * 2 - 1, y = yc + u * R * 0.93, ancho = x2 - x1, x = x1 + ((k * 97.3) % ancho + t * vis * perfil(u * 0.93)) % ancho;
+        punto(g, x, y, 2.6, col['--accent']);
+      }
+      for (const fx of [0.2, 0.5, 0.8]) { const xp = x1 + (x2 - x1) * fx; g.strokeStyle = col['--peso']; g.lineWidth = 1.6; g.beginPath(); for (let k = 0; k <= 24; k++) { const u = -1 + k / 12, xx = xp + (perfil(u) / umax) * 40; k ? g.lineTo(xx, yc + u * R) : g.moveTo(xx, yc + u * R); } g.stroke(); g.strokeStyle = col['--muted']; g.lineWidth = 1; g.beginPath(); g.moveTo(xp, yc - R); g.lineTo(xp, yc + R); g.stroke(); }
+      const yP0 = h * 0.2, yP1 = h * 0.2 + Math.min(h * 0.18, 12 + 60 * (1 - Math.exp(-sol.hf / (sol.L * 0.05 + 1))));
+      g.strokeStyle = col['--ink']; g.lineWidth = 2; g.beginPath(); g.moveTo(x1, yP0); g.lineTo(x2, yP1); g.stroke(); g.setLineDash([4, 4]); g.lineWidth = 1; g.strokeStyle = col['--muted']; g.beginPath(); g.moveTo(x1, yP0); g.lineTo(x2, yP0); g.stroke(); g.setLineDash([]);
+      cota(g, x2 + 14, yP0, yP1, `Δp = ${txt(f(sol.dp))} Pa`, col['--ink']);
+      texto(g, x1, yP0 - 14, 'Druck', col['--muted'], 'left');
+      texto(g, 14, 16, `${sol.lam ? 'Laminar' : sol.zona ? 'Kritisch' : 'Turbulent'} · Re = ${txt(f(sol.Re))} · f = ${txt(f(sol.fr))} · hf = ${txt(f(sol.hf))} m`, col['--ink'], 'left', '600 ');
+      texto(g, (x1 + x2) / 2, yc + R + 24, `d = ${txt(f(sol.d * 100))} cm · L = ${txt(f(sol.L))} m`, col['--muted'], 'center');
     } else if (sol.modo === 'tuboU') {
       const ciclo = 6, s = suave((t % ciclo) / 2.5);
       const ancho = 38, xa = w * 0.3, xb = Math.min(w * 0.62, xa + 260), yb = h - 36, yi0 = h * 0.62;
@@ -205,7 +232,7 @@
       texto(g, xG, yG - 30, sol.m ? `${txt(f(sol.m))} kg` : 'carga', col['--ink']);
       flecha(g, xP, yP - 60, 0, 48, col['--peso']); texto(g, xP + 10, yP - 66, `F₁ = ${txt(f(sol.F1))} N`, col['--peso'], 'left');
       flecha(g, xG + wG / 2 + 22, yG + 50, 0, -60, col['--normal']); texto(g, xG + wG / 2 + 30, yG + 20, `F₂ = ${txt(f(sol.F2))} N`, col['--normal'], 'left');
-      texto(g, 14, 16, `p = ${txt(f(sol.pr))} Pa dans tout le liquide · A₂/A₁ = ${txt(f(sol.k))}`, col['--ink'], 'left', '600 ');
+      texto(g, 14, 16, `p = ${txt(f(sol.pr))} Pa in der ganzen Flüssigkeit · A₂/A₁ = ${txt(f(sol.k))}`, col['--ink'], 'left', '600 ');
     } else if (sol.modo === 'empuje') {
       const x1 = w * 0.14, x2 = Math.min(w * 0.7, x1 + 460), ySup = h * 0.34, yF = h - 20, L = Math.min(76, (yF - ySup) * 0.4), xc = (x1 + x2) / 2;
       g.fillStyle = col['--suelo']; g.fillRect(x1 - 4, h * 0.2, 4, yF - h * 0.2 + 4); g.fillRect(x2, h * 0.2, 4, yF - h * 0.2 + 4); g.fillRect(x1 - 4, yF, x2 - x1 + 8, 4);
@@ -220,7 +247,7 @@
         for (let k = 0; k < 8; k++) g.lineTo(xc + (k % 2 ? 6 : -6), 30 + ((yTop - 50) * (k + 1)) / 9);
         g.lineTo(xc, yTop - 14); g.lineTo(xc, yTop); g.stroke();
         g.fillStyle = col['--panel']; g.strokeStyle = col['--line']; g.fillRect(xc + 14, 18, 116, 24); g.strokeRect(xc + 14, 18, 116, 24);
-        texto(g, xc + 72, 30, `indique ${txt(f(lect))} N`, col['--ink'], 'center', '600 ');
+        texto(g, xc + 72, 30, `zeigt ${txt(f(lect))} N an`, col['--ink'], 'center', '600 ');
         g.fillStyle = col['--roz']; g.fillRect(xc - L / 2, yTop, L, L);
         flecha(g, xc, yTop + L / 2, 0, sol.P * escF, col['--peso']);
         if (sub > 0) flecha(g, xc - L / 2 - 14, yTop + L, 0, -sol.E * sub * escF, col['--normal']);
@@ -240,7 +267,7 @@
         texto(g, xc - L / 2 - 10, yTop + L / 2 - 30, 'E', col['--normal'], 'right', '600 ');
         texto(g, 14, 16, `P = ${txt(f(sol.P))} N · E = ${txt(f(sol.Emax * sub))} N`, col['--ink'], 'left', '600 ');
       }
-      texto(g, x2 - 8, yF - 12, `fluide : ρ = ${txt(f(sol.rhoF))} kg/m³`, col['--muted'], 'right');
+      texto(g, x2 - 8, yF - 12, `Fluid: ρ = ${txt(f(sol.rhoF))} kg/m³`, col['--muted'], 'right');
     } else if (sol.modo === 'bernoulli') {
       const xa = 20, xb = w - 20, xm1 = w * 0.42, xm2 = w * 0.56, Dmax = Math.min(h * 0.32, 110);
       const r1 = (Dmax * Math.min(1, sol.d1 / Math.max(sol.d1, sol.d2))) / 2, r2 = (Dmax * Math.min(1, sol.d2 / Math.max(sol.d1, sol.d2))) / 2;
@@ -278,7 +305,7 @@
         const k = 50;
         flecha(g, xc, y, 0, k, col['--peso']); flecha(g, xc - 22, y, 0, -k * (sol.rhoF / sol.rhoE), col['--normal']); flecha(g, xc + 22, y, 0, -k * (1 - sol.rhoF / sol.rhoE) * fr, col['--roz']);
         texto(g, x2 + 14, h * 0.4, `v = ${txt(f(sol.v * fr))} m/s`, col['--ink'], 'left', '600 ');
-        texto(g, x2 + 14, h * 0.4 + 20, `v limite ${txt(f(sol.v))} m/s`, col['--muted'], 'left');
+        texto(g, x2 + 14, h * 0.4 + 20, `v Ende ${txt(f(sol.v))} m/s`, col['--muted'], 'left');
       } else {
         const xa = 20, xb = w - 20, cy = h * 0.5, R0 = Math.min(h * 0.32, 90);
         g.fillStyle = col['--agua']; g.fillRect(xa, cy - R0, xb - xa, 2 * R0);
@@ -290,8 +317,8 @@
         if (!gotas) { gotas = []; for (let k = 0; k < 70; k++) gotas.push({ x: xa + Math.random() * (xb - xa), s: Math.random() * 1.9 - 0.95 }); }
         for (const q of gotas) punto(g, q.x, cy + q.s * R0, 2, col['--ink']);
         bernoulliPaso = (dt) => { for (const q of gotas) { q.x += (1 - q.s * q.s) * 0.25 * w * dt; if (q.x > xb) q.x = xa + (q.x - xb) % 20; } };
-        texto(g, 14, 16, `v̄ = ${txt(f(sol.vm))} m/s · centre ${txt(f(sol.vmax))} m/s · Re = ${txt(f(sol.Re, 3))}`, col['--ink'], 'left', '600 ');
-        texto(g, w - 14, h - 10, `Δp = ${txt(f(sol.dp))} Pa sur ${txt(f(sol.L))} m`, col['--muted'], 'right');
+        texto(g, 14, 16, `v̄ = ${txt(f(sol.vm))} m/s · Mitte ${txt(f(sol.vmax))} m/s · Re = ${txt(f(sol.Re, 3))}`, col['--ink'], 'left', '600 ');
+        texto(g, w - 14, h - 10, `Δp = ${txt(f(sol.dp))} Pa auf ${txt(f(sol.L))} m`, col['--muted'], 'right');
       }
     } else if (sol.modo === 'medidor') {
       const xa = 20, xb = w - 20, cy = h * 0.32, R1 = Math.min(h * 0.14, 40), R2 = sol.tipo === 'venturi' ? R1 * (sol.d2 / sol.d1) : R1, xm1 = w * 0.42, xm2 = w * 0.56;
@@ -327,7 +354,7 @@
       g.fillStyle = col['--suelo']; g.fillRect(xc - rr - 3, 10, 3, h - 30); g.fillRect(xc + rr, 10, 3, h - 30);
       g.strokeStyle = col['--ink']; g.setLineDash([4, 4]); g.lineWidth = 1; g.beginPath(); g.moveTo(x1, yN); g.lineTo(x2, yN); g.stroke(); g.setLineDash([]);
       cota(g, xc + rr + 30, yN, yT, `h = ${txt(f(sol.h * 1000 * s))} mm`);
-      texto(g, 14, 16, `r = ${txt(f(sol.r * 1000))} mm · θ = ${txt(f(sol.th))}° (tube hors échelle)`, col['--ink'], 'left', '600 ');
+      texto(g, 14, 16, `r = ${txt(f(sol.r * 1000))} mm · θ = ${txt(f(sol.th))}° (Rohr nicht maßstäblich)`, col['--ink'], 'left', '600 ');
     } else {
       const yv = sol.y ?? sol.H / 2, alto = sol.H + yv, rango = 2 * Math.sqrt(sol.H * yv), tw = Math.min(w * 0.22, 150);
       const s = Math.min((h - 50) / alto, (w - tw - 60) / Math.max(rango, 0.1)), yS = h - 18, xo = 20 + tw, yo = yS - yv * s, ySup = yo - sol.H * s;
@@ -346,7 +373,7 @@
         cota(g, xo + 18, yo + 8, yS, `y = ${txt(f(sol.y))} m`);
         if (sol.x) { g.strokeStyle = col['--muted']; g.lineWidth = 1; g.beginPath(); g.moveTo(xo + 4, yS + 10); g.lineTo(xo + 4 + rango * s, yS + 10); g.stroke(); texto(g, xo + 4 + (rango * s) / 2, yS - 10, `x = ${txt(f(sol.x))} m`, col['--ink'], 'center', '600 '); }
       }
-      texto(g, w - 14, 16, sol.tv ? `se vide en ${txt(f(sol.tv))} s` : '', col['--ink'], 'right', '600 ');
+      texto(g, w - 14, 16, sol.tv ? `leert sich in ${txt(f(sol.tv))} s` : '', col['--ink'], 'right', '600 ');
     }
   }
   let bernoulliPaso = null;
@@ -374,6 +401,7 @@
       () => ({ modo: 'medidor', tipo: 'pitot', rhoF: '1,2', rhoM: '1000', dh: String(ent(2, 30)), d1: '', d2: '', g: '9,8' }),
       () => ({ modo: 'medidor', tipo: 'venturi', rhoF: '1000', rhoM: '13600', dh: String(ent(1, 10)), d1: String(ent(8, 15)), d2: String(ent(3, 6)), g: '9,8' }),
       () => ({ modo: 'pared', rho: '1000', b: String(ent(2, 60)), hc: String(ent(2, 30)), h0: '', g: '9,8' }),
+      () => { const fl = de(['agua20', 'agua20', 'agua60', 'aceite20', 'aire20']), x = F.FLUIDOS.find((q) => q.clave === fl), c1 = (n) => String(+n.toPrecision(5)).replace('.', ','), mat = fl === 'aire20' || fl === 'aceite20' ? 'liso' : de(['acero', 'pvc', 'fundido']); return { modo: 'tuberia', fluido: fl, material: mat, rho: c1(x.rho), eta: c1(x.eta), Q: fl === 'aceite20' ? c(de([0.1, 0.2, 0.5])) : fl === 'aire20' ? String(ent(100, 400)) : String(ent(2, 30)), d: String(de([5, 8, 10, 15, 20])), L: String(ent(2, 20) * 10), eps: c1(F.MATERIALES_TUBO.find((q) => q[0] === mat)[2]), g: '9,8' }; },
       () => ({ modo: 'capilar', gamma: '0,073', r: c(de([0.1, 0.2, 0.5, 1])), rho: '1000', theta: '0', g: '9,8' }),
     ];
     sc = de(tipos)();
@@ -383,17 +411,18 @@
   const enunciado = () => {
     const e = (x) => esc(String(x ?? '').replace('.', ','));
     switch (sc.modo) {
-      case 'presion': return `Calcule la pression manométrique et la pression absolue à ${e(sc.h)} m de profondeur dans un liquide de ${e(sc.rho)} kg/m³${sc.A ? `, et la force du liquide sur un fond de ${e(sc.A)} m²` : ''}.`;
-      case 'tuboU': return `Dans un tube en U contenant un liquide de ${e(sc.rho1)} kg/m³, on verse dans une branche une colonne de ${e(sc.h2)} m d’un autre liquide de ${e(sc.rho2)} kg/m³ non miscible. De combien le premier monte-t-il dans l’autre branche et quelle dénivellation reste-t-il ?`;
-      case 'prensa': return `Un élévateur hydraulique a des pistons de ${e(sc.d1)} cm et ${e(sc.d2)} cm de diamètre. Quelle force faut-il exercer pour soulever ${e(sc.m)} kg et de combien monte la charge si le petit piston descend de ${e(sc.x1)} cm ?`;
-      case 'empuje': return sc.datos === 'pesadas' ? `Un corps pèse ${e(sc.P)} N dans l’air et ${e(sc.Pa)} N immergé dans l’eau. Calcule la poussée, son volume et sa masse volumique.` : `Un corps de ${e(sc.rhoC)} kg/m³ et ${e(sc.V)} m³ est placé dans un fluide de ${e(sc.rhoF)} kg/m³. Flotte-t-il ou coule-t-il ? Calcule son poids, la poussée et la partie immergée ou le poids apparent.`;
-      case 'bernoulli': return `De l’eau circule à ${e(sc.v1)} m/s avec une pression de ${e(sc.p1)} Pa dans une conduite horizontale de ${e(sc.d1)} cm de diamètre. Elle se rétrécit jusqu’à ${e(sc.d2)} cm : calcule la vitesse, la pression dans l’étranglement et le débit.`;
-      case 'torricelli': return `Un réservoir ouvert a un trou de ${e(sc.d)} cm situé à ${e(sc.H)} m sous la surface et à ${e(sc.y)} m du sol. Calcule la vitesse de sortie, la portée du jet et le débit.`;
-      case 'viscosidad': return sc.tipo === 'stokes' ? `Une sphère de ${e(sc.r)} mm de rayon et de ${e(sc.rhoE)} kg/m³ tombe dans un liquide de ${e(sc.rhoF)} kg/m³ et de viscosité ${e(sc.eta)} Pa·s. Calcule sa vitesse limite et vérifie si la loi de Stokes est valable.` : `Un fluide de viscosité ${e(sc.eta)} Pa·s circule dans un tube de ${e(sc.d)} mm de diamètre intérieur et de ${e(sc.L)} m de long avec une différence de pression de ${e(sc.dp)} Pa. Calcule le débit, les vitesses moyenne et maximale et le nombre de Reynolds.`;
-      case 'medidor': return sc.tipo === 'venturi' ? `Un débitmètre de Venturi dans une conduite d’eau de ${e(sc.d1)} cm se rétrécit jusqu’à ${e(sc.d2)} cm. Son manomètre à mercure indique une dénivellation de ${e(sc.dh)} cm. Calcule la vitesse de l’eau et le débit.` : `Le tube de Pitot d’un petit avion (air de ${e(sc.rhoF)} kg/m³) a un manomètre à eau qui indique ${e(sc.dh)} cm. À quelle vitesse vole-t-il par rapport à l’air ?`;
-      case 'pared': return `Un barrage de ${e(sc.b)} m de largeur retient de l’eau jusqu’à ${e(sc.hc)} m de hauteur. Calcule la force de l’eau, la profondeur à laquelle elle s’exerce et le moment par rapport à la base.`;
-      case 'capilar': return `De combien monte l’eau (γ = ${e(sc.gamma)} N/m, angle de contact ${e(sc.theta)}°) dans un tube capillaire de ${e(sc.r)} mm de rayon ?`;
-      default: return 'Résous le problème.';
+      case 'presion': return `Berechne den Überdruck und den absoluten Druck in ${e(sc.h)} m Tiefe in einer Flüssigkeit von ${e(sc.rho)} kg/m³${sc.A ? `, und die Kraft der Flüssigkeit auf einen Boden von ${e(sc.A)} m²` : ''}.`;
+      case 'tuboU': return `In ein U-Rohr mit einer Flüssigkeit von ${e(sc.rho1)} kg/m³ wird in einen Schenkel eine Säule von ${e(sc.h2)} m einer anderen Flüssigkeit von ${e(sc.rho2)} kg/m³ gegossen, die sich nicht mischt. Wie hoch steigt die erste im anderen Schenkel, und welcher Höhenunterschied bleibt?`;
+      case 'prensa': return `Ein hydraulischer Wagenheber hat Kolben mit ${e(sc.d1)} cm und ${e(sc.d2)} cm Durchmesser. Welche Kraft ist nötig, um ${e(sc.m)} kg anzuheben, und wie weit steigt die Last, wenn der kleine Kolben um ${e(sc.x1)} cm sinkt?`;
+      case 'empuje': return sc.datos === 'pesadas' ? `Ein Körper wiegt ${e(sc.P)} N in Luft und ${e(sc.Pa)} N unter Wasser. Berechne den Auftrieb, sein Volumen und seine Dichte.` : `Ein Körper von ${e(sc.rhoC)} kg/m³ und ${e(sc.V)} m³ wird in ein Fluid von ${e(sc.rhoF)} kg/m³ gegeben. Schwimmt er oder sinkt er? Berechne seine Gewichtskraft, den Auftrieb und den eingetauchten Teil bzw. das scheinbare Gewicht.`;
+      case 'bernoulli': return `Durch ein waagerechtes Rohr mit ${e(sc.d1)} cm Durchmesser strömt Wasser mit ${e(sc.v1)} m/s bei einem Druck von ${e(sc.p1)} Pa. Es verengt sich auf ${e(sc.d2)} cm: Berechne die Geschwindigkeit, den Druck in der Verengung und den Volumenstrom.`;
+      case 'torricelli': return `Ein offener Behälter hat ein Loch von ${e(sc.d)} cm ${e(sc.H)} m unter der Oberfläche und ${e(sc.y)} m über dem Boden. Berechne die Austrittsgeschwindigkeit, die Reichweite des Strahls und den Volumenstrom.`;
+      case 'viscosidad': return sc.tipo === 'stokes' ? `Eine Kugel mit ${e(sc.r)} mm Radius und ${e(sc.rhoE)} kg/m³ fällt in einer Flüssigkeit von ${e(sc.rhoF)} kg/m³ und der Viskosität ${e(sc.eta)} Pa·s. Berechne ihre Endgeschwindigkeit und prüfe, ob das Stokessche Gesetz gilt.` : `Ein Fluid der Viskosität ${e(sc.eta)} Pa·s strömt durch ein Rohr mit ${e(sc.d)} mm Innendurchmesser und ${e(sc.L)} m Länge bei einer Druckdifferenz von ${e(sc.dp)} Pa. Berechne den Volumenstrom, die mittlere und die maximale Geschwindigkeit und die Reynolds-Zahl.`;
+      case 'medidor': return sc.tipo === 'venturi' ? `Ein Venturi-Messer in einem Wasserrohr von ${e(sc.d1)} cm verengt sich auf ${e(sc.d2)} cm. Sein Quecksilbermanometer zeigt ${e(sc.dh)} cm Höhenunterschied an. Berechne die Geschwindigkeit des Wassers und den Volumenstrom.` : `Das Pitot-Rohr eines Kleinflugzeugs (Luft von ${e(sc.rhoF)} kg/m³) hat ein Wassermanometer, das ${e(sc.dh)} cm anzeigt. Mit welcher Geschwindigkeit fliegt es relativ zur Luft?`;
+      case 'pared': return `Eine Staumauer von ${e(sc.b)} m Breite staut Wasser bis ${e(sc.hc)} m Höhe. Berechne die Kraft des Wassers, in welcher Tiefe sie angreift und das Moment bezüglich des Fußes.`;
+      case 'tuberia': return `Ein Fluid mit ${e(sc.rho)} kg/m³ und der Viskosität ${e(sc.eta)} Pa·s strömt mit ${e(sc.Q)} L/s durch ein Rohr mit ${e(sc.d)} cm Innendurchmesser, ${e(sc.L)} m Länge und ${e(sc.eps)} mm Rauheit. Berechne die Reynolds-Zahl, den Reibungsbeiwert, den Druckverlust und den Druckabfall.`;
+      case 'capilar': return `Wie hoch steigt Wasser (γ = ${e(sc.gamma)} N/m, Kontaktwinkel ${e(sc.theta)}°) in einer Kapillare mit ${e(sc.r)} mm Radius?`;
+      default: return 'Löse die Aufgabe.';
     }
   };
 

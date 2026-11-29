@@ -12,6 +12,21 @@
 const Version = (() => {
   const registros = {
     web: [
+      { v: '1.29', fecha: '2026-11-29', titulo: 'Choques, óptica, fluidos y calor con más casos', subtitulo: 'Péndulo balístico, explosiones, ley de Snell, prismas, lupa, telescopio, pérdidas de carga en tuberías y sublimación.', secciones: [
+        { icono: '🔭', titulo: 'Física general', puntos: [
+          '#fisica/choques',
+          '**Choques:** péndulo balístico (la bala que se queda en el bloque) y explosión de un cuerpo en dos fragmentos, con su energía liberada.',
+          '#fisica/optica',
+          '**Óptica:** ley de Snell con ángulo crítico y reflexión total, prisma con desviación mínima, y lupa y telescopios de Kepler y Galileo con su aumento.',
+          '#fisica/fluidos',
+          '**Fluidos:** pérdidas de carga en una tubería (Darcy-Weisbach, Colebrook-White) con una tabla de densidades y viscosidades.',
+          '#fisica/calorimetria',
+          '**Calorimetría:** sublimación del hielo seco, nitrógeno líquido y más materiales de uso común.',
+        ] },
+        { icono: '🌍', titulo: 'Idiomas', puntos: [
+          'Todo lo nuevo sale también en **inglés, francés y alemán**.',
+        ] },
+      ] },
       { v: '1.28', fecha: '2026-11-29', titulo: 'Modo examen', subtitulo: 'Un examen de verdad para practicar: ejercicios inventados, con tiempo, sin ver la solución y con nota al entregar.', secciones: [
         { icono: '✎', titulo: 'Un examen a tu medida', puntos: [
           '#examen',
@@ -973,6 +988,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: elige un filtro RC, RL o RLC (paso bajo, paso alto, paso banda o rechazo de banda), escribe R, L y C (admite 4k7, 100n, 10 µF) y obtén su diagrama de Bode de magnitud y fase con las asíntotas, la frecuencia de corte, el factor de calidad Q, el ancho de banda, el pico de resonancia y el desarrollo paso a paso.'] },
     ],
     optica: [
+      { v: '0.3', fecha: '2026-11-29', cambios: ['Nuevo modo «Refracción: Snell y prisma»: ángulo refractado, ángulo crítico con reflexión total, ángulo de Brewster y reflexión a incidencia normal; y el rayo en un prisma con la desviación, la desviación mínima y la incidencia mínima para que salga luz, dibujado.', 'Nuevo modo «Instrumentos: lupa y telescopio»: aumento angular de una lupa (ojo relajado o en el punto próximo) y de un telescopio de Kepler o de Galileo, con la longitud del tubo, la pupila de salida, la resolución y los aumentos útiles.'] },
       { v: '0.2', fecha: '2026-11-08', cambios: ['Sistemas de varias lentes: imagen intermedia que hace de objeto (también virtual), lente equivalente y microscopio, comprobados con matrices de rayos.'] },
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: elige una lente (convergente o divergente) o un espejo (cóncavo o convexo), la distancia focal y el objeto, y mira el diagrama de rayos con la imagen, su posición, el aumento, si es real o virtual y derecha o invertida, la potencia en dioptrías o el radio del espejo, paso a paso. Con seis ejemplos y modo práctica.'] },
     ],
@@ -1003,6 +1019,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: curvas IS y LM, renta y tipo de interés de equilibrio, y el efecto de subir el gasto, bajar impuestos o aumentar el dinero (multiplicadores y efecto expulsión), con la gráfica y el desarrollo paso a paso.'] },
     ],
     choques: [
+      { v: '0.2', fecha: '2026-11-29', cambios: ['Nuevo modo «Péndulo balístico»: la velocidad de la bala a partir de lo que sube el bloque (altura o ángulo) o hasta dónde sube con una velocidad dada, con la energía que se pierde al incrustarse.', 'Nuevo modo «Explosión en dos fragmentos»: la velocidad del otro fragmento y la energía liberada, dando la velocidad de uno o la energía y una dirección.'] },
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: choques elásticos, inelásticos (con coeficiente de restitución) y perfectamente inelásticos de dos cuerpos, en una dimensión o en dos con la normal del choque.', 'Velocidades finales, momento lineal total y energía cinética perdida, con el desarrollo paso a paso.', 'Dibujo de los dos cuerpos antes y después, con sus velocidades.', 'Ejemplos de choque elástico, coches pegados, inelástico y billar, y modo práctica con enunciado escrito.'] },
     ],
     termoquimica: [
@@ -1215,6 +1232,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-10-23', cambios: ['Primera versión: da la concentración de una disolución como molaridad, molalidad, fracción molar, % en masa, % masa/volumen, g/L o ppm y obtén todas las demás, con la densidad para pasar de masa a volumen y el desarrollo con su base de cálculo.', 'Preparar una disolución: los gramos de sólido (con su pureza) o los mililitros de reactivo comercial (con su riqueza y densidad) que hay que medir.', 'Diluciones con C₁V₁ = C₂V₂, despejando el dato que falte, y mezcla de dos disoluciones del mismo soluto.'] },
     ],
     calorimetria: [
+      { v: '0.3', fecha: '2026-11-29', cambios: ['Sublimación: el hielo seco (CO₂) pasa de sólido a gas sin fundirse y puedes dar tu propia temperatura y calor de sublimación en «Otra».', 'Más sustancias: zinc, nitrógeno (líquido y gas), acero, hormigón, madera y aire, con ejemplos del hielo seco en agua y del cobre en nitrógeno líquido.'] },
       { v: '0.2', fecha: '2026-10-26', cambios: ['Problemas al revés: escribe ? en el dato que no conoces (masa, temperatura inicial, calor específico, capacidad del calorímetro o tiempo) y pon la temperatura final.', 'Calorímetro por su equivalente en agua.', 'Calentador con potencia, tiempo y rendimiento (Q = η P t), por ejemplo un hervidor.', 'Más sustancias: plata, oro, mercurio, latón y aceite de oliva.', 'Nueva pestaña de dilatación térmica: lineal, superficial, de volumen y líquido que rebosa del recipiente, con la temperatura a la que se alcanza una medida.', 'Modo práctica con enunciado: mezclas, problemas al revés, hervidores y dilataciones.'] },
       { v: '0.1.2', fecha: '2026-10-24', cambios: ['Las fórmulas del desarrollo y de la teoría se ven como en los libros: fracciones, raíces, exponentes y subíndices de verdad.'] },
       { v: '0.1.1', fecha: '2026-10-24', cambios: ['La temperatura de equilibrio sale en una tarjeta destacada, separada de la tabla de calores.'] },
@@ -1353,6 +1371,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-10-24', cambios: ['Primera versión: pH de ácidos y bases fuertes (también muy diluidos) y débiles, con el grado de disociación y la aproximación comprobada.', 'Mezclas de un ácido fuerte con una base fuerte y disoluciones reguladoras con Henderson-Hasselbalch, también al añadirles ácido o base.', 'Valoraciones de ácidos y bases fuertes y débiles: volumen y pH de equivalencia, pH a mitad, el pH con el volumen que pidas, el indicador adecuado y la curva.', 'Vaso con el color del indicador universal y las partículas, y una bureta que valora mientras se dibuja la curva.'] },
     ],
     fluidos: [
+      { v: '0.4', fecha: '2026-11-29', cambios: ['Nuevo modo «Pérdidas de carga en una tubería»: Reynolds, factor de fricción (laminar o Colebrook-White), pérdida de carga, caída de presión y potencia de la bomba, con la animación del perfil de velocidades.', 'Tabla de densidades y viscosidades de 14 fluidos con su temperatura y su fuente, y rugosidades de tuberías, que rellenan los datos con un clic.'] },
       { v: '0.3', fecha: '2026-11-15', cambios: ['Interruptor de la gravedad: elige 9,8, 9,81 o 9,80665 m/s² y se pone en el campo «Gravedad» de esta herramienta y de las demás de Física; por defecto cada una conserva su valor.'] },
       { v: '0.2', fecha: '2026-10-26', cambios: ['Viscosidad: ley de Poiseuille en un tubo (caudal o diferencia de presión, perfil de velocidades y número de Reynolds) y ley de Stokes para una esfera que cae (velocidad límite o viscosidad a partir de ella).', 'Tubo de Pitot y medidor de Venturi con manómetro: la velocidad o el caudal a partir del desnivel.', 'Fuerza y centro de presiones sobre una presa o una compuerta sumergida, con el momento en la base.', 'Tensión superficial y capilaridad con la ley de Jurin, también para líquidos que no mojan como el mercurio.', 'Los ejemplos escriben los decimales con coma.', 'Modo práctica con enunciado: ejercicios al azar de cada tipo.'] },
       { v: '0.1.1', fecha: '2026-10-25', cambios: ['Arreglo: en el móvil, las fórmulas largas del desarrollo se cortaban por la derecha; ahora bajan de línea en cada igual.'] },
