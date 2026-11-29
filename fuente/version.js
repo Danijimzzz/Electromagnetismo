@@ -26,6 +26,8 @@ const Version = (() => {
         ] },
         { icono: '🔎', titulo: 'Dónde está', puntos: [
           'En la portada, en cada asignatura («Hazte un examen de esta asignatura»), en el buscador (Ctrl+K) y en los cuatro idiomas.',
+        ] },
+      ] },
       { v: '1.27', fecha: '2026-11-29', titulo: 'Más física moderna y órbitas', subtitulo: 'Compton, el átomo de Bohr, la desintegración radiactiva, las transferencias de Hohmann y el péndulo sin aproximar.', secciones: [
         { icono: '🔭', titulo: 'Física general', puntos: [
           '#fisica/fisica-moderna',

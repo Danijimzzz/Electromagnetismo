@@ -3810,7 +3810,7 @@ const Personal = (() => {
     const r = recientes();
     return { continuar: r[0] || null, favoritas: favoritos(), recientes: r.slice(1, 6) };
   }
-  function borra() { try { localStorage.removeItem(K_REC); localStorage.removeItem(K_FAV); } catch (e) { /* sin almacenamiento */ } }
+  function borra() { try { localStorage.removeItem(K_REC); localStorage.removeItem(K_FAV); localStorage.removeItem('simu-examen'); localStorage.removeItem('simu-examen-historial'); } catch (e) { /* sin almacenamiento */ } }
   // «hace 5 min», «hace 3 h», «ayer», «hace 4 días»
   function hace(t, ahora = Date.now()) {
     const m = Math.max(0, Math.round((ahora - t) / 60000));

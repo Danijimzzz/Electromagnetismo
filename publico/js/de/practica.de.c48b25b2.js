@@ -122,7 +122,7 @@ const Practica = (() => {
     },
     'configuracion-electronica': {
       items: null, tapa: '#res', datos: null,
-      genera: () => { window.ConfigApp?.pestana('el'); pon(document.querySelector('#entrada'), String(entero(1, 56))); },
+      genera: () => { window.ConfigApp?.pestana('der'); pon(document.querySelector('#entrada'), String(entero(1, 56))); },
       enunciado: () => { const g = (s) => document.querySelector(s)?.textContent.trim() || ''; return `Schreibe die Elektronenkonfiguration von <b>${esc(g('#nombre').toLowerCase())}</b> (${esc(g('#sim'))}, Z = ${esc(g('#z'))}) in der Auffüllreihenfolge und wie viele ungepaarte Elektronen es hat.`; },
       textos: [{ et: 'Elektronenkonfiguration', sel: '#llenado', otros: ['#abreviada', '#capas-txt'] }],
       numeros: [{ et: 'Ungepaarte Elektronen', sel: '#desap' }],
@@ -295,7 +295,7 @@ const Practica = (() => {
       for (const e of tapados) { e.classList.add('prac-tapa'); e.setAttribute('aria-hidden', 'true'); }
     }
     function pinta() {
-      if (!card) { card = document.createElement('section'); card.className = 'prac'; card.setAttribute('aria-label', 'Übungsmodus'); card.addEventListener('click', clic); card.addEventListener('keydown', (e) => { if (e.key === 'Eingabe' && e.target.classList.contains('prac-codigo')) { e.preventDefault(); if (!abreCodigo(e.target.value)) e.target.classList.add('mal'); } else if (e.key === 'Eingabe' && e.target.classList.contains('prac-in')) { e.preventDefault(); comprueba(); } }); card.addEventListener('change', (e) => { if (e.target.dataset.a === 'nivel') { nivel = e.target.value; try { localStorage.setItem('simu-practica-nivel', nivel); } catch (x) { /* sin almacenamiento */ } nuevo(); } }); }
+      if (!card) { card = document.createElement('section'); card.className = 'prac'; card.setAttribute('aria-label', 'Übungsmodus'); card.addEventListener('click', clic); card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('prac-codigo')) { e.preventDefault(); if (!abreCodigo(e.target.value)) e.target.classList.add('mal'); } else if (e.key === 'Enter' && e.target.classList.contains('prac-in')) { e.preventDefault(); comprueba(); } }); card.addEventListener('change', (e) => { if (e.target.dataset.a === 'nivel') { nivel = e.target.value; try { localStorage.setItem('simu-practica-nivel', nivel); } catch (x) { /* sin almacenamiento */ } nuevo(); } }); }
       tapa(!resuelto);
       const z = zonaTapa()[0] || tapados[0]; if (z && card.nextElementSibling !== z) z.before(card);
       let n = 0;
@@ -360,10 +360,30 @@ ${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>Mit diesen Daten
         }
       }
     }
-    try { const antes = clave ? sessionStorage.getItem(K_ANTES) : null; if (antes !== null) { sessionStorage.removeItem(K_ANTES); if (antes) localStorage.setItem(clave, antes); else localStorage.removeItem(clave); history.replaceState(null, '', location.pathname + location.search); location.reload(); } } catch (e) { /* sin almacenamiento */ }
+    let recarga = false;
+    try { const antes = clave ? sessionStorage.getItem(K_ANTES) : null; if (antes !== null) { recarga = true; sessionStorage.removeItem(K_ANTES); if (antes) localStorage.setItem(clave, antes); else localStorage.removeItem(clave); history.replaceState(null, '', location.pathname + location.search); location.reload(); } } catch (e) { /* sin almacenamiento */ }
     btn.addEventListener('click', () => activa(!activo));
+    const hash = /[#&]practica=([^&]+)/.exec(location.hash);
+    if (hash && !recarga && !window.name) { history.replaceState(null, '', location.pathname + location.search); activa(true); if (!abreCodigo(decodeURIComponent(hash[1]))) nuevo(); }
+    function datosComoTexto() {
+      const d = datos() || layout()?.firstElementChild; if (!d) return '';
+      const nombre = (x) => (x.getAttribute('aria-label') || (x.id && document.querySelector(`label[for="${x.id}"]`)?.textContent) || x.closest('label')?.textContent || x.closest('.row, .fila')?.firstElementChild?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 48);
+      const filas = [];
+      for (const x of d.querySelectorAll('input, select, textarea')) {
+        if (!visible(x) || /^(checkbox|radio|range|button|file)$/.test(x.type) || x.classList.contains('nom')) continue;
+        const v = (x.tagName === 'SELECT' ? x.options[x.selectedIndex]?.textContent : x.value || '').trim(); if (!v) continue;
+        const n = nombre(x); filas.push(x.tagName === 'TEXTAREA' || v.includes('\n') ? `<li>${n ? esc(n) + ':' : ''}<pre>${esc(v)}</pre></li>` : `<li>${n ? esc(n) + ' = ' : ''}<b>${esc(v)}</b></li>`);
+        if (filas.length >= 16) break;
+      }
+      return filas.length ? `Berechne mit diesen Daten, was verlangt wird:<ul class="ex-datos">${filas.join('')}</ul>` : '';
+    }
+    const exporta = (c) => {
+      if (!abreCodigo(c)) return null;
+      const leePreg = (p) => (p.tipo === 'texto' ? { tipo: 'texto', et: p.et, ph: p.ph ?? '', sol: esperado(p).map((x) => String(x).trim()) } : { tipo: 'num', et: p.et, plantilla: p.plantilla, vals: esperado(p).map((x) => ({ t: x.t, v: x.v, tol: tolerancia(x) })) });
+      return { codigo: codigoDe(nivel, semilla), enunciado: conf.enunciado ? conf.enunciado() : datosComoTexto(), preguntas: preguntas.map(leePreg) };
+    };
     const respuestas = () => [...(card?.querySelectorAll('.prac-in') || [])].map((inp) => { const p = preguntas[+inp.dataset.p], e = esperado(p); return p.tipo === 'texto' ? e[0] : e[+inp.dataset.k].t; });
-    return (window.PracticaApp = { activa, nuevo, abreCodigo, respuestas, get codigo() { return codigoDe(nivel, semilla); }, get nivel() { return nivel; }, get activo() { return activo; }, get preguntas() { return preguntas; } });
+    return (window.PracticaApp = { activa, nuevo, abreCodigo, exporta, respuestas, get codigo() { return codigoDe(nivel, semilla); }, get nivel() { return nivel; }, get activo() { return activo; }, get preguntas() { return preguntas; } });
   }
   return { monta, CONF, numeros, leeAlumno, otroValor, rngDe, codigoDe, leeCodigo, get nivel() { return nivelAhora; } };
 })();

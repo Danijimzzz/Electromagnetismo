@@ -56,16 +56,16 @@ const Practica = (() => {
     complejos: { datos: null, genera: () => window.ComplejosApp?.azar(), enunciado: () => window.ComplejosApp?.enunciado() },
     sistemas: { items: '#res', valido: () => !/[λμ]|incompatible|no tiene/i.test(document.querySelector('#res')?.textContent + document.querySelector('#tipo')?.textContent) },
     estadistica: { datos: null, items: '#res', genera: () => window.EstadisticaApp?.azar(), enunciado: () => window.EstadisticaApp?.enunciado() },
-    regresion: { datos: null, genera: () => window.RegresionApp?.azar(), enunciado: () => 'With the table data, calculate the regression line of Y on X, the one of X on Y, the correlation coefficient, the means, the covariance and the requested estimate of y.' },
-    resistencias: { datos: null, genera: () => window.ResistenciasApp?.azar(), enunciado: () => `What is the value of a resistor with the bands <b>${esc(window.ResistenciasApp?.colores() || '')}</b>? Write the value and the tolerance range in the same units.` },
+    regresion: { datos: null, genera: () => window.RegresionApp?.azar(), enunciado: () => 'Berechne mit den Daten der Tabelle die Regressionsgerade von Y auf X, die von X auf Y, den Korrelationskoeffizienten, die Mittelwerte, die Kovarianz und den gesuchten Schätzwert von y.' },
+    resistencias: { datos: null, genera: () => window.ResistenciasApp?.azar(), enunciado: () => `Welchen Wert hat ein Widerstand mit den Farbringen <b>${esc(window.ResistenciasApp?.colores() || '')}</b>? Schreibe den Wert und den Toleranzbereich in denselben Einheiten.` },
     magnetostatica: { items: '[data-res]', tapa: '[data-res], [data-steps], .cvwrap', datos: '#fuentes',
-      despues: () => pon(document.querySelector('#enunciado'), 'Practice exercise: calculate the magnetic field at the points in the questions using the sources on the left.'),
+      despues: () => pon(document.querySelector('#enunciado'), 'Übungsaufgabe: Berechne das Magnetfeld an den Punkten der Fragen mit den Quellen links.'),
       antes: () => { const m = document.querySelector('#modo'); if (m && m.value !== 'si') { m.value = 'si'; m.dispatchEvent(new Event('change', { bubbles: true })); } } },
     'masa-molar': {
       items: '#res-masa .grande, #resumen-este > div, #resumen-emp > div', quitar: '', datos: null,
       tapa: '#res-masa, #conv-card, #tabla-este td.n, #tabla-este td.m, #tabla-este td.s, #resumen-este, #este .pasos, #resumen-emp, #emp .pasos',
       genera: () => window.MasaApp?.azar(), enunciado: () => window.MasaApp?.enunciado(),
-      get textos() { return document.querySelector('#tab-emp')?.getAttribute('aria-selected') === 'true' ? [{ et: 'Empirical formula', sel: '#resumen-emp .formula' }] : []; },
+      get textos() { return document.querySelector('#tab-emp')?.getAttribute('aria-selected') === 'true' ? [{ et: 'Summenformel', sel: '#resumen-emp .formula' }] : []; },
     },
     graficador: { datos: null, genera: () => window.GraficadorApp?.azar(), enunciado: () => window.GraficadorApp?.enunciado() },
     errores: { datos: null, genera: () => window.ErroresApp?.azar(), enunciado: () => window.ErroresApp?.enunciado() },
@@ -108,24 +108,24 @@ const Practica = (() => {
     ajustador: { datos: null, items: '#coefs > div', genera: () => window.AjustadorApp?.azar(), enunciado: () => window.AjustadorApp?.enunciado() },
     formulacion: {
       datos: null, items: null, genera: () => window.FormulacionApp?.azar(), enunciado: () => window.FormulacionApp?.enunciado(),
-      textos: [{ et: 'Tu respuesta', sel: '#ac0', otros: Array.from({ length: 59 }, (_, i) => `#ac${i + 1}`), ph: 'Write the name or the formula' }],
+      textos: [{ et: 'Deine Antwort', sel: '#ac0', otros: Array.from({ length: 59 }, (_, i) => `#ac${i + 1}`), ph: 'Schreibe den Namen oder die Formel' }],
     },
     redox: { datos: null, items: '#coefs > div', genera: () => window.RedoxApp?.azar(), enunciado: () => window.RedoxApp?.enunciado() },
     vsepr: {
       datos: null, items: '#resumen > div.num', genera: () => window.VseprApp?.azar(), enunciado: () => window.VseprApp?.enunciado(),
-      textos: [{ et: 'Molecular geometry', sel: '#r-geo', ph: 'tetrahedral…' }, { et: 'Hybridization', sel: '#r-hib', ph: 'sp3…' }, { et: 'Polarity', sel: '#r-pol', ph: 'polar o apolar' }],
+      textos: [{ et: 'Molekülgeometrie', sel: '#r-geo', ph: 'tetraedrisch …' }, { et: 'Hybridisierung', sel: '#r-hib', ph: 'sp3…' }, { et: 'Polarität', sel: '#r-pol', ph: 'polar o apolar' }],
     },
     organica: {
       datos: null, items: null, genera: () => window.OrganicaApp?.azar(), enunciado: () => window.OrganicaApp?.enunciado(),
-      textos: [{ et: 'IUPAC name', sel: '#titulo-mol', ph: 'butan-2-ol…' }],
-      numeros: [{ et: 'Chiral centres', sel: '#r-nc' }, { et: 'Stereoisomers', sel: '#r-ne' }],
+      textos: [{ et: 'IUPAC-Name', sel: '#titulo-mol', ph: 'butan-2-ol…' }],
+      numeros: [{ et: 'Chirale Zentren', sel: '#r-nc' }, { et: 'Stereoisomere', sel: '#r-ne' }],
     },
     'configuracion-electronica': {
       items: null, tapa: '#res', datos: null,
       genera: () => { window.ConfigApp?.pestana('el'); pon(document.querySelector('#entrada'), String(entero(1, 56))); },
-      enunciado: () => { const g = (s) => document.querySelector(s)?.textContent.trim() || ''; return `Write the electron configuration of <b>${esc(g('#nombre').toLowerCase())}</b> (${esc(g('#sim'))}, Z = ${esc(g('#z'))}) in filling order and how many unpaired electrons it has.`; },
-      textos: [{ et: 'Electron configuration', sel: '#llenado', otros: ['#abreviada', '#capas-txt'] }],
-      numeros: [{ et: 'Unpaired electrons', sel: '#desap' }],
+      enunciado: () => { const g = (s) => document.querySelector(s)?.textContent.trim() || ''; return `Schreibe die Elektronenkonfiguration von <b>${esc(g('#nombre').toLowerCase())}</b> (${esc(g('#sim'))}, Z = ${esc(g('#z'))}) in der Auffüllreihenfolge und wie viele ungepaarte Elektronen es hat.`; },
+      textos: [{ et: 'Elektronenkonfiguration', sel: '#llenado', otros: ['#abreviada', '#capas-txt'] }],
+      numeros: [{ et: 'Ungepaarte Elektronen', sel: '#desap' }],
     },
   };
 
@@ -136,7 +136,7 @@ const Practica = (() => {
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }
   const lee = (s) => { const t = String(s).trim().replace(/\s+/g, '').replace(/[−–]/g, '-'); return /^-?\d+(,\d+)?$/.test(t) || /^-?\d*\.\d+$/.test(t) ? parseFloat(t.replace(',', '.')) : null; };
-  const escribe = (x, como) => (como.includes(',') || !Number.isInteger(x) ? String(x).replace('.', '.') : String(x));
+  const escribe = (x, como) => (como.includes(',') || !Number.isInteger(x) ? String(x).replace('.', ',') : String(x));
   const redondea = (x, cifras) => { if (x === 0) return 0; const e = Math.floor(Math.log10(Math.abs(x))) - cifras + 1; return Math.round(x / 10 ** e) * 10 ** e; };
   const limpio = (x) => parseFloat(x.toPrecision(12));
 
@@ -228,8 +228,8 @@ const Practica = (() => {
     const K_ANTES = `simu-practica:${herramienta}`;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'prac-btn'; btn.setAttribute('aria-pressed', 'false'); btn.title = 'Exercises with random data: write your results and check them before seeing the working';
-    btn.innerHTML = '<span aria-hidden="true">✎</span> Practice mode';
+    btn.type = 'button'; btn.className = 'prac-btn'; btn.setAttribute('aria-pressed', 'false'); btn.title = 'Aufgaben mit Zufallsdaten: Schreibe deine Ergebnisse und prüfe sie, bevor du die Herleitung ansiehst';
+    btn.innerHTML = '<span aria-hidden="true">✎</span> Übungsmodus';
     const der = document.querySelector('.miga-der'), tras = cab.querySelector('.bib-btn') || cab.querySelector('.a-inicio');
     if (der) der.append(btn); else (tras ? tras.after(btn) : cab.prepend(btn));
 
@@ -295,21 +295,21 @@ const Practica = (() => {
       for (const e of tapados) { e.classList.add('prac-tapa'); e.setAttribute('aria-hidden', 'true'); }
     }
     function pinta() {
-      if (!card) { card = document.createElement('section'); card.className = 'prac'; card.setAttribute('aria-label', 'Practice mode'); card.addEventListener('click', clic); card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('prac-codigo')) { e.preventDefault(); if (!abreCodigo(e.target.value)) e.target.classList.add('mal'); } else if (e.key === 'Enter' && e.target.classList.contains('prac-in')) { e.preventDefault(); comprueba(); } }); card.addEventListener('change', (e) => { if (e.target.dataset.a === 'nivel') { nivel = e.target.value; try { localStorage.setItem('simu-practica-nivel', nivel); } catch (x) { /* sin almacenamiento */ } nuevo(); } }); }
+      if (!card) { card = document.createElement('section'); card.className = 'prac'; card.setAttribute('aria-label', 'Übungsmodus'); card.addEventListener('click', clic); card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('prac-codigo')) { e.preventDefault(); if (!abreCodigo(e.target.value)) e.target.classList.add('mal'); } else if (e.key === 'Enter' && e.target.classList.contains('prac-in')) { e.preventDefault(); comprueba(); } }); card.addEventListener('change', (e) => { if (e.target.dataset.a === 'nivel') { nivel = e.target.value; try { localStorage.setItem('simu-practica-nivel', nivel); } catch (x) { /* sin almacenamiento */ } nuevo(); } }); }
       tapa(!resuelto);
       const z = zonaTapa()[0] || tapados[0]; if (z && card.nextElementSibling !== z) z.before(card);
       let n = 0;
       const filas = preguntas.map((p, i) => {
         if (p.tipo === 'texto') return `<div><span class="et">${esc(p.et)}</span><span class="val"><input class="prac-in ancha" data-p="${i}" aria-label="${esc(p.et)}" autocomplete="off" spellcheck="false" placeholder="${esc(p.ph ?? '1s2 2s2 2p6…')}"></span></div>`;
         if (p.tipo === 'texto') return `<div><span class="et">${esc(p.et)}</span><span class="val"><input class="prac-in ancha" data-p="${i}" aria-label="${esc(p.et)}" autocomplete="off" spellcheck="false" placeholder="${esc(p.ph || '1s2 2s2 2p6…')}"></span></div>`;
-        const tpl = p.plantilla ? p.plantilla.replace(/<span data-hueco="(\d+)"><\/span>/g, (_, k) => `<input class="prac-in" data-p="${i}" data-k="${k}" inputmode="decimal" autocomplete="off" aria-label="${esc(p.et || 'Result')} (${+k + 1})">`) : `<input class="prac-in" data-p="${i}" data-k="0" inputmode="decimal" autocomplete="off" aria-label="${esc(p.et)}">`;
-        n++; return `<div><span class="et">${esc(p.et || (preguntas.length > 1 ? `Question ${n}` : 'Result'))}</span><span class="val">${tpl}</span></div>`;
+        const tpl = p.plantilla ? p.plantilla.replace(/<span data-hueco="(\d+)"><\/span>/g, (_, k) => `<input class="prac-in" data-p="${i}" data-k="${k}" inputmode="decimal" autocomplete="off" aria-label="${esc(p.et || 'Ergebnis')} (${+k + 1})">`) : `<input class="prac-in" data-p="${i}" data-k="0" inputmode="decimal" autocomplete="off" aria-label="${esc(p.et)}">`;
+        n++; return `<div><span class="et">${esc(p.et || (preguntas.length > 1 ? `Frage ${n}` : 'Ergebnis'))}</span><span class="val">${tpl}</span></div>`;
       }).join('');
-      card.innerHTML = `<h2>Practice mode</h2>
-<p class="enun">${conf.enunciado ? conf.enunciado() : 'Solve the exercise with this data and write your results in the same units. You can use a comma or a point, 1,2·10^-3 and fractions like 3/4.'}</p>
-${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>With this data there are no numerical results to ask for: try another exercise.</p>'}
-<div class="prac-acc"><button class="si" data-a="comprobar"${preguntas.length ? '' : ' disabled'}>Check</button><button data-a="solucion">${resuelto ? 'Hide the solution' : 'Show the solution'}</button><button data-a="otro">Make up another exercise</button></div>
-<div class="prac-cod"><label>Level <select data-a="nivel">${[['facil', 'Easy'], ['medio', 'Medium'], ['dificil', 'Hard']].map(([v, t]) => `<option value="${v}"${v === nivel ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label>Code <input class="prac-codigo" data-a="codigo" value="${codigoDe(nivel, semilla)}" aria-label="Exercise code" autocomplete="off" spellcheck="false"></label><span class="prac-pista">Type a code and press Enter to repeat an exercise.</span></div>
+      card.innerHTML = `<h2>Übungsmodus</h2>
+<p class="enun">${conf.enunciado ? conf.enunciado() : 'Löse die Aufgabe mit diesen Daten und schreibe deine Ergebnisse in denselben Einheiten. Du kannst Komma oder Punkt, 1,2·10^-3 und Brüche wie 3/4 verwenden.'}</p>
+${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>Mit diesen Daten gibt es keine numerischen Ergebnisse zum Abfragen: Versuche es mit einer anderen Aufgabe.</p>'}
+<div class="prac-acc"><button class="si" data-a="comprobar"${preguntas.length ? '' : ' disabled'}>Prüfen</button><button data-a="solucion">${resuelto ? 'Lösung ausblenden' : 'Lösung anzeigen'}</button><button data-a="otro">Andere Aufgabe erfinden</button></div>
+<div class="prac-cod"><label>Stufe <select data-a="nivel">${[['facil', 'Leicht'], ['medio', 'Mittel'], ['dificil', 'Schwer']].map(([v, t]) => `<option value="${v}"${v === nivel ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label>Code <input class="prac-codigo" data-a="codigo" value="${codigoDe(nivel, semilla)}" aria-label="Code der Aufgabe" autocomplete="off" spellcheck="false"></label><span class="prac-pista">Gib einen Code ein und drücke die Eingabetaste, um eine Aufgabe zu wiederholen.</span></div>
 <p class="prac-nota" role="status" hidden></p>`;
     }
     function esperado(p) {
@@ -331,7 +331,7 @@ ${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>With this data t
       }
       const nota = card.querySelector('.prac-nota'); nota.hidden = false;
       nota.className = 'prac-nota ' + (bien === total ? 'bien' : 'mal');
-      nota.textContent = mostrar ? (vacios === total ? 'Here is the solution, with the working below.' : `${bien} of ${total} correct. The solution and the working are below.`) : bien === total ? 'All correct! Look at the working with “Show the solution” or try another one.' : vacios === total ? 'Write your results first.' : `${bien} of ${total} correct${vacios ? ` (${vacios} unanswered)` : ''}. Check the ones in red.`;
+      nota.textContent = mostrar ? (vacios === total ? 'Hier ist die Lösung, darunter die Herleitung.' : `${bien} von ${total} richtig. Die Lösung und die Herleitung stehen darunter.`) : bien === total ? 'Alles richtig! Sieh dir die Herleitung mit „Lösung anzeigen“ an oder versuche eine andere Aufgabe.' : vacios === total ? 'Schreibe zuerst deine Ergebnisse.' : `${bien} von ${total} richtig${vacios ? ` (${vacios} unbeantwortet)` : ''}. Prüfe die roten.`;
     }
     function clic(e) {
       const a = e.target.closest('button[data-a]')?.dataset.a;
@@ -360,10 +360,30 @@ ${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>With this data t
         }
       }
     }
-    try { const antes = clave ? sessionStorage.getItem(K_ANTES) : null; if (antes !== null) { sessionStorage.removeItem(K_ANTES); if (antes) localStorage.setItem(clave, antes); else localStorage.removeItem(clave); history.replaceState(null, '', location.pathname + location.search); location.reload(); } } catch (e) { /* sin almacenamiento */ }
+    let recarga = false;
+    try { const antes = clave ? sessionStorage.getItem(K_ANTES) : null; if (antes !== null) { recarga = true; sessionStorage.removeItem(K_ANTES); if (antes) localStorage.setItem(clave, antes); else localStorage.removeItem(clave); history.replaceState(null, '', location.pathname + location.search); location.reload(); } } catch (e) { /* sin almacenamiento */ }
     btn.addEventListener('click', () => activa(!activo));
+    const hash = /[#&]practica=([^&]+)/.exec(location.hash);
+    if (hash && !recarga && !window.name) { history.replaceState(null, '', location.pathname + location.search); activa(true); if (!abreCodigo(decodeURIComponent(hash[1]))) nuevo(); }
+    function datosComoTexto() {
+      const d = datos() || layout()?.firstElementChild; if (!d) return '';
+      const nombre = (x) => (x.getAttribute('aria-label') || (x.id && document.querySelector(`label[for="${x.id}"]`)?.textContent) || x.closest('label')?.textContent || x.closest('.row, .fila')?.firstElementChild?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 48);
+      const filas = [];
+      for (const x of d.querySelectorAll('input, select, textarea')) {
+        if (!visible(x) || /^(checkbox|radio|range|button|file)$/.test(x.type) || x.classList.contains('nom')) continue;
+        const v = (x.tagName === 'SELECT' ? x.options[x.selectedIndex]?.textContent : x.value || '').trim(); if (!v) continue;
+        const n = nombre(x); filas.push(x.tagName === 'TEXTAREA' || v.includes('\n') ? `<li>${n ? esc(n) + ':' : ''}<pre>${esc(v)}</pre></li>` : `<li>${n ? esc(n) + ' = ' : ''}<b>${esc(v)}</b></li>`);
+        if (filas.length >= 16) break;
+      }
+      return filas.length ? `Berechne mit diesen Daten, was verlangt wird:<ul class="ex-datos">${filas.join('')}</ul>` : '';
+    }
+    const exporta = (c) => {
+      if (!abreCodigo(c)) return null;
+      const leePreg = (p) => (p.tipo === 'texto' ? { tipo: 'texto', et: p.et, ph: p.ph ?? '', sol: esperado(p).map((x) => String(x).trim()) } : { tipo: 'num', et: p.et, plantilla: p.plantilla, vals: esperado(p).map((x) => ({ t: x.t, v: x.v, tol: tolerancia(x) })) });
+      return { codigo: codigoDe(nivel, semilla), enunciado: conf.enunciado ? conf.enunciado() : datosComoTexto(), preguntas: preguntas.map(leePreg) };
+    };
     const respuestas = () => [...(card?.querySelectorAll('.prac-in') || [])].map((inp) => { const p = preguntas[+inp.dataset.p], e = esperado(p); return p.tipo === 'texto' ? e[0] : e[+inp.dataset.k].t; });
-    return (window.PracticaApp = { activa, nuevo, abreCodigo, respuestas, get codigo() { return codigoDe(nivel, semilla); }, get nivel() { return nivel; }, get activo() { return activo; }, get preguntas() { return preguntas; } });
+    return (window.PracticaApp = { activa, nuevo, abreCodigo, exporta, respuestas, get codigo() { return codigoDe(nivel, semilla); }, get nivel() { return nivel; }, get activo() { return activo; }, get preguntas() { return preguntas; } });
   }
   return { monta, CONF, numeros, leeAlumno, otroValor, rngDe, codigoDe, leeCodigo, get nivel() { return nivelAhora; } };
 })();
