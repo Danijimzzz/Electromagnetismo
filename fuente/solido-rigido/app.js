@@ -390,7 +390,7 @@
     const tipos = [
       () => ({ modo: 'inercia', cuerpo: de(['varilla', 'cilindro', 'esfera', 'aro']), M: String(ent(1, 10)), L: c(de([0.2, 0.3, 0.5, 1, 1.2])), d: c(de([0, 0.1, 0.2, 0.5])) }),
       () => ({ modo: 'inercia', cuerpo: de(['cono', 'elipsoide']), M: String(ent(1, 6)), L: c(de([0.2, 0.3, 0.4])), b: c(de([0.1, 0.2])), d: c(de([0, 0.1, 0.2])) }),
-      () => ({ modo: 'inercia', cuerpo: 'placa-agujero', M: String(ent(2, 8)), L: c(de([0.5, 0.6, 0.8])), b: c(de([0.3, 0.4])), r: c(de([0.05, 0.08, 0.1])), e: c(de([0.1, 0.15, 0.2])), d: '' }),
+      () => ({ modo: 'inercia', cuerpo: 'placa-agujero', M: String(ent(2, 8)), L: c(de([0.5, 0.6, 0.8])), b: c(de([0.3, 0.4])), r: c(de([0.03, 0.04, 0.05])), e: c(de([0.04, 0.06, 0.08])), d: '' }),
       () => ({ modo: 'ejes', cuerpo: de(['placa', 'cilindro', 'varilla', 'paralelepipedo']), M: String(ent(1, 6)), L: c(de([0.2, 0.3, 0.4])), b: c(de([0.1, 0.2, 0.3])), c: c(de([0.05, 0.1])), th: String(de([30, 40, 45, 60])), ph: String(de([0, 30, 45])), d: '' }),
       () => ({ modo: 'rodadura', cuerpo: de(['esfera', 'cilindro', 'aro', 'esfera-hueca']), g: '9,8', M: String(ent(1, 5)), L: c(de([0.05, 0.1, 0.2])), theta: String(de([20, 25, 30, 37])), d: String(ent(2, 6)), mu: '' }),
       () => ({ modo: 'polea', cuerpo: de(['cilindro', 'aro']), g: '9,8', M: String(ent(1, 6)), L: c(de([0.1, 0.15, 0.2])), m: String(ent(1, 5)), d: String(ent(1, 3)) }),
