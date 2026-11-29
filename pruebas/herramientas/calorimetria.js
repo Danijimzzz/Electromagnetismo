@@ -12,6 +12,10 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     const ESP = {
       'hielo-agua': (0.2 * 4180 * 40 - 0.05 * 2090 * 10 - 0.05 * 334e3) / (0.25 * 4180),
       'sobra-hielo': 0,
+      // hielo seco: 11 420 J de sublimación + 17 J/K·(Te + 78,5) = 1254 J/K·(25 − Te)
+      'hielo-seco': (0.3 * 4180 * 25 - 0.02 * 571e3 - 0.02 * 850 * 78.5) / (0.3 * 4180 + 0.02 * 850),
+      // el cobre a 20 °C se enfría a −195,8 °C (hierve nitrógeno y se queda a esa temperatura)
+      'nitrogeno-cobre': -195.8,
       'cobre-agua': (0.2 * 385 * 100 + 0.3 * 4180 * 20) / (0.2 * 385 + 0.3 * 4180),
       calorimetro: (0.15 * 900 * 90 + (0.25 * 4180 + 125) * 18) / (0.15 * 900 + 0.25 * 4180 + 125),
       vapor: (0.01 * 2257e3 + 0.01 * 4180 * 100 + 0.2 * 4180 * 20) / (0.21 * 4180),

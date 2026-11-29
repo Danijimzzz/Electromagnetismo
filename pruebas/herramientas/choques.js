@@ -9,6 +9,7 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
   const C = require(path.join(fuente, 'choques', 'calculo.js'));
   {
     const antes = fallos, cerca = (a, b, tol, q) => { if (!(Math.abs(a - b) <= tol)) mal(`Choques · ${q}: ${a} en vez de ${b}`); };
+    const r0 = (c) => C.ejemplos.find((e) => e.clave === c).sc;
     const r = (c) => C.resolver(C.ejemplos.find((e) => e.clave === c).sc);
     // valores calculados a mano
     const ve = (x, y, t, q) => { cerca(x[0], y[0], 1e-9, q + ' x'); cerca(x[1], y[1], 1e-9, q + ' y'); };
@@ -19,7 +20,16 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     cerca(r('inelastico-1d').perdida, 6.75, 1e-9, 'inelástico: energía perdida');
     ve(r('billar').w1, [0.5, -Math.sqrt(3) / 2], 0, 'billar, cuerpo 1'); ve(r('billar').w2, [1.5, Math.sqrt(3) / 2], 0, 'billar, cuerpo 2');
     cerca(r('billar').w1[0] * r('billar').w2[0] + r('billar').w1[1] * r('billar').w2[1], 0, 1e-9, 'billar: salen perpendiculares');
-    for (const [sc, q] of [[{ ...C.ejemplos[0].sc, m1: '' }, 'falta la masa'], [{ ...C.ejemplos[0].sc, v1x: '-3' }, 'no se acercan'], [{ ...C.ejemplos[2].sc, e: '2' }, 'e fuera de rango']]) {
+    // péndulo balístico: V = m·v/(m+M) = 4/2,01; h = V²/2g; cos θ = 1 − h/L; y al revés
+    const b = r('balistico'); cerca(b.V, 4 / 2.01, 1e-9, 'balístico V'); cerca(b.h, (4 / 2.01) ** 2 / 19.6, 1e-9, 'balístico h'); cerca(b.th, Math.acos(1 - b.h / 1.5) * 180 / Math.PI, 1e-9, 'balístico θ'); cerca(b.th, 30.0835, 1e-3, 'balístico θ (a mano)');
+    cerca(b.perdida / b.k0, 2 / 2.01, 1e-9, 'balístico: fracción perdida M/(m+M)');
+    const bm = r('balistico-medida'); cerca(bm.v, 1.508 / 0.008 * Math.sqrt(2 * 9.8 * 0.2), 1e-6, 'balístico inverso v'); cerca(bm.th, Math.acos(0.8) * 180 / Math.PI, 1e-9, 'balístico inverso θ');
+    const bt = C.resolver({ ...C.ejemplos.find((e) => e.clave === 'balistico-medida').sc, medida: 'th', th: String(bm.th) }); cerca(bt.v, bm.v, 1e-6, 'balístico: del ángulo da la misma v que de la altura');
+    // explosión: 6 kg en reposo → 2 y 4 kg, w1 = 12 → w2 = −6 y E = 216 J; con energía: p = √(2μE) = 30
+    const x1 = r('explosion-vel'); ve(x1.w2, [-6, 0], 0, 'explosión w2'); cerca(x1.liberada, 216, 1e-9, 'explosión E');
+    const x2 = r('explosion-energia'); ve(x2.w1, [5, 30], 0, 'explosión con energía, w1'); ve(x2.w2, [5, -10], 0, 'explosión con energía, w2'); cerca(x2.liberada, 600, 1e-6, 'explosión con energía: E devuelta');
+    for (const e of C.ejemplos.filter((q) => q.sc.modo === 'explosion')) { const q = r(e.clave); cerca(q.m1 * q.w1[0] + q.m2 * q.w2[0], q.M * q.v[0], 1e-9, 'explosión: momento x'); cerca(q.m1 * q.w1[1] + q.m2 * q.w2[1], q.M * q.v[1], 1e-9, 'explosión: momento y'); }
+    for (const [sc, q] of [[{ ...C.ejemplos[0].sc, m1: '' }, 'falta la masa'], [{ ...C.ejemplos[0].sc, v1x: '-3' }, 'no se acercan'], [{ ...C.ejemplos[2].sc, e: '2' }, 'e fuera de rango'], [{ ...r0('balistico'), v: '1e6' }, 'bala que da la vuelta'], [{ ...r0('explosion-vel'), w1x: '0' , vx: '0' , m1: '0' }, 'masa cero']]) {
       let ok = false; try { C.resolver(sc); } catch (e) { ok = true; }
       if (!ok) mal(`Choques: ${q} no da error`);
     }

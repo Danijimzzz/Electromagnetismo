@@ -10,6 +10,10 @@
    momento; por la tangente no hay fuerza y cada velocidad se queda como estaba.
    Con th = 0 es el choque en una dimensión. «Pegados» (perfectamente inelástico):
    los dos cuerpos acaban con la misma velocidad V = (m₁v₁ + m₂v₂)/(m₁ + m₂).
+   Otros dos modos (sc.modo): «balistico» (péndulo balístico: la bala se queda dentro del bloque,
+   V = m·v/(m+M), y el conjunto sube h = V²/2g; también al revés, de la altura o el ángulo a la
+   velocidad de la bala) y «explosion» (un cuerpo se rompe en dos: se conserva el momento
+   m·v = m₁·w₁ + m₂·w₂ y sale energía; se da w₁ o la energía liberada).
    La interfaz está en app.js y la prueba en pruebas/herramientas/choques.js.
    ===================================================================== */
 const Choques = (() => {
@@ -34,7 +38,7 @@ const Choques = (() => {
   const mod = (x, y) => Math.hypot(x, y), ang = (x, y) => (mod(x, y) < 1e-12 ? 0 : (Math.atan2(y, x) * 180) / Math.PI);
   const vec = (x, y) => `(${f(x)}, ${f(y)})`;
 
-  function resolver(sc) {
+  function choque(sc) {
     const tipo = ['elastico', 'inelastico', 'pegados'].includes(sc.tipo) ? sc.tipo : 'elastico';
     const m1 = lee(sc, 'm1', 'la masa 1', { pos: true }), m2 = lee(sc, 'm2', 'la masa 2', { pos: true });
     const v1x = lee(sc, 'v1x', 'la velocidad 1', { def: 0 }), v1y = lee(sc, 'v1y', 'la velocidad 1 en y', { def: 0 });
@@ -69,10 +73,67 @@ const Choques = (() => {
     return { tipo, dim2, m1, m2, v1: [v1x, v1y], v2: [v2x, v2y], w1: [w1x, w1y], w2: [w2x, w2y], th, e, p0: [p0x, p0y], p1: [p1x, p1y], k0, k1, perdida: k0 - k1, pasos };
   }
 
+  /* ---------- Péndulo balístico ---------- */
+  function balistico(sc) {
+    const m = lee(sc, 'm', 'la masa de la bala', { pos: true }), M = lee(sc, 'M', 'la masa del bloque', { pos: true }), L = lee(sc, 'L', 'la longitud del péndulo', { pos: true });
+    const g = lee(sc, 'g', 'la gravedad', { pos: true, def: 9.8 }), inc = sc.inc === 'v' ? 'v' : 'h', mt = m + M;
+    const pasos = [{ t: 'Datos', html: `Bala $m = ${f(m)} "kg"$, bloque $M = ${f(M)} "kg"$, longitud $L = ${f(L)} "m"$, $g = ${f(g)} "m/s"^2$` }];
+    let v, V, h, th;
+    if (inc === 'h') {
+      v = lee(sc, 'v', 'la velocidad de la bala', { pos: true });
+      V = (m * v) / mt; h = (V * V) / (2 * g);
+      pasos.push({ t: 'Choque (la bala se incrusta)', html: `Se conserva el momento: $m v = (m + M) V$, luego $V = ${f(m)}·${f(v)}/${f(mt)} = ${f(V)} "m/s"$` });
+      pasos.push({ t: 'Subida (se conserva la energía)', html: `$½ (m + M) V^2 = (m + M) g h$, luego $h = V^2/(2g) = ${f(V)}^2/(2·${f(g)}) = ${f(h)} "m"$` });
+    } else {
+      const dato = sc.medida === 'th' ? 'th' : 'h';
+      if (dato === 'h') h = lee(sc, 'h', 'la altura alcanzada', { pos: true }); else { th = lee(sc, 'th', 'el ángulo alcanzado', { pos: true }); if (th > 180) throw new Error('El ángulo no puede pasar de 180°'); h = L * (1 - Math.cos((th * Math.PI) / 180)); }
+      V = Math.sqrt(2 * g * h); v = (V * mt) / m;
+      if (dato === 'th') pasos.push({ t: 'Altura que sube', html: `$h = L (1 − cos θ) = ${f(L)}·(1 − cos ${f(th)}°) = ${f(h)} "m"$` });
+      pasos.push({ t: 'Velocidad justo después del choque', html: `$½ (m + M) V^2 = (m + M) g h$, luego $V = √(2 g h) = √(2·${f(g)}·${f(h)}) = ${f(V)} "m/s"$` });
+      pasos.push({ t: 'Velocidad de la bala', html: `$m v = (m + M) V$, luego $v = (m + M) V/m = ${f(mt)}·${f(V)}/${f(m)} = ${f(v)} "m/s"$` });
+    }
+    if (h > 2 * L + 1e-9) throw new Error('El conjunto subiría más de 2L: daría la vuelta completa; reduce la velocidad o alarga el péndulo');
+    const cos = 1 - h / L; th = (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
+    if (inc === 'h') pasos.push({ t: 'Ángulo del péndulo', html: `$cos θ = 1 − h/L = 1 − ${f(h)}/${f(L)} = ${f(cos)}$, luego $θ = ${f(th)}°$` + (h > L ? ' (supera la horizontal: con una cuerda se aflojaría; con una varilla rígida no)' : '') });
+    const k0 = 0.5 * m * v * v, k1 = 0.5 * mt * V * V;
+    pasos.push({ t: 'Energía', html: `Antes $K = ½ m v^2 = ${f(k0)} "J"$; justo después del choque $K = ${f(k1)} "J"$: se pierde $ΔK = ${f(k0 - k1)} "J"$, la fracción $M/(m + M) = ${f(((k0 - k1) / k0) * 100)} %$ (deformación y calor al incrustarse)` });
+    return { modo: 'balistico', inc, m, M, L, g, v, V, h, th, k0, k1, perdida: k0 - k1, pasos };
+  }
+
+  /* ---------- Explosión en dos fragmentos ---------- */
+  function explosion(sc) {
+    const m1 = lee(sc, 'm1', 'la masa del fragmento 1', { pos: true }), m2 = lee(sc, 'm2', 'la masa del fragmento 2', { pos: true });
+    const vx = lee(sc, 'vx', 'la velocidad del cuerpo en x', { def: 0 }), vy = lee(sc, 'vy', 'la velocidad del cuerpo en y', { def: 0 }), M = m1 + m2, dato = sc.dato === 'E' ? 'E' : 'w';
+    const pasos = [{ t: 'Datos', html: `Fragmentos $m_1 = ${f(m1)} "kg"$ y $m_2 = ${f(m2)} "kg"$ (el cuerpo entero, $m = ${f(M)} "kg"$, va a $v⃗ = ${vec(vx, vy)} "m/s"$)` }];
+    let w1x, w1y, w2x, w2y, E;
+    const k0 = 0.5 * M * (vx * vx + vy * vy);
+    if (dato === 'w') {
+      w1x = lee(sc, 'w1x', 'la velocidad del fragmento 1 en x', { def: 0 }); w1y = lee(sc, 'w1y', 'la velocidad del fragmento 1 en y', { def: 0 });
+      w2x = (M * vx - m1 * w1x) / m2; w2y = (M * vy - m1 * w1y) / m2;
+      pasos.push({ t: 'Conservación del momento', html: `$m v⃗ = m_1 w⃗_1 + m_2 w⃗_2$ con $w⃗_1 = ${vec(w1x, w1y)} "m/s"$` });
+      pasos.push({ t: 'Velocidad del fragmento 2', html: `$w⃗_2 = (m v⃗ − m_1 w⃗_1)/m_2 = ${vec(w2x, w2y)} "m/s"$, $|w⃗_2| = ${f(mod(w2x, w2y))} "m/s"$` });
+    } else {
+      E = lee(sc, 'E', 'la energía liberada', { pos: true }); const a = lee(sc, 'ang', 'el ángulo del fragmento 1', { def: 0 }) * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a);
+      const mu = (m1 * m2) / M, p = Math.sqrt(2 * mu * E);
+      w1x = vx + (p / m1) * ux; w1y = vy + (p / m1) * uy; w2x = vx - (p / m2) * ux; w2y = vy - (p / m2) * uy;
+      pasos.push({ t: 'En el sistema del centro de masas', html: `Los dos fragmentos salen con momentos iguales y opuestos $p$, y $E = p^2/(2μ)$ con $μ = m_1 m_2/(m_1 + m_2) = ${f(mu)} "kg"$: $p = √(2 μ E) = ${f(p)} "kg·m/s"$` });
+      pasos.push({ t: 'Velocidades finales', html: `$w⃗_1 = v⃗ + (p/m_1) û = ${vec(w1x, w1y)} "m/s"$ y $w⃗_2 = v⃗ − (p/m_2) û = ${vec(w2x, w2y)} "m/s"$ (con $û$ a ${f(sc.ang ? leeNum(sc.ang) : 0)}°)` });
+    }
+    const k1 = 0.5 * m1 * (w1x * w1x + w1y * w1y) + 0.5 * m2 * (w2x * w2x + w2y * w2y), liberada = Math.max(0, k1 - k0); // con el momento conservado nunca baja de 0
+    pasos.push({ t: 'Energía liberada', html: `Antes $K = ${f(k0)} "J"$; después $K = ${f(k1)} "J"$: la explosión libera $E = ${f(liberada)} "J"$ (el momento total se conserva: $p⃗ = ${vec(M * vx, M * vy)} "kg·m/s"$)` });
+    return { modo: 'explosion', dato, m1, m2, M, v: [vx, vy], w1: [w1x, w1y], w2: [w2x, w2y], k0, k1, liberada, p: [M * vx, M * vy], pasos };
+  }
+
+  const resolver = (sc) => (sc.modo === 'balistico' ? balistico(sc) : sc.modo === 'explosion' ? explosion(sc) : choque(sc));
+
   const ejemplos = [
     { clave: 'elastico-1d', nombre: 'Elástico en 1D: 2 kg a 3 m/s contra 1 kg en reposo', sc: { tipo: 'elastico', m1: '2', v1x: '3', v1y: '0', m2: '1', v2x: '0', v2y: '0', th: '0', e: '1' } },
     { clave: 'coches', nombre: 'Coches que quedan pegados (1000 kg a 20 m/s y 1500 kg parado)', sc: { tipo: 'pegados', m1: '1000', v1x: '20', v1y: '0', m2: '1500', v2x: '0', v2y: '0', th: '0', e: '0' } },
     { clave: 'inelastico-1d', nombre: 'Inelástico en 1D con e = 0,5 y sentidos opuestos', sc: { tipo: 'inelastico', m1: '1', v1x: '4', v1y: '0', m2: '1', v2x: '-2', v2y: '0', th: '0', e: '0,5' } },
+    { clave: 'balistico', nombre: 'Péndulo balístico: bala de 10 g a 400 m/s en un bloque de 2 kg', sc: { modo: 'balistico', inc: 'h', m: '0,01', M: '2', L: '1,5', g: '9,8', v: '400' } },
+    { clave: 'balistico-medida', nombre: 'Péndulo balístico al revés: el bloque sube 20 cm', sc: { modo: 'balistico', inc: 'v', medida: 'h', m: '0,008', M: '1,5', L: '1', g: '9,8', h: '0,2' } },
+    { clave: 'explosion-vel', nombre: 'Explosión: 6 kg que se rompen en 2 kg y 4 kg (el pequeño sale a 12 m/s)', sc: { modo: 'explosion', dato: 'w', m1: '2', m2: '4', vx: '0', vy: '0', w1x: '12', w1y: '0' } },
+    { clave: 'explosion-energia', nombre: 'Explosión que libera 600 J en un cuerpo en movimiento', sc: { modo: 'explosion', dato: 'E', m1: '1', m2: '3', vx: '5', vy: '0', E: '600', ang: '90' } },
     { clave: 'billar', nombre: 'Billar: bola contra otra parada, normal a 30°', sc: { tipo: 'elastico', m1: '0,17', v1x: '2', v1y: '0', m2: '0,17', v2x: '0', v2y: '0', th: '30', e: '1' } },
   ];
 

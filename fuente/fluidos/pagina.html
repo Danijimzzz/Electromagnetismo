@@ -67,6 +67,34 @@
   <p class="m">Sobre una pared vertical de anchura b la presión crece con la profundidad. La fuerza es la presión en el centro de la superficie por el área, $F = ρ g h_G A$ (para una presa mojada hasta H, ${1}/{2} ρ g b H^2$), y actúa en el centro de presiones, más abajo: $y_P = h_G + {h^2}/{12 h_G}$, a 2H/3 de profundidad en la presa.</p>
   <h2>Tensión superficial y capilaridad</h2>
   <p class="m">La superficie de un líquido se comporta como una membrana tensa, con una fuerza por unidad de longitud γ. En un tubo fino, el líquido sube (o baja, si no moja) una altura $h = {2 γ cos θ}/{ρ g r}$ (ley de Jurin): cuanto más fino el tubo, más.</p>
+  <h2>Pérdidas de carga en una tubería</h2>
+  <p class="m">Un fluido que circula por una tubería pierde presión por el rozamiento con las paredes. La ecuación de Darcy-Weisbach da la pérdida de carga (en metros de columna de fluido) y la caída de presión:</p>
+  <p class="f m">$h_f = f {L}/{d} {v^2}/{2 g}$ y $Δp = ρ g h_f$</p>
+  <p class="m">El factor de fricción $f$ depende del número de Reynolds $Re = ρ v d/η$ y de la rugosidad relativa $ε/d$. En régimen <strong>laminar</strong> ($Re &lt; 2000$) vale $f = 64/Re$, que equivale a la ley de Poiseuille. En régimen <strong>turbulento</strong> ($Re &gt; 4000$) se calcula con la ecuación de Colebrook-White, que se resuelve por iteración (es la que dibuja el diagrama de Moody):</p>
+  <p class="f m">$1/√f = −2 log_{10}(ε/(3,7 d) + 2,51/(Re √f))$</p>
+  <p class="m">Entre 2000 y 4000 el flujo es inestable y el resultado es solo orientativo. La potencia mínima de la bomba que mantiene el caudal es $P = Δp Q$.</p>
+  <h2>Densidades y viscosidades</h2>
+  <p class="m">Valores a 1 atm y a la temperatura indicada, redondeados del CRC Handbook of Chemistry and Physics. La viscosidad de los líquidos baja mucho al calentarlos; la de los gases sube un poco.</p>
+  <div class="tabla-scroll"><table class="tabla-datos">
+    <caption>Densidad y viscosidad dinámica de algunos fluidos</caption>
+    <thead><tr><th scope="col">Fluido</th><th scope="col">T (°C)</th><th scope="col">ρ (kg/m³)</th><th scope="col">η (Pa·s)</th><th scope="col">Fuente</th></tr></thead>
+    <tbody>
+      <tr><td>Agua</td><td>0</td><td>999,84</td><td>1,792·10<sup>−3</sup></td><td>CRC Handbook</td></tr>
+      <tr><td>Agua</td><td>20</td><td>998,2</td><td>1,002·10<sup>−3</sup></td><td>CRC Handbook</td></tr>
+      <tr><td>Agua</td><td>40</td><td>992,2</td><td>6,53·10<sup>−4</sup></td><td>CRC Handbook</td></tr>
+      <tr><td>Agua</td><td>60</td><td>983,2</td><td>4,67·10<sup>−4</sup></td><td>CRC Handbook</td></tr>
+      <tr><td>Agua</td><td>80</td><td>971,8</td><td>3,55·10<sup>−4</sup></td><td>CRC Handbook</td></tr>
+      <tr><td>Agua</td><td>100</td><td>958,4</td><td>2,82·10<sup>−4</sup></td><td>CRC Handbook</td></tr>
+      <tr><td>Agua de mar</td><td>20</td><td>1025</td><td>1,08·10<sup>−3</sup></td><td>CRC Handbook (≈ 35 g/kg de sal)</td></tr>
+      <tr><td>Aire</td><td>0</td><td>1,293</td><td>1,716·10<sup>−5</sup></td><td>CRC Handbook</td></tr>
+      <tr><td>Aire</td><td>20</td><td>1,204</td><td>1,825·10<sup>−5</sup></td><td>CRC Handbook</td></tr>
+      <tr><td>Mercurio</td><td>20</td><td>13546</td><td>1,526·10<sup>−3</sup></td><td>CRC Handbook</td></tr>
+      <tr><td>Etanol</td><td>20</td><td>789,3</td><td>1,074·10<sup>−3</sup></td><td>CRC Handbook</td></tr>
+      <tr><td>Benceno</td><td>20</td><td>876,5</td><td>6,52·10<sup>−4</sup></td><td>CRC Handbook</td></tr>
+      <tr><td>Aceite de oliva</td><td>20</td><td>912</td><td>0,084</td><td>CRC Handbook (≈)</td></tr>
+      <tr><td>Glicerina</td><td>20</td><td>1261</td><td>1,412</td><td>CRC Handbook</td></tr>
+    </tbody>
+  </table></div>
 </section>
 </div>
 <footer><a href="../../">Inicio</a>·<a href="../../contacto.html">Contacto</a>·<a href="../../aviso-legal.html">Aviso legal</a>·<a href="../../privacidad.html">Privacidad</a>·<a href="../../cookies.html">Cookies</a>· Fluidos <span id="ver"></span> (beta)</footer>
