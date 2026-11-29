@@ -12,6 +12,20 @@
 const Version = (() => {
   const registros = {
     web: [
+      { v: '1.28', fecha: '2026-11-29', titulo: 'Modo examen', subtitulo: 'Un examen de verdad para practicar: ejercicios inventados, con tiempo, sin ver la solución y con nota al entregar.', secciones: [
+        { icono: '✎', titulo: 'Un examen a tu medida', puntos: [
+          '#examen',
+          '**Tú eliges:** una o varias asignaturas, o herramientas concretas; de 3 a 15 ejercicios, de nivel fácil, medio, difícil o mezclado, y el tiempo que quieras (por defecto, 6 minutos por ejercicio).',
+          '**Ejercicios inventados:** cada uno sale de una herramienta distinta y tiene su código, el mismo del modo práctica.',
+          '**Con cronómetro:** si se acaba el tiempo el examen se entrega solo, y si recargas la página sigues donde estabas.',
+        ] },
+        { icono: '📋', titulo: 'Nota y repaso', puntos: [
+          'Al entregar ves tu **nota sobre 10**, el porcentaje por asignatura y, de cada ejercicio, tu respuesta junto a la solución.',
+          '**Ver el desarrollo:** un enlace abre la herramienta con ese mismo ejercicio en modo práctica, para ver el paso a paso.',
+          '**Repetir:** el mismo examen, solo los ejercicios que fallaste o uno nuevo. Las últimas notas se quedan en tu navegador y «Olvidar mis datos» las borra.',
+        ] },
+        { icono: '🔎', titulo: 'Dónde está', puntos: [
+          'En la portada, en cada asignatura («Hazte un examen de esta asignatura»), en el buscador (Ctrl+K) y en los cuatro idiomas.',
       { v: '1.27', fecha: '2026-11-29', titulo: 'Más física moderna y órbitas', subtitulo: 'Compton, el átomo de Bohr, la desintegración radiactiva, las transferencias de Hohmann y el péndulo sin aproximar.', secciones: [
         { icono: '🔭', titulo: 'Física general', puntos: [
           '#fisica/fisica-moderna',

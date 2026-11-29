@@ -23,7 +23,7 @@ const PESO_MB = 20; // lo que descarga «guardar todo» (publico/ sin duplicados
 const CABEZA = (raiz) => `<link rel="manifest" href="${raiz}manifest.webmanifest">\n<meta name="theme-color" content="${COLOR}">\n<script src="${raiz}pwa.js" defer></script>`;
 
 // direcciones de las páginas desde la raíz
-const basicas = () => ['', 'novedades/', 'fenomenos/', ...Catalogo.asignaturas.map((a) => `${a.clave}/`), 'aviso-legal.html', 'privacidad.html', 'cookies.html', 'contacto.html'];
+const basicas = () => ['', 'novedades/', 'examen/', 'fenomenos/', ...Catalogo.asignaturas.map((a) => `${a.clave}/`), 'aviso-legal.html', 'privacidad.html', 'cookies.html', 'contacto.html'];
 const paginas = () => [...basicas(), ...Catalogo.asignaturas.flatMap((a) => a.herramientas.filter((h) => h.disponible).map((h) => `${a.clave}/${h.clave}/`)),
   ...V.lista.filter((f) => f.disponible).map((f) => `fenomenos/${f.clave}/`)];
 const imagenes = () => [...V.lista.filter((f) => f.disponible).map((f) => `fenomenos/${f.clave}/imagen.webp`), ...require('./electrostatica-js.js').IMAGENES().map((f) => `electromagnetismo/electrostatica/guia/${f}`)];
@@ -181,7 +181,7 @@ async function copiaYActualiza(e, req, k, inmutable) {
 function cliente() {
   return `/* ${Catalogo.marca.join('')}: registro del service worker y avisos (fuente/pwa.js). Generado: no se edita a mano. */
 (() => {
-  if (!('serviceWorker' in navigator)) return; // sin https (o file://) no hay service worker
+  if (!('serviceWorker' in navigator) || window.name === 'simu-examen') return; // el marco oculto del modo examen no registra nada // sin https (o file://) no hay service worker
   const origen = document.currentScript && document.currentScript.src, sw = new URL('sw.js', origen || location.href).href;
   const css = document.createElement('style');
   css.textContent = ${JSON.stringify(CSS_AVISO)};

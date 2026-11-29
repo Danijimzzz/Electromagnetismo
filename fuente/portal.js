@@ -3,7 +3,7 @@
    las novedades y el índice de «Física en la vida real» (publico/fenomenos/index.html) a partir de catalogo.js.
    Lo llama build.sh; no hace falta ejecutarlo a mano. Las páginas de cada fenómeno las hace herramientas.js. */
 const fs = require('fs'), path = require('path');
-const Catalogo = require('./catalogo.js'), Version = require('./version.js'), Tema = require('./tema.js'), Idiomas = require('./idiomas.js'), Buscador = require('./buscador.js'), Llama = require('./llama.js'), Anuncios = require('./anuncios.js'), Licencia = require('./licencia.js'), Pwa = require('./pwa.js');
+const Catalogo = require('./catalogo.js'), Version = require('./version.js'), Tema = require('./tema.js'), Idiomas = require('./idiomas.js'), Buscador = require('./buscador.js'), Llama = require('./llama.js'), Anuncios = require('./anuncios.js'), Licencia = require('./licencia.js'), Pwa = require('./pwa.js'), Examen = require('./examen.js');
 const publico = path.join(__dirname, '..', 'publico');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -154,7 +154,7 @@ footer { text-align:center; font-size:12.5px; color:var(--muted); padding:0 16px
 // con anuncios.js activo, un hueco al final de las páginas de asignatura y del índice de fenómenos
 // (no en la portada, el foro ni las novedades)
 const CON_ANUNCIO = [...Catalogo.asignaturas.map((a) => a.clave), V.clave];
-function pagina({ titulo, desc, raiz, actual, cuerpo, buscar, script, pwa, ruta }) {
+function pagina({ titulo, desc, raiz, actual, cuerpo, buscar, script, pwa, ruta, estilo: extra = '' }) {
   const nav = [...Catalogo.asignaturas, V].map((a) => `<a href="${raiz}${a.clave}/"${a.clave === actual ? ' aria-current="page"' : ''}>${esc(a.corto || a.nombre)}</a>`).join('');
   return `<!doctype html>
 <html lang="es">
@@ -174,7 +174,7 @@ ${raiz === '' && Catalogo.google ? `<meta name="google-site-verification" conten
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 ${Pwa.CABEZA(raiz)}
 ${Anuncios.cabeza()}<script>${Tema.SCRIPT}</script>
-<style>${CSS}${Tema.CSS}${pwa ? Pwa.CSS : ''}</style>
+<style>${CSS}${Tema.CSS}${pwa ? Pwa.CSS : ''}${extra}</style>
 </head>
 <body>
 <header class="top"><a class="logo" href="${raiz}">${esc(m1)}<i>${esc(m2)}</i></a>
@@ -203,6 +203,7 @@ const textoBusqueda = (a, h) => esc([a.nombre, h.nombre, h.desc, h.buscar || '']
 const lado = `<aside class="lado" aria-label="Asignaturas"><h2>Asignaturas</h2>
 ${Catalogo.asignaturas.map((a) => `  <a href="#${a.clave}" style="${estilo(a)}"><span class="ico s">${esc(a.icono)}</span>${esc(a.nombre)}<small>${disponibles(a).length}</small></a>`).join('\n')}
   <div class="mas"><h2>La web</h2><a href="novedades/" style="--cl:#0d6b66;--co:#4dbcb0"><span class="ico s">↻</span>Novedades<small>${esc(Version.de('web').current)}</small></a>
+  <a href="examen/" style="--cl:#b3261e;--co:#ff9a8b"><span class="ico s">✎</span>Modo examen</a>
   <a href="fenomenos/" style="${estilo(V)}"><span class="ico s">${esc(V.icono)}</span>${esc(V.nombre)}<small>${V.lista.filter((f) => f.disponible).length}</small></a></div></aside>`;
 const secciones = Catalogo.asignaturas.map((a) => {
   const fichas = a.herramientas.map((h) => h.disponible
@@ -262,7 +263,7 @@ const ESPACIO = `(() => {
     const ult = rec.slice(1, 7).filter((x) => !fav.includes(x.r));
     if (ult.length) h += '<h3>Últimas usadas</h3><div class="mini">' + ult.map((x) => ficha(x.r)).join('') + '</div>';
     sec.innerHTML = h; sec.hidden = false;
-    sec.querySelector('.olvida').addEventListener('click', () => { try { localStorage.removeItem(K_REC); localStorage.removeItem(K_FAV); } catch (e) { /* sin almacenamiento */ } pinta(); });
+    sec.querySelector('.olvida').addEventListener('click', () => { try { localStorage.removeItem(K_REC); localStorage.removeItem(K_FAV); localStorage.removeItem('simu-examen'); localStorage.removeItem('simu-examen-historial'); } catch (e) { /* sin almacenamiento */ } pinta(); });
   }
   pinta();
   const q = document.getElementById('buscar');
@@ -307,7 +308,8 @@ ${fen.map((f) => fichaFenomeno(f, '../')).join('\n')}
 <div class="cards fen-cards">
 ${cards}
 </div>
-${vida}<p class="otras">Otras asignaturas: ${otras}</p>
+${vida}<p class="otras"><a href="../examen/#a=${a.clave}">✎ Hazte un examen de esta asignatura</a></p>
+<p class="otras">Otras asignaturas: ${otras}</p>
 </main>`,
   });
 }
@@ -325,6 +327,12 @@ archivos['foro/index.html'] = noindex(pagina({
 </section>
 </main>`,
 }));
+
+// modo examen (F17.1, fuente/examen.js): ejercicios inventados con tiempo y nota; saca los ejercicios de las herramientas en marcos ocultos
+archivos['examen/index.html'] = pagina({
+  titulo: `Modo examen: ejercicios con tiempo y nota · ${marca}`, desc: `Practica como en un examen: ejercicios inventados de las herramientas que elijas, con cronómetro, sin ver la solución y con nota y repaso al entregar.`, raiz: '../', actual: 'examen',
+  cuerpo: Examen.cuerpo(), script: Examen.SCRIPT, estilo: Examen.CSS,
+});
 
 // «Física en la vida real»: tarjetas de todos los fenómenos (primero los disponibles), con las asignaturas que tocan
 // y un filtro por asignatura
@@ -380,7 +388,11 @@ ${cards}
   // versión con secciones: cabecera grande con título y subtítulo, y un bloque por sección con sus puntos
   const negrita = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   // «#asignatura/herramienta» (o «#fenomenos/fenomeno»): tarjeta con el icono, el nombre, lo que hace y un enlace para abrirla
+  // páginas que no son herramientas («#examen»): la misma tarjeta
+  const PAGINAS = { examen: { icono: '✎', nombre: 'Modo examen', desc: 'Un examen con ejercicios inventados, con tiempo y nota.', estilo: '--cl:#b3261e;--co:#ff9a8b', ruta: 'examen/', aparte: 'La web' } };
   const tarjetaHerr = (p) => {
+    const pg = PAGINAS[p.slice(1)];
+    if (pg) return `<li class="herr-n" style="${pg.estilo}"><a href="../${pg.ruta}"><span class="ico s">${esc(pg.icono)}</span><span class="txt"><b>${esc(pg.nombre)}</b><small>${esc(pg.aparte)} · ${esc(pg.desc)}</small></span><span class="ir">Abrir →</span></a></li>`;
     const [ac, hc] = p.slice(1).split('/'), a = ac === 'fenomenos' ? Catalogo.fenomenos : Catalogo.asignaturas.find((x) => x.clave === ac), h = (a?.herramientas || a?.lista)?.find((x) => x.clave === hc && x.disponible);
     if (!h) throw new Error(`Novedades: no hay una herramienta disponible «${p}»`);
     return `<li class="herr-n" style="${estilo(a)}"><a href="../${a.clave}/${h.clave}/"><span class="ico s">${esc(h.icono)}</span><span class="txt"><b>${esc(h.nombre)}</b><small>${esc(a.nombre)} · ${esc(h.desc)}</small></span><span class="ir">Abrir →</span></a></li>`;
@@ -466,7 +478,7 @@ fs.writeFileSync(vercel, JSON.stringify(conf, null, 2) + '\n');
 // para Google: la lista de páginas (sitemap.xml), dónde está (robots.txt) y, en cada página, su dirección principal
 // (canonical), para que la copia de Cloudflare no cuente como contenido duplicado. Las páginas de herramientas y
 // fenómenos las escribe herramientas.js, y Electrostática build.sh, con la misma etiqueta.
-const enlaces = ['', 'novedades/', ...Catalogo.asignaturas.flatMap((a) => [`${a.clave}/`, ...disponibles(a).map((h) => `${a.clave}/${h.clave}/`)]),
+const enlaces = ['', 'novedades/', 'examen/', ...Catalogo.asignaturas.flatMap((a) => [`${a.clave}/`, ...disponibles(a).map((h) => `${a.clave}/${h.clave}/`)]),
   'fenomenos/', ...V.lista.filter((f) => f.disponible).map((f) => `fenomenos/${f.clave}/`), 'aviso-legal.html', 'privacidad.html', 'cookies.html', 'contacto.html'];
 // una entrada por cada versión de idioma indexable (la española y las traducidas que existen), todas con las mismas alternativas hreflang
 const urlsSitemap = enlaces.flatMap((e) => Idiomas.activos().filter((i) => i.indexar && Idiomas.existe(i.c, e)).map((i) => ({ e, loc: `${Catalogo.web}/${i.carpeta}${e}` })));

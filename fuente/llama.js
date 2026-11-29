@@ -59,6 +59,7 @@ const CLIENTE = `(() => {
     const q = location.pathname.split('/').filter((x) => x && !/\\.html?$/.test(x)), r = q.slice(-2).join('/');
     const prueba = !!window.LLAMA_FUENTE;
     if (q.length < 2 || q[q.length - 2] === 'fenomenos' || !/^[a-z0-9-]+\\/[a-z0-9-]+$/.test(r)) return;
+    if (window.name === 'simu-examen') return; // el marco oculto del modo examen no cuenta visitas
     if (navigator.doNotTrack === '1' || (navigator.webdriver && !prueba)) return;
     try { if (sessionStorage.getItem('simu-visita:' + r)) return; sessionStorage.setItem('simu-visita:' + r, '1'); } catch (e) { /* sin almacenamiento: se cuenta cada vez */ }
     try { fetch(FUENTE.replace(/populares$/, 'visita'), { method: 'POST', body: JSON.stringify({ r }), keepalive: true }).catch(() => {}); } catch (e) { /* sin red */ }
