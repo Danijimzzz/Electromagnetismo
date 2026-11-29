@@ -29,6 +29,15 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
       const x = C.resolver({ an, n0: '1' });
       if (x.veredicto !== v) mal(`Series · ${an}: sale «${x.veredicto}» en vez de «${v}»`);
     }
+    // Raabe: cb = (2n)!/(4ⁿ(n!)²) ~ 1/√(πn). El cociente se queda en 1; Raabe da R → 1/2 para cb (diverge) y R → 3/2 para cb³ (converge)
+    {
+      const rb = (an) => C.resolver({ an, n0: '1' }), pr = (x) => x.pruebas.find((q) => q.nombre === 'Criterio de Raabe');
+      const d = rb('(2*n)!/(4^n*(n!)^2)'), c = rb('((2*n)!/(4^n*(n!)^2))^3');
+      if (!pr(d) || pr(d).veredicto !== 'diverge' || Math.abs(pr(d).valor - 0.5) > 0.03 || d.veredicto !== 'diverge') mal('Series · Raabe: Σ(2n)!/(4ⁿ(n!)²) debería divergir con R ≈ 0,5');
+      if (!pr(c) || pr(c).veredicto !== 'converge' || Math.abs(pr(c).valor - 1.5) > 0.06) mal('Series · Raabe: Σ((2n)!/(4ⁿ(n!)²))³ debería converger con R ≈ 1,5');
+      const p2 = pr(rb('1/n^2')); if (!p2 || Math.abs(p2.valor - 2) > 0.06) mal('Series · Raabe: Σ1/n² debería dar R ≈ 2');
+      if (pr(rb('3^n/n!'))) mal('Series · Raabe no debería salir cuando el cociente ya decide');
+    }
     if (!(Math.abs(C.resolver({ an: '1/n^2', n0: '1' }).suma - Math.PI ** 2 / 6) < 1e-6)) mal('Series · Σ1/n² ya no suma π²/6');
     if (Math.abs(C.resolver({ an: 'n^2/2^n', n0: '2' }).suma - 5.5) > 1e-9) mal('Series · Σ n²/2ⁿ desde 2 debería sumar 5,5');
     for (const [sc, q] of [[{ an: '', n0: '1' }, 'falta aₙ'], [{ an: '1/(n-3)', n0: '1' }, 'aₙ no definido en n = 3'], [{ an: '1/n', n0: '1,5' }, 'n0 no entero'], [{ an: '1/z', n0: '1' }, 'variable desconocida']]) {

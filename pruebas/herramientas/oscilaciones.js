@@ -10,6 +10,11 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     // muelle: ω = √(200/0,5) = 20 rad/s; T = 0,31416 s; vmáx = 2 m/s; amáx = 40 m/s²; E = ½·200·0,1² = 1 J; x(0,05) = 0,1 cos 1 = 0,054030; v = −2 sin 1 = −1,68294
     const m = ej('muelle'); cerca(m.w, 20, 1e-12, 'ω'); cerca(m.T, 0.314159, 1e-6, 'T'); cerca(m.vmax, 2, 1e-12, 'v máx'); cerca(m.amax, 40, 1e-12, 'a máx'); cerca(m.E, 1, 1e-12, 'E');
     cerca(m.x, 0.0540302, 1e-6, 'x(t)'); cerca(m.v, -1.682942, 1e-5, 'v(t)'); cerca(m.Ep + m.Ec, 1, 1e-9, 'Ep + Ec = E');
+    // péndulo a 120°, L = 1, g = 9,8: T₀ = 2π/√9,8 = 2,00709 s; T/T₀ = 1,3729 (tablas de K(sen 60°)) → 2,7555 s; ω_máx = √(2·9,8·(1 − cos 120°)) = √29,4 = 5,42218 rad/s
+    const pg = ej('pendulo-grande'); cerca(pg.T0, 2.00709, 1e-5, 'T₀ a 120°'); cerca(pg.T / pg.T0, 1.3729, 1e-4, 'T/T₀ a 120°'); cerca(pg.Tnum, pg.T, 1e-7, 'Runge-Kutta frente a MAG'); cerca(pg.vmax, 5.42218, 1e-5, 'v máx a 120°');
+    cerca(C.resolver({ modo: 'pendulo', L: '1', g: '9,8', A: '120', t: '0' }).thT / (Math.PI / 180), 120, 1e-9, 'θ(0) = θ₀');
+    cerca(C.resolver({ modo: 'pendulo', L: '1', g: '9,8', A: '2', t: '0,7' }).thT, C.resolver({ modo: 'pendulo', L: '1', g: '9,8', A: '2', t: '0,7' }).pq, 1e-4, 'con 2° coincide con el MAS');
+    error({ modo: 'pendulo', L: '1', g: '9,8', A: '180', t: '0' }, 'amplitud de 180°'); error({ modo: 'pendulo', L: '1', g: '9,8', A: '30', t: '1000' }, 'más de 100 periodos');
     // x₀ = 0,04, v₀ = 0,6, ω = 20: A = √(0,04² + 0,03²) = 0,05 m
     cerca(ej('muelle-xv').A, 0.05, 1e-12, 'amplitud desde x₀ y v₀');
     // péndulo de 1 m con g = 9,8: ω = 3,130495; T₀ = 2,00709 s; exacto ≈ T₀(1 + θ²/16 + 11θ⁴/3072) con θ = 10° = 0,174533 rad → 2,01092 s

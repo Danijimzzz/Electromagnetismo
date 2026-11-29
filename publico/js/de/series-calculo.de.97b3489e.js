@@ -89,6 +89,14 @@ const Series = (() => {
     out.pruebas.push({ nombre: 'Quotientenkriterium', veredicto: vc, valor: Lc });
     pasos.push({ t: 'Quotientenkriterium (d’Alembert)', html: `$L = lim_{n→∞} |{a_{n+1}}/{a_n}| ≈ ${f(Lc, 4)}$ (mit $n$ = ${nA}${nB !== nA ? ` und ${nB}` : ''} und Extrapolation). ${vc === 'converge' ? 'Da $L < 1$, <b>konvergiert sie absolut</b>.' : vc === 'diverge' ? 'Da $L > 1$, <b>divergiert sie</b>.' : estable(rr) ? '$L ≈ 1$: Das Kriterium <b>entscheidet nicht</b>.' : 'Der Quotient stabilisiert sich nicht (aₙ oszilliert oder verschwindet): Das Kriterium <b>entscheidet nicht</b>.'}` });
 
+    let vrb = 'no aplica';
+    if (vc === 'no concluye' && Lc > 0.97 && Lc < 1.03 && ns.every((q) => a(q) !== 0 && a(q + 1) / a(q) > 0)) {
+      const Rn = (q) => q * (1 - Math.abs(a(q + 1) / a(q))), RA = Rn(nA), RB = Rn(nB), est = Math.abs(RA - RB) < 0.05 * Math.max(1, Math.abs(RA));
+      vrb = !est ? 'no concluye' : RA > 1.03 ? 'converge' : RA < 0.97 ? 'diverge' : 'no concluye';
+      out.pruebas.push({ nombre: 'Raabe-Kriterium', veredicto: vrb, valor: RA });
+      pasos.push({ t: 'Raabe-Kriterium', html: `Da der Quotient $L = 1$ ergibt, wird mit $R = lím_{n→∞} n (1 − |{a_{n+1}}/{a_n}|) ≈ ${f(RA, 4)}$ verfeinert. ${vrb === 'converge' ? 'Wegen $R > 1$ <b>konvergiert sie absolut</b>.' : vrb === 'diverge' ? 'Wegen $R < 1$ <b>divergiert</b> sie.' : '$R$ liegt nahe bei 1 (oder stabilisiert sich nicht): das Kriterium <b>entscheidet nicht</b>.'}` });
+    }
+
     const rt = ns.map((n) => Math.abs(a(n)) ** (1 / n));
     const Lr = rt[rt.length - 1];
     const vr = !estable(rt) ? 'no concluye' : Lr < 0.95 ? 'converge' : Lr > 1.05 ? 'diverge' : 'no concluye';
@@ -138,7 +146,8 @@ const Series = (() => {
     }
 
     const decideInt = integ && integ.v !== 'no concluye' && vc === 'no concluye' && vr === 'no concluye' && (integ.exacta || !pot || pot.v === 'no concluye');
-    const abs = decideInt ? integ.v : geo ? (geoV === 'converge' ? 'converge' : 'diverge') : (vc !== 'no concluye' ? vc : vr !== 'no concluye' ? vr : pot ? out.pruebas.find((p) => p.nombre.startsWith('Vergleich')).veredicto : 'no concluye');
+    const abs0 = decideInt ? integ.v : geo ? (geoV === 'converge' ? 'converge' : 'diverge') : (vc !== 'no concluye' ? vc : vr !== 'no concluye' ? vr : pot ? out.pruebas.find((p) => p.nombre.startsWith('Vergleich')).veredicto : 'no concluye');
+    const abs = abs0 === 'no concluye' && vrb !== 'no aplica' && vrb !== 'no concluye' ? vrb : abs0;
     let veredicto, texto;
     const divAbsSolo = (vc === 'diverge' || vr === 'diverge') ? 'serie' : 'abs';
     if (abs === 'converge') { veredicto = 'converge'; out.absoluta = true; texto = 'Konvergiert absolut (und damit überhaupt).'; }
@@ -149,7 +158,7 @@ const Series = (() => {
       else if (positiva || mismoSigno) { veredicto = 'diverge'; out.absoluta = false; texto = 'Divergiert.'; }
       else { veredicto = 'indeterminado'; texto = 'Σ|aₙ| divergiert, und ich kann nicht entscheiden, ob Σaₙ bedingt konvergiert.'; }
     } else if (leib) { veredicto = 'converge'; out.absoluta = null; texto = 'Konvergiert nach Leibniz (ich konnte nicht entscheiden, ob sie auch absolut konvergiert).'; }
-    else { veredicto = 'indeterminado'; texto = 'Keines der implementierten Kriterien entscheidet: Versuche den Vergleich mit einer anderen Reihe oder das Raabe-Kriterium.'; }
+    else { veredicto = 'indeterminado'; texto = 'Keines der implementierten Kriterien entscheidet: Versuche den Vergleich mit einer anderen Reihe.'; }
     out.veredicto = veredicto; out.texto = texto;
     pasos.push({ t: 'Ergebnis', html: `<b>${texto}</b>` });
 

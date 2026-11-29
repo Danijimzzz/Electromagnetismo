@@ -89,6 +89,14 @@ const Series = (() => {
     out.pruebas.push({ nombre: 'Ratio test', veredicto: vc, valor: Lc });
     pasos.push({ t: 'Ratio test (d’Alembert)', html: `$L = lim_{n→∞} |{a_{n+1}}/{a_n}| ≈ ${f(Lc, 4)}$ (with $n$ = ${nA}${nB !== nA ? ` and ${nB}` : ''} and extrapolating). ${vc === 'converge' ? 'Since $L < 1$, it <b>converges absolutely</b>.' : vc === 'diverge' ? 'Since $L > 1$, it <b>diverges</b>.' : estable(rr) ? '$L ≈ 1$: the test is <b>inconclusive</b>.' : 'The ratio does not settle (aₙ oscillates or vanishes): the test is <b>inconclusive</b>.'}` });
 
+    let vrb = 'no aplica';
+    if (vc === 'no concluye' && Lc > 0.97 && Lc < 1.03 && ns.every((q) => a(q) !== 0 && a(q + 1) / a(q) > 0)) {
+      const Rn = (q) => q * (1 - Math.abs(a(q + 1) / a(q))), RA = Rn(nA), RB = Rn(nB), est = Math.abs(RA - RB) < 0.05 * Math.max(1, Math.abs(RA));
+      vrb = !est ? 'no concluye' : RA > 1.03 ? 'converge' : RA < 0.97 ? 'diverge' : 'no concluye';
+      out.pruebas.push({ nombre: 'Raabe’s test', veredicto: vrb, valor: RA });
+      pasos.push({ t: 'Raabe’s test', html: `Since the ratio gives $L = 1$, it is refined with $R = lím_{n→∞} n (1 − |{a_{n+1}}/{a_n}|) ≈ ${f(RA, 4)}$. ${vrb === 'converge' ? 'Since $R > 1$, it <b>converges absolutely</b>.' : vrb === 'diverge' ? 'Since $R < 1$, it <b>diverges</b>.' : '$R$ is close to 1 (or does not settle): the test <b>does not decide</b>.'}` });
+    }
+
     const rt = ns.map((n) => Math.abs(a(n)) ** (1 / n));
     const Lr = rt[rt.length - 1];
     const vr = !estable(rt) ? 'no concluye' : Lr < 0.95 ? 'converge' : Lr > 1.05 ? 'diverge' : 'no concluye';
@@ -138,7 +146,8 @@ const Series = (() => {
     }
 
     const decideInt = integ && integ.v !== 'no concluye' && vc === 'no concluye' && vr === 'no concluye' && (integ.exacta || !pot || pot.v === 'no concluye');
-    const abs = decideInt ? integ.v : geo ? (geoV === 'converge' ? 'converge' : 'diverge') : (vc !== 'no concluye' ? vc : vr !== 'no concluye' ? vr : pot ? out.pruebas.find((p) => p.nombre.startsWith('Comparison')).veredicto : 'no concluye');
+    const abs0 = decideInt ? integ.v : geo ? (geoV === 'converge' ? 'converge' : 'diverge') : (vc !== 'no concluye' ? vc : vr !== 'no concluye' ? vr : pot ? out.pruebas.find((p) => p.nombre.startsWith('Comparison')).veredicto : 'no concluye');
+    const abs = abs0 === 'no concluye' && vrb !== 'no aplica' && vrb !== 'no concluye' ? vrb : abs0;
     let veredicto, texto;
     const divAbsSolo = (vc === 'diverge' || vr === 'diverge') ? 'serie' : 'abs';
     if (abs === 'converge') { veredicto = 'converge'; out.absoluta = true; texto = 'It converges absolutely (and therefore converges).'; }
@@ -149,7 +158,7 @@ const Series = (() => {
       else if (positiva || mismoSigno) { veredicto = 'diverge'; out.absoluta = false; texto = 'It diverges.'; }
       else { veredicto = 'indeterminado'; texto = 'Σ|aₙ| diverges and I cannot decide whether Σaₙ converges conditionally.'; }
     } else if (leib) { veredicto = 'converge'; out.absoluta = null; texto = 'It converges by Leibniz (I could not decide whether it also converges absolutely).'; }
-    else { veredicto = 'indeterminado'; texto = 'None of the implemented tests decides: try comparing with another series or the Raabe test.'; }
+    else { veredicto = 'indeterminado'; texto = 'None of the implemented tests decides: try comparing with another series.'; }
     out.veredicto = veredicto; out.texto = texto;
     pasos.push({ t: 'Conclusion', html: `<b>${texto}</b>` });
 

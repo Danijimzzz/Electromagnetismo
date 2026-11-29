@@ -12,6 +12,25 @@
 const Version = (() => {
   const registros = {
     web: [
+      { v: '1.27', fecha: '2026-11-29', titulo: 'Más física moderna y órbitas', subtitulo: 'Compton, el átomo de Bohr, la desintegración radiactiva, las transferencias de Hohmann y el péndulo sin aproximar.', secciones: [
+        { icono: '🔭', titulo: 'Física general', puntos: [
+          '#fisica/fisica-moderna',
+          '**Física moderna:** dispersión Compton, saltos entre niveles de Bohr con su serie espectral y desintegración radiactiva.',
+          '#fisica/gravitacion',
+          '**Gravitación:** transferencia de Hohmann entre dos órbitas, con sus dos impulsos y el tiempo de viaje.',
+          '#fisica/oscilaciones',
+          '**Oscilaciones:** péndulo con ángulos grandes, su periodo exacto y el plano de fase.',
+          '#fisica/termo-estadistica',
+          '**Termodinámica estadística:** rotor del H₂ con espín nuclear y vibraciones del N₂ y del H₂.',
+        ] },
+        { icono: '∑', titulo: 'Matemáticas', puntos: [
+          '#matematicas/series',
+          '**Series:** criterio de Raabe cuando el del cociente no decide.',
+        ] },
+        { icono: '🌍', titulo: 'Idiomas', puntos: [
+          'Todo lo nuevo sale también en **inglés, francés y alemán**.',
+        ] },
+      ] },
       { v: '1.26', fecha: '2026-11-29', titulo: 'Estadística y Economía, más a fondo', subtitulo: 'Sin herramientas nuevas: la regresión comprueba sus propios supuestos, la descriptiva compara dos grupos y Markowitz parte de tus precios.', secciones: [
         { icono: '📈', titulo: 'Estadística', puntos: [
           '**Regresión múltiple:** diagnóstico de cada observación (apalancamiento, residuo estudentizado y distancia de Cook) con la gráfica de residuos, y los supuestos sobre los errores (Shapiro-Wilk, Jarque-Bera, Breusch-Pagan y Durbin-Watson).',
@@ -788,6 +807,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-11-02', cambios: ['Primera versión: escribe la ganancia de lazo K·N(s)/D(s) (como expresión, s^2+3s+2, o con los coeficientes) y estudia la estabilidad de tres maneras: la tabla de Routh con el rango de K estable (con el cero en la primera columna y la fila de ceros), el lugar de las raíces con asíntotas, puntos de ruptura, ángulos de salida y cruces con el eje imaginario, y el diagrama de Nyquist con los márgenes de ganancia y de fase y el recuento de vueltas alrededor de −1. Con nueve ejemplos, desarrollo paso a paso y modo práctica.'] },
     ],
     'termo-estadistica': [
+      { v: '0.3', fecha: '2026-11-29', cambios: ['Tres ejemplos nuevos: rotor del H₂ con el peso del espín nuclear (su capacidad calorífica a 300 K) y las vibraciones del N₂ y del H₂ a 1000 K.'] },
       { v: '0.2', fecha: '2026-11-08', cambios: ['Explica a la vista qué no cubre: las estadísticas de Fermi-Dirac y de Bose-Einstein y el modelo de Debye.'] },
       { v: '0.1', fecha: '2026-11-02', cambios: ['Primera versión: cinco modos. Dos niveles (con degeneraciones), oscilador de Einstein, niveles propios (un rotor, un átomo…) con su función de partición, poblaciones de Boltzmann, energía, entropía, energía libre y capacidad calorífica, y la entropía S = k ln Ω de un sólido de Einstein y de dos sólidos que se reparten la energía, con su desarrollo paso a paso.'] },
     ],
@@ -832,6 +852,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-11-02', cambios: ['Primera versión: extremos de f(x, y) o f(x, y, z) con una restricción g = c. Plantea ∇f = λ∇g, halla los puntos críticos con su λ, dice si cada uno es máximo, mínimo o de silla y dibuja las curvas de nivel con la restricción.'] },
     ],
     series: [
+      { v: '0.4', fecha: '2026-11-29', cambios: ['Criterio de Raabe: cuando el del cociente da 1, la herramienta lo aplica sola y decide si la serie converge o diverge (por ejemplo, Σ(2n)!/(4ⁿ(n!)²) diverge y su cubo converge).'] },
       { v: '0.3', fecha: '2026-11-10', cambios: ['Criterio de la integral: busca la primitiva, calcula la integral impropia y decide series como Σ 1/(n ln n) o Σ 1/(n ln² n), que antes quedaban sin decidir.', 'Si no hay primitiva elemental, la integral se estima numéricamente y se avisa de que es una estimación.', 'La suma de las series que convergen muy despacio se da con el resto encerrado entre dos integrales.', 'Si la serie es un desarrollo de Taylor conocido (geométrica, exponencial), un botón la abre en Taylor para ver la suma como límite de los polinomios.'] },
       { v: '0.2', fecha: '2026-11-08', cambios: ['Conclusiones más cuidadas en los casos dudosos, como las series p con exponente muy cercano a 1.'] },
       { v: '0.1', fecha: '2026-11-02', cambios: ['Primera versión: dice si una serie numérica converge o diverge con la condición necesaria, la serie geométrica y la serie p, los criterios del cociente, de la raíz, de comparación y de Leibniz, la convergencia absoluta o condicional, la suma y las sumas parciales dibujadas.'] },
@@ -905,6 +926,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: una onda plana llega con un ángulo a la frontera entre dos medios (por índices n o por εr y μr) y salen el ángulo de refracción, los coeficientes de reflexión y transmisión de las polarizaciones TE y TM, las reflectancias y transmitancias, el ángulo de Brewster, el ángulo crítico y, en la reflexión total, los desfases y la profundidad de la onda evanescente, con el desarrollo paso a paso, el dibujo de los rayos y la gráfica de la reflectancia según el ángulo.'] },
     ],
     gravitacion: [
+      { v: '0.3', fecha: '2026-11-29', cambios: ['Nuevo modo «Transferencia de Hohmann entre dos órbitas»: los dos impulsos, el Δv total, el tiempo de transferencia y la energía, con la elipse dibujada entre las dos órbitas.'] },
       { v: '0.2', fecha: '2026-11-11', cambios: ['Botón «Usar en…» para llevar la velocidad orbital o de escape a Física moderna y ver cuánto se atrasa un reloj a esa velocidad.'] },
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: calcula la fuerza de atracción entre dos masas, la velocidad, el periodo y la energía de un satélite en órbita circular, la velocidad de escape, la órbita que corresponde a un periodo (geoestacionaria) y las leyes de Kepler en una órbita elíptica con la elipse dibujada, con el desarrollo paso a paso y modo práctica.'] },
     ],
@@ -986,6 +1008,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: Kc y Kp a partir de un equilibrio medido, concentraciones de equilibrio con la tabla ICE (para cualquier grado, no solo segundo), cociente de reacción Q frente a K y Le Chatelier con números (añadir o quitar una especie, cambiar el volumen o la temperatura con Van\'t Hoff, gas inerte y catalizador), con la gráfica de las concentraciones y modo práctica.'] },
     ],
     oscilaciones: [
+      { v: '0.2', fecha: '2026-11-29', cambios: ['Nuevo modo «Péndulo con ángulos grandes»: integra el movimiento sin aproximar el seno, da el periodo exacto, la velocidad máxima y la posición en un instante, y dibuja el plano de fase comparado con el de ángulos pequeños.'] },
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: movimiento armónico simple de una masa en un muelle o un péndulo (periodo, velocidad y aceleración máximas, energía, posición en un instante y periodo exacto del péndulo), oscilador amortiguado (subamortiguado, crítico y sobreamortiguado, con factor de calidad y decremento logarítmico) y oscilador forzado con su amplitud, desfase y resonancia, con la gráfica y el desarrollo.'] },
     ],
     beneficio: [
@@ -1031,6 +1054,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-10-27', cambios: ['Primera versión: raíces de ecuaciones por bisección, Newton-Raphson, secante y punto fijo; integrales por trapecios y Simpson; y ecuaciones diferenciales por Euler, Heun y Runge-Kutta 4, con la tabla de iteraciones, una gráfica de lo que hace cada método y el desarrollo.'] },
     ],
     'fisica-moderna': [
+      { v: '0.3', fecha: '2026-11-29', cambios: ['Tres modos nuevos: dispersión Compton (λ′, Δλ y energía cedida al electrón), átomo de Bohr (energía y longitud de onda del fotón al saltar entre niveles, con su serie espectral: Lyman, Balmer, Paschen, Brackett y Pfund) y desintegración radiactiva (núcleos que quedan, tiempo, vida media y actividad), cada uno con su gráfica y su desarrollo.'] },
       { v: '0.2', fecha: '2026-11-01', cambios: ['Dilatación del tiempo: muestra la diferencia entre los dos relojes (γ − 1 y Δt − Δt₀), también con velocidades pequeñas, y se abre desde «El GPS y la relatividad».'] },
       { v: '0.1', fecha: '2026-10-27', cambios: ['Primera versión: efecto fotoeléctrico (energía del fotón, trabajo de extracción de varios metales, energía cinética y velocidad máximas, potencial de frenado y umbral), longitud de onda de De Broglie, dilatación del tiempo, contracción de longitudes y energía y momento relativistas, con su gráfica y el desarrollo.'] },
     ],

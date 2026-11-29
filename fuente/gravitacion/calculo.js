@@ -11,7 +11,7 @@ const Gravitacion = (() => {
   const K = typeof Calculadora !== 'undefined' ? Calculadora : require('../calculadora.js');
   const SI = typeof Constantes !== 'undefined' ? Constantes.SI : require('../fisica/constantes.js').SI;
   const { lee, f } = K, n = f, G = SI.G, TAU = 2 * Math.PI, RAD = Math.PI / 180;
-  const MODOS = { fuerza: 'Fuerza y campo gravitatorio', satelite: 'Satélite en órbita circular', escape: 'Velocidad de escape', periodo: 'Órbita a partir del periodo', kepler: 'Órbita elíptica (Kepler)' };
+  const MODOS = { fuerza: 'Fuerza y campo gravitatorio', satelite: 'Satélite en órbita circular', escape: 'Velocidad de escape', periodo: 'Órbita a partir del periodo', kepler: 'Órbita elíptica (Kepler)', hohmann: 'Transferencia de Hohmann entre dos órbitas' };
   // masa (kg) y radio medio (m) de algunos cuerpos
   const CUERPOS = {
     tierra: { nom: 'la Tierra', M: 5.972e24, R: 6.371e6 }, luna: { nom: 'la Luna', M: 7.342e22, R: 1.7374e6 }, marte: { nom: 'Marte', M: 6.417e23, R: 3.3895e6 },
@@ -94,7 +94,25 @@ const Gravitacion = (() => {
     return { modo: 'kepler', M, mu, a, e, b, rp, ra, T, vp, va, eps, areal, k3, nu, r: rr, v: vv, vesc_p: Math.sqrt((2 * mu) / rp), pasos };
   }
 
-  const R = { fuerza, satelite: (sc) => orbita(sc, 'satelite'), escape: (sc) => orbita(sc, 'escape'), periodo: (sc) => orbita(sc, 'periodo'), kepler };
+  // Hohmann: elipse tangente a las dos órbitas circulares, con dos impulsos
+  function hohmann(sc) {
+    const c = cuerpo(sc, true), mu = G * c.M, h1 = lee(sc, 'h1', 'la altura de la órbita inicial', { min: 0 }) * 1e3, h2 = lee(sc, 'h2', 'la altura de la órbita final', { min: 0 }) * 1e3;
+    const r1 = c.R + h1, r2 = c.R + h2;
+    if (r1 === r2) throw new Error('Las dos órbitas son la misma: cambia una de las alturas');
+    const at = (r1 + r2) / 2, v1 = Math.sqrt(mu / r1), v2 = Math.sqrt(mu / r2), vt1 = Math.sqrt(mu * (2 / r1 - 1 / at)), vt2 = Math.sqrt(mu * (2 / r2 - 1 / at));
+    const d1 = vt1 - v1, d2 = v2 - vt2, dv = Math.abs(d1) + Math.abs(d2), T = Math.PI * Math.sqrt((at * at * at) / mu), E1 = -mu / (2 * r1), E2 = -mu / (2 * r2), sube = r2 > r1;
+    const pasos = [
+      { t: 'Cuerpo central y órbitas', html: `Para ${c.nom}: $μ = G M = ${n(mu, 6)} "m"^3/"s"^2$. Órbita inicial: $r_1 = R + h_1 = ${n(c.R / 1e3, 5)} + ${n(h1 / 1e3, 5)} = ${n(r1 / 1e3, 6)} "km"$; órbita final: $r_2 = ${n(r2 / 1e3, 6)} "km"$.` },
+      { t: 'Velocidades en las órbitas circulares', html: `$v_1 = √(μ/r_1) = ${n(v1, 5)} "m/s"$ y $v_2 = √(μ/r_2) = ${n(v2, 5)} "m/s"$.` },
+      { t: 'Elipse de transferencia', html: `Su semieje mayor es $a_t = (r_1 + r_2)/2 = ${n(at / 1e3, 6)} "km"$. Con la ecuación de la energía, $v = √(μ (2/r − 1/a_t))$: en el punto de salida $v_{t1} = ${n(vt1, 5)} "m/s"$ y en el de llegada $v_{t2} = ${n(vt2, 5)} "m/s"$.` },
+      { t: 'Impulsos', html: `Primer impulso: $Δv_1 = v_{t1} − v_1 = ${n(d1, 5)} "m/s"$ y segundo: $Δv_2 = v_2 − v_{t2} = ${n(d2, 5)} "m/s"$. ${sube ? 'Para subir se acelera en los dos (sentido del movimiento).' : 'Para bajar se frena en los dos (sentido contrario al movimiento).'} Total: $Δv = |Δv_1| + |Δv_2| = ${n(dv, 5)} "m/s"$.` },
+      { t: 'Tiempo de transferencia', html: `Es medio periodo de la elipse: $t = π √(a_t^3/μ) = ${n(T, 5)} "s"$ = ${tiempo(T)}.` },
+      { t: 'Energía por unidad de masa', html: `$ε = −μ/(2r)$: $ε_1 = ${n(E1, 5)} "J/kg"$ y $ε_2 = ${n(E2, 5)} "J/kg"$; hay que ${sube ? 'aportar' : 'quitar'} $|ε_2 − ε_1| = ${n(Math.abs(E2 - E1), 5)} "J/kg"$. ${sube ? 'La órbita más alta es más lenta, aunque tiene más energía.' : 'La órbita más baja es más rápida, aunque tiene menos energía.'}` },
+    ];
+    return { modo: 'hohmann', c, mu, r1, r2, at, v1, v2, vt1, vt2, d1, d2, dv, T, E1, E2, sube, R: c.R, pasos };
+  }
+
+  const R = { hohmann, fuerza, satelite: (sc) => orbita(sc, 'satelite'), escape: (sc) => orbita(sc, 'escape'), periodo: (sc) => orbita(sc, 'periodo'), kepler };
   const resolver = (sc) => (R[sc.modo] || R.fuerza)(sc);
 
   const ejemplos = [
@@ -104,6 +122,7 @@ const Gravitacion = (() => {
     { clave: 'escape-luna', nombre: 'Velocidad de escape de la Luna', sc: { modo: 'escape', cuerpo: 'luna', h: '0', m: '1' } },
     { clave: 'geoestacionaria', nombre: 'Órbita geoestacionaria (periodo de 23,9345 h)', sc: { modo: 'periodo', cuerpo: 'tierra', T: '23,9345' } },
     { clave: 'fobos', nombre: 'Fobos alrededor de Marte (7,654 h)', sc: { modo: 'periodo', cuerpo: 'marte', T: '7,654' } },
+    { clave: 'leo-geo', nombre: 'Hohmann: de una órbita de 300 km a la geoestacionaria', sc: { modo: 'hohmann', cuerpo: 'tierra', h1: '300', h2: '35786' } },
     { clave: 'halley', nombre: 'Cometa Halley (a = 2,6678·10⁹ km, e = 0,967)', sc: { modo: 'kepler', cuerpo: 'sol', datos: 'ae', a: '2,6678·10^9', e: '0,96714', rp: '', ra: '', nu: '90' } },
     { clave: 'tierra-sol', nombre: 'La Tierra: perihelio 1,471·10⁸ km y afelio 1,521·10⁸ km', sc: { modo: 'kepler', cuerpo: 'sol', datos: 'pa', a: '', e: '', rp: '1,471·10^8', ra: '1,521·10^8', nu: '0' } },
   ];

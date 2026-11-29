@@ -172,6 +172,8 @@ const TermoEstadistica = (() => {
   /* ---------- Ejemplos ---------- */
   const B = 0.2394; // constante rotacional del CO (meV)
   const rotor = Array.from({ length: 41 }, (_, J) => `${(B * J * (J + 1)).toFixed(4).replace('.', ',')} ${2 * J + 1}`).join('\n');
+  // H₂: B = 60,853 cm⁻¹ = 7,5448 meV; los núcleos son fermiones idénticos, así que los J impares (espín nuclear triple) pesan 3 y los pares 1
+  const BH2 = 7.5448, rotorH2 = Array.from({ length: 41 }, (_, J) => `${(BH2 * J * (J + 1)).toFixed(4).replace('.', ',')} ${(2 * J + 1) * (J % 2 ? 3 : 1)}`).join('\n');
   const ejemplos = [
     { clave: 'dos', nombre: 'Dos niveles: ΔE = 10 meV a 300 K', sc: { modo: 'dos', T: '300', dE: '10', g0: '1', g1: '1' } },
     { clave: 'triplete', nombre: 'Fundamental único y excitado triple', sc: { modo: 'dos', T: '100', dE: '5', g0: '1', g1: '3' } },
@@ -179,6 +181,9 @@ const TermoEstadistica = (() => {
     { clave: 'einstein-diamante', nombre: 'Oscilador de Einstein del diamante a 300 K', sc: { modo: 'oscilador', T: '300', nu: '27,5' } },
     { clave: 'einstein-frio', nombre: 'El mismo oscilador congelado a 50 K', sc: { modo: 'oscilador', T: '50', nu: '27,5' } },
     { clave: 'rotor-co', nombre: 'Rotor rígido del CO a 300 K', sc: { modo: 'niveles', T: '300', lista: rotor } },
+    { clave: 'rotor-h2', nombre: 'Rotor del H₂ a 300 K, con el espín nuclear (J impar pesa 3)', sc: { modo: 'niveles', T: '300', lista: rotorH2 } },
+    { clave: 'vibracion-n2', nombre: 'Vibración del N₂ (70,707 THz) a 1000 K', sc: { modo: 'oscilador', T: '1000', nu: '70,707' } },
+    { clave: 'vibracion-h2', nombre: 'Vibración del H₂ (131,94 THz) a 1000 K', sc: { modo: 'oscilador', T: '1000', nu: '131,94' } },
     { clave: 'tres-cuatro', nombre: 'Sólido de Einstein pequeño: N = 3, q = 4', sc: { modo: 'einstein', N: '3', q: '4', eps: '1' } },
     { clave: 'einstein-grande', nombre: 'Sólido de Einstein: N = 300, q = 100', sc: { modo: 'einstein', N: '300', q: '100', eps: '10' } },
     { clave: 'contacto', nombre: 'Dos sólidos: N_A = 300, N_B = 200, q = 100', sc: { modo: 'contacto', NA: '300', NB: '200', qt: '100', qA0: '100' } },
