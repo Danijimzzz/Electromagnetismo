@@ -227,11 +227,106 @@ const IntegralesMultiples = (() => {
     return out;
   }
 
+
+  /* ---------- ¿Qué orden tiene primitiva? (IM-1) ---------- */
+  // número como texto exacto sencillo (entero, fracción, múltiplo de π) o null
+  function rac(x) {
+    if (!isFinite(x)) return null;
+    const fr = (y) => { if (Math.abs(y - Math.round(y)) < 1e-9) return String(Math.round(y)); for (let q = 2; q <= 60; q++) { const n = Math.round(y * q); if (Math.abs(n / q - y) < 1e-9) return `${n}/${q}`; } return null; };
+    const r = fr(x);
+    if (r !== null) return r;
+    const p = fr(x / Math.PI);
+    return p === null ? null : p === '1' ? 'π' : p === '-1' ? '-π' : p.includes('/') ? `${p.split('/')[0]}π/${p.split('/')[1]}` : `${p}π`;
+  }
+  const negS = (t) => t[0] === '-';
+  // (v − c) / m con el menor ruido posible
+  const afin = (v, m, c) => { if (m === '-1') return c === '0' ? `-${v}` : negS(c) ? `-${c.slice(1)} - ${v}` : `${c} - ${v}`; const num = c === '0' ? v : negS(c) ? `${v} + ${c.slice(1)}` : `${v} - ${c}`; return m === '1' ? num : `(${num})/${negS(m) || m.includes('/') ? `(${m})` : m}`; };
+  // la inversa de g en [A, B] si es lineal, una potencia k·u^p + d, k·e^(c u) + d o k·ln u + d: su texto en la variable v (o null)
+  function inversa(g, A, B, v) {
+    const us = [0.1, 0.3, 0.5, 0.7, 0.9].map((t) => A + (B - A) * t), ys = us.map(g);
+    if (!ys.every(isFinite)) return null;
+    const cerca = (a, b) => Math.abs(a - b) <= 1e-8 * Math.max(1, Math.abs(a), Math.abs(b));
+    const m = (ys[4] - ys[0]) / (us[4] - us[0]), c = ys[0] - m * us[0];
+    if (us.every((u, i) => cerca(m * u + c, ys[i]))) { const ms = rac(m), cs = rac(c); return Math.abs(m) > 1e-12 && ms && cs ? afin(v, ms, cs) : null; }
+    if (A >= 0) {
+      // potencia: se busca p con (u₂^p − u₁^p)/(u₃^p − u₁^p) = (y₂ − y₁)/(y₃ − y₁)
+      const [u1, u2, u3] = [us[0], us[2], us[4]], r = (ys[2] - ys[0]) / (ys[4] - ys[0]), h = (p) => (u2 ** p - u1 ** p) / (u3 ** p - u1 ** p) - r;
+      let a = -4, ha = h(a), p = null;
+      for (let q = -4 + 0.05; q <= 6.0001 && p === null; q += 0.05) { if (Math.abs(q) < 1e-9) continue; const hq = h(q); if (isFinite(ha) && isFinite(hq) && ha * hq < 0) { let lo = a, hi = q; for (let k = 0; k < 80; k++) { const md = (lo + hi) / 2; if (h(lo) * h(md) <= 0) hi = md; else lo = md; } p = (lo + hi) / 2; } a = q; ha = hq; }
+      if (p !== null) {
+        const ps = rac(p);
+        if (ps && !/π/.test(ps)) {
+          const pn = ps.includes('/') ? +ps.split('/')[0] / +ps.split('/')[1] : +ps, k = (ys[4] - ys[0]) / (u3 ** pn - u1 ** pn), d = ys[0] - k * u1 ** pn;
+          if (us.every((u, i) => cerca(k * u ** pn + d, ys[i]))) { const ks = rac(k), ds = rac(d), pi = rac(1 / pn); if (ks && ds && pi) return `(${afin(v, ks, ds)})^(${pi})`; }
+        }
+      }
+      // logaritmo
+      if (A > 0) {
+        const k = (ys[4] - ys[0]) / (Math.log(us[4]) - Math.log(us[0])), d = ys[0] - k * Math.log(us[0]);
+        if (us.every((u, i) => cerca(k * Math.log(u) + d, ys[i]))) { const ks = rac(k), ds = rac(d); if (ks && ds && Math.abs(k) > 1e-12) return `e^(${afin(v, ks, ds)})`; }
+      }
+    }
+    // exponencial
+    const q = (ys[3] - ys[2]) / (ys[2] - ys[1]);
+    if (q > 0 && Math.abs(q - 1) > 1e-9) {
+      const cc = Math.log(q) / (us[3] - us[2]) * 1, k = (ys[2] - ys[1]) / (Math.exp(cc * us[2]) - Math.exp(cc * us[1])), d = ys[1] - k * Math.exp(cc * us[1]);
+      if (us.every((u, i) => cerca(k * Math.exp(cc * u) + d, ys[i]))) { const cs = rac(cc), ks = rac(k), ds = rac(d); if (cs && ks && ds) return `ln(${afin(v, ks, ds)})/(${cs})`; }
+    }
+    return null;
+  }
+  // doble cartesiana: la región escrita con el otro orden (en una o varias bandas) y si esa integral sale a mano
+  function otroOrden(sc, niv, I, completo) {
+    const [Lo, Li] = niv, o = Lo.k, i = Li.k, A = valorEn(Lo.lo, {}), B = valorEn(Lo.hi, {});
+    const g1 = (u) => valorEn(Li.lo, { [o]: u }), g2 = (u) => valorEn(Li.hi, { [o]: u }), N0 = 600;
+    const us = Array.from({ length: N0 + 1 }, (_, k) => A + ((B - A) * k) / N0), l = us.map(g1), h = us.map(g2);
+    if (![...l, ...h].every(isFinite)) return null;
+    const vmin = Math.min(...l), vmax = Math.max(...h), niveles = [vmin, vmax, l[0], l[N0], h[0], h[N0]];
+    for (const q of [l, h]) for (let k = 1; k < N0; k++) if ((q[k] - q[k - 1]) * (q[k + 1] - q[k]) < 0) niveles.push(q[k]);
+    const vs = [...new Set(niveles.filter((v) => v >= vmin - 1e-9 && v <= vmax + 1e-9).map((v) => +v.toFixed(8)))].sort((a, b) => a - b);
+    const alt = sc.orden === 'xy' ? 'yx' : 'xy', inv = {};
+    const borde = (curva) => { if (!(curva in inv)) inv[curva] = inversa(curva === 'l' ? g1 : g2, A, B, i); return inv[curva]; };
+    const bandas = [];
+    for (let b = 0; b + 1 < vs.length; b++) {
+      const v0 = vs[b], v1 = vs[b + 1];
+      if (v1 - v0 < 1e-9) continue;
+      const v = (v0 + v1) / 2, dentro = us.map((_, k) => l[k] <= v && v <= h[k]), first = dentro.indexOf(true), last = dentro.lastIndexOf(true);
+      if (first < 0 || dentro.slice(first, last + 1).some((x) => !x)) return null;
+      const lado = (k, cerca, otro) => { if (k === cerca) return rac(cerca === 0 ? A : B); const c = v < l[otro] ? 'l' : 'h', t = borde(c); return t; };
+      const izq = lado(first, 0, first - 1), der = lado(last, N0, last + 1);
+      if (!izq || !der) return null;
+      const a0 = rac(v0) ?? String(+v0.toPrecision(12)), a1 = rac(v1) ?? String(+v1.toPrecision(12));
+      const bsc = { modo: 'cart2', orden: alt, f: sc.f, a: a0, b: a1, g1: izq, g2: der };
+      const r = resolver(bsc, true);
+      bandas.push({ sc: bsc, r });
+    }
+    if (!bandas.length) return null;
+    const total = bandas.reduce((t, q) => t + q.r.I, 0);
+    if (!(Math.abs(total - I) <= 1e-5 * Math.max(1, Math.abs(I)))) return null;
+    const completoAlt = bandas.every((q) => q.r.completo), unica = bandas.length === 1;
+    const lineas = bandas.map((q) => M(`${q.r.itLinea}${q.r.completo ? ` = ${q.r.exacto}` : ''}`)).join('<br>');
+    const dif = `d${o} d${i}`, difActual = `d${i} d${o}`;
+    let t, html;
+    if (!completo && completoAlt) {
+      t = 'Conviene cambiar el orden';
+      html = `Con ${M(difActual)} la integral interior no tiene primitiva con las reglas de la herramienta. Escrita con el otro orden (${M(dif)}) la región ${unica ? 'se describe con una sola pareja de límites' : `se parte en ${bandas.length} trozos`} y la integral interior sí tiene primitiva:<br>${lineas}${unica ? '' : `<br>La suma de los trozos es ${M(ex(total, 5))}.`}<br>Para usarlo, elige el orden «${alt === 'xy' ? 'dx dy' : 'dy dx'}» y escribe esos límites.`;
+    } else if (completo && !completoAlt) {
+      t = 'El orden elegido es el bueno';
+      html = `Con ${M(difActual)} cada integral tiene primitiva. Con el otro orden (${M(dif)}) la región queda así:<br>${lineas}<br>y alguna integral no se resuelve a mano con las reglas de la herramienta (se queda en numérico).`;
+    } else if (completo) {
+      t = 'Los dos órdenes tienen primitiva';
+      html = `Con ${M(difActual)} y con ${M(dif)} todas las integrales se resuelven a mano. Con el otro orden la región queda así:<br>${lineas}`;
+    } else {
+      t = 'Ningún orden sale a mano';
+      html = `Ni con ${M(difActual)} ni con ${M(dif)} (límites: ${lineas.replace(/<br>/g, '; ')}) se encuentra una primitiva con las reglas de la herramienta: el valor es numérico, con error mucho menor que la última cifra.`;
+    }
+    return { sc: unica ? bandas[0].sc : null, mejor: !completo && completoAlt, bandas: bandas.map((q) => q.sc), completoAlt, total, paso: { t, html } };
+  }
+
   /* ---------- Resolver ---------- */
   const difs = (niv) => niv.slice().reverse().map((L) => `d${L.k}`).join(' ');
   const ETQ = { cart2: 'dA = dx dy', polar: 'dA = r dr dθ', cart3: 'dV = dx dy dz', cil: 'dV = r dr dθ dz', esf: 'dV = ρ^{2} sen φ dρ dφ dθ' };
   const sub = (a) => `_{${a}}`;
-  function resolver(sc) {
+  function resolver(sc, sinOtro = false) {
     const d = define(sc), { modo, M0, niv, fx, g, J } = d;
     revisa(niv);
     const I = itera(niv, g, {}), medida = itera(niv, J, {});
@@ -268,7 +363,9 @@ const IntegralesMultiples = (() => {
     const exI = ex(I, 5), dec = exI === f(I, 5), simbFinal = completo && dec ? T(simb[simb.length - 1].res) : null;
     pasos.push({ t: 'Resultado', html: `${M(`${doble ? '∬' : '∭'}${sub('D')} f ${doble ? 'dA' : 'dV'} = ${simbFinal ? `${simbFinal} ≈ ${f(I, 5)}` : `${exI}${dec ? '' : ` ≈ ${f(I, 5)}`}`}`)}.` });
     if (medida > 1e-12) pasos.push({ t: `${nombreMedida} y valor medio`, html: `Con $f = 1$ sale el ${unidad} de la región: ${M(`${ex(medida, 5)}${ex(medida, 5) === f(medida, 5) ? '' : ` ≈ ${f(medida, 5)}`}`)}. El valor medio de f es ${M(`{${doble ? '∬' : '∭'} f}/{${unidad === 'área' ? 'A' : 'V'}} = ${f(media, 5)}`)}.` });
-    return { modo, nombre: M0.nombre, doble, niveles: niv, I, exacto: exI, medida, media, nombreMedida, unidad, simb: simb.map((s) => T(s.res)), completo, pasos, fTxt: T(fx), gTxt: T(g), difs: difs(niv), itLinea, malla: (n = 16) => malla(modo, niv, n) };
+    let alternativa = null;
+    if (!sinOtro && modo === 'cart2') { try { alternativa = otroOrden(sc, niv, I, completo); } catch (e) { alternativa = null; } if (alternativa) pasos.push(alternativa.paso); }
+    return { alternativa, modo, nombre: M0.nombre, doble, niveles: niv, I, exacto: exI, medida, media, nombreMedida, unidad, simb: simb.map((s) => T(s.res)), completo, pasos, fTxt: T(fx), gTxt: T(g), difs: difs(niv), itLinea, malla: (n = 16) => malla(modo, niv, n) };
   }
 
   /* ---------- Malla para la gráfica ---------- */
@@ -297,6 +394,8 @@ const IntegralesMultiples = (() => {
     { clave: 'rectangulo', nombre: 'Doble: ∬ (x + y) en un rectángulo', sc: { modo: 'cart2', orden: 'yx', f: 'x + y', a: '0', b: '2', g1: '0', g2: '1' } },
     { clave: 'parabola', nombre: 'Doble: ∬ x y entre y = x² e y = x', sc: { modo: 'cart2', orden: 'yx', f: 'x y', a: '0', b: '1', g1: 'x^2', g2: 'x' } },
     { clave: 'cambio-orden', nombre: 'Doble: e^(y²) cambiando el orden (dx dy)', sc: { modo: 'cart2', orden: 'xy', f: 'e^(y^2)', a: '0', b: '1', g1: '0', g2: 'y' } },
+    { clave: 'mejor-orden', nombre: 'Doble: e^(y²) en dy dx (conviene cambiar el orden)', sc: { modo: 'cart2', orden: 'yx', f: 'e^(y^2)', a: '0', b: '1', g1: 'x', g2: '1' } },
+    { clave: 'dos-trozos', nombre: 'Doble: ∬ x entre y = x² e y = 2 − x (dos trozos al cambiar el orden)', sc: { modo: 'cart2', orden: 'yx', f: 'x', a: '0', b: '1', g1: 'x^2', g2: '2 - x' } },
     { clave: 'disco', nombre: 'Polares: ∬ (x² + y²) en un círculo', sc: { modo: 'polar', f: 'x^2 + y^2', a: '0', b: '2π', g1: '0', g2: '2' } },
     { clave: 'corona', nombre: 'Polares: ∬ y en media corona', sc: { modo: 'polar', f: 'y', a: '0', b: 'π', g1: '1', g2: '2' } },
     { clave: 'gauss', nombre: 'Polares: ∬ e^(−x²−y²) en el círculo unidad', sc: { modo: 'polar', f: 'e^(-x^2-y^2)', a: '0', b: '2π', g1: '0', g2: '1' } },

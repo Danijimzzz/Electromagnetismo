@@ -23,6 +23,20 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     const pu = r('pulso'); cerca(pu.an[0], 1, 1e-12, 'a0 del pulso'); cerca(pu.bn[1], 2 / PI, 1e-12, 'b1 del pulso'); if (pu.saltos.some((s) => Math.abs(s.media - 0.5) > 1e-9)) mal('Fourier: en los saltos del pulso la serie no converge a 1/2');
     const re = r('rectificada'); cerca(re.an[0], 4 / PI, 1e-12, 'a0 de |sen x|'); cerca(re.an[2], -4 / (3 * PI), 1e-12, 'a2 de |sen x|'); cerca(re.an[1], 0, 1e-12, 'a1 de |sen x|');
     cerca(r('media-onda').bn[1], 0.5, 1e-12, 'b1 de la media onda'); cerca(r('sierra-0-2pi').an[0], 2 * PI, 1e-12, 'a0 de x en [0, 2π]');
+    // FO-1: forma compleja. cₙ = (1/T)∫ f e^(−inω₀x) dx calculado aparte con Simpson sobre un periodo, y Σ cₙ e^(inω₀x) igual que la suma real
+    for (const c of ['cuadrada', 'sierra', 'parabola', 'rectificada', 'pulso', 'triangular']) {
+      const x = r(c), N0 = 4000, h = x.T / N0;
+      for (let n = 0; n <= 4; n++) {
+        let sr = 0, si = 0;
+        for (let i = 0; i <= N0; i++) { const t = x.s0 + i * h, w = i === 0 || i === N0 ? 1 : i % 2 ? 4 : 2, y = x.fper(t + (i === N0 ? -1e-9 : i === 0 ? 1e-9 : 0)); sr += w * y * Math.cos(n * x.w0 * t); si -= w * y * Math.sin(n * x.w0 * t); }
+        const cr = (sr * h) / 3 / x.T, ci = (si * h) / 3 / x.T;
+        if (Math.abs(cr - x.cn[n].re) > 2e-4 || Math.abs(ci - x.cn[n].im) > 2e-4) mal(`Fourier · ${c}: c${n} por la integral compleja (${cr}, ${ci}) y por aₙ, bₙ (${x.cn[n].re}, ${x.cn[n].im})`);
+      }
+      const x0 = 0.7; let re2 = 0, im2 = 0;
+      for (let n = -x.N; n <= x.N; n++) { const m = Math.abs(n), a = x.cn[m].re, b = n < 0 ? -x.cn[m].im : x.cn[m].im, t = n * x.w0 * x0; re2 += a * Math.cos(t) - b * Math.sin(t); im2 += a * Math.sin(t) + b * Math.cos(t); }
+      cerca(re2, x.S(x0, x.N), 1e-9, `${c}: Σ cₙ e^(inω₀x) frente a la suma real`); cerca(im2, 0, 1e-9, `${c}: la suma compleja es real`);
+      if (!x.pasos.some((p) => p.t === 'Espectro bilateral')) mal(`Fourier · ${c}: falta el espectro bilateral`);
+    }
     // Parseval de x²: 2π⁴/5
     cerca(pa.energia, (2 * PI ** 4) / 5, 1e-9, 'Parseval de x²');
     // x² en x = π: la serie converge a π² y la suma parcial se acerca

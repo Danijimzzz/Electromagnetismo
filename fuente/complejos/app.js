@@ -24,8 +24,9 @@
     else if (sc.op === 'polinomio') h += fila('p', 'Polinomio en z <small>(= 0)</small>');
     else if (sc.op === 'region') h += fila('cond', 'Condiciones');
     else if (sc.op === 'potenciaC') h += fila('z1', 'Base z') + fila('z2', 'Exponente w');
+    else if (sc.op === 'funcion') h += elige('fn', 'Función', [['sen', 'sen z'], ['cos', 'cos z'], ['tan', 'tg z'], ['senh', 'senh z'], ['cosh', 'cosh z'], ['tanh', 'tgh z'], ['arcsen', 'arcsen z'], ['arccos', 'arccos z'], ['arctan', 'arctg z']]) + fila('z1', 'z');
     else h += fila('z1', 'z') + (sc.op === 'potencia' ? fila('n', 'Exponente n', 'numeric') : sc.op === 'raices' ? fila('n', 'Índice n', 'numeric') : '');
-    h += elige('unidad', 'Ángulos en', [['grados', 'grados (°)'], ['radianes', 'radianes (rad)']]);
+    if (sc.op !== 'funcion') h += elige('unidad', 'Ángulos en', [['grados', 'grados (°)'], ['radianes', 'radianes (rad)']]);
     $('#campos').innerHTML = h;
     $('#nota').textContent = sc.op === 'ecuacion' ? 'Los coeficientes pueden ser complejos en forma binómica: 1, −3i, 2 + i, 1/2.' : sc.op === 'polinomio' ? 'Escribe el polinomio con z: z^3 − 8, z^4 + 5z^2 + 4, (1 + i)z^3 − 2. Los coeficientes pueden ser complejos.' : sc.op === 'region' ? 'Separa las condiciones con comas: |z − 1| < 2, Re z > 0, Im z ≤ 1, 0 ≤ arg z ≤ π/2, |z − i| = |z + 1|.' : sc.op === 'exponencial' ? 'Escribe z en binómica, con la parte imaginaria en radianes: 1 + iπ/2, 2 − 3i.' : 'Escribe 3 − 2i, 1/2 + i, 2∠60° (o 2_60), 2(cos 60° + i sen 60°) o 2e^(iπ/3). Un ángulo con π va en radianes y uno con ° en grados. También vale una cuenta, como sqrt(-4), e^(iπ) + 1 o (2 + 3i)/(1 − i): se calcula y se enseña el valor leído.';
   }
@@ -100,7 +101,7 @@
     }
     $('#resumen').innerHTML = h;
     $('#pasos').innerHTML = sol.pasos.map((p) => `<li><strong>${Mates.html(p.t)}</strong>${Mates.html(p.html)}</li>`).join('');
-    $('#leyenda').textContent = { formas: 'El afijo de z, su módulo (la longitud de la flecha), su argumento (el arco) y el conjugado, simétrico respecto al eje real.', potencia: 'Al elevar a n, el módulo se eleva a n y el argumento se multiplica por n.', raices: 'Las raíces están en una circunferencia y forman un polígono regular.', ecuacion: 'Las soluciones en el plano complejo.', polinomio: 'Las soluciones de la ecuación en el plano complejo.', region: 'Los puntos que cumplen todas las condiciones, sombreados, con su frontera.', logaritmo: 'z y su logaritmo principal: la parte real es ln|z| y la imaginaria, el argumento.', exponencial: 'z = a + bi y eᶻ, de módulo eᵃ y argumento b.', potenciaC: 'La base, el exponente y el valor principal de zʷ.' }[sol.op] || (sol.op === 'suma' || sol.op === 'resta' ? 'La suma es la diagonal del paralelogramo que forman los dos vectores.' : 'En el producto se suman los argumentos y se multiplican los módulos; en el cociente se restan y se dividen.');
+    $('#leyenda').textContent = { formas: 'El afijo de z, su módulo (la longitud de la flecha), su argumento (el arco) y el conjugado, simétrico respecto al eje real.', potencia: 'Al elevar a n, el módulo se eleva a n y el argumento se multiplica por n.', raices: 'Las raíces están en una circunferencia y forman un polígono regular.', ecuacion: 'Las soluciones en el plano complejo.', polinomio: 'Las soluciones de la ecuación en el plano complejo.', region: 'Los puntos que cumplen todas las condiciones, sombreados, con su frontera.', funcion: 'z y el valor de la función en ese punto (el valor principal).', logaritmo: 'z y su logaritmo principal: la parte real es ln|z| y la imaginaria, el argumento.', exponencial: 'z = a + bi y eᶻ, de módulo eᵃ y argumento b.', potenciaC: 'La base, el exponente y el valor principal de zʷ.' }[sol.op] || (sol.op === 'suma' || sol.op === 'resta' ? 'La suma es la diagonal del paralelogramo que forman los dos vectores.' : 'En el producto se suman los argumentos y se multiplican los módulos; en el cociente se restan y se dividen.');
     dibuja();
   }
   const angulo = (t) => (sc.unidad === 'radianes' ? (K.piFrac(t) ?? `${f(t)} rad`) : `${f((t * 180) / Math.PI, 4)}°`);
@@ -165,7 +166,7 @@
       return;
     }
     if (sol.op === 'polinomio') { sol.puntos.forEach(punto); return; }
-    if (sol.op === 'logaritmo' || sol.op === 'exponencial') { flecha(sol.puntos[0].z, C[1]); flecha(sol.puntos[1].z, C[3]); sol.puntos.forEach(punto); return; }
+    if (sol.op === 'logaritmo' || sol.op === 'exponencial' || sol.op === 'funcion') { flecha(sol.puntos[0].z, C[1]); flecha(sol.puntos[1].z, C[3]); sol.puntos.forEach(punto); return; }
     if (sol.op === 'potenciaC') { sol.puntos.forEach((p) => { flecha(p.z, C[p.c]); punto(p); }); return; }
     if (sol.op === 'ecuacion' || sol.op === 'potencia') { sol.puntos.forEach((p) => { flecha(p.z, C[p.c]); punto(p); }); return; }
     if (sol.op === 'formas') {

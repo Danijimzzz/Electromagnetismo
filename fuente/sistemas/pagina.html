@@ -41,7 +41,7 @@
       <label for="vars">Incógnitas <small>(opcional)</small></label><input id="vars" class="in" placeholder="x, y, z" autocomplete="off" spellcheck="false">
     </div>
     <div class="editor" id="ed"></div>
-    <p class="nota">Escribe enteros, fracciones (3/4), decimales (0,25) o complejos (2−3i, (1+i)/2). Si una incógnita no aparece en una ecuación, su coeficiente es 0. Con una letra como k o a en alguna casilla, el sistema se discute según su valor.</p>
+    <p class="nota">Escribe enteros, fracciones (3/4), decimales (0,25) o complejos (2−3i, (1+i)/2). Si una incógnita no aparece en una ecuación, su coeficiente es 0. Con una letra como k o a en alguna casilla, el sistema se discute según su valor; con dos letras (a y b), según los valores de las dos.</p>
     <details class="texto" id="texto-d"><summary>Escribir las ecuaciones como texto</summary>
       <textarea id="texto" class="in" rows="4" spellcheck="false" placeholder="2x + y − z = 8&#10;−3x − y + 2z = −11&#10;−2x + y + 2z = −3"></textarea>
       <button class="btn" type="button" id="usar-texto">Pasar a la tabla</button> <span class="nota" id="texto-err"></span>
@@ -68,8 +68,10 @@
   <p class="f m">$x_i = {|A_i|}/{|A|}$, &ensp; $A_i$ = A con la columna i cambiada por b</p>
   <h2>Con un parámetro</h2>
   <p>Si un coeficiente lleva una letra, como k, el tipo de sistema depende de su valor. En un sistema cuadrado se calcula |A|: para los valores en los que |A| ≠ 0 es compatible determinado, y cada valor que anula |A| se sustituye y se estudia aparte con Rouché-Frobenius. Si no es cuadrado, se buscan los valores en los que se anulan a la vez todos los menores del orden del rango.</p>
+  <h2>Con dos parámetros</h2>
+  <p>Con dos letras, por ejemplo a y b, el sistema tiene que ser cuadrado. Se calcula |A| como polinomio en a y b y se factoriza: cada factor que se anula (una recta como a = 1, una relación como a = b + 1 o una curva como ab = 2) es un caso aparte. Fuera de ellos |A| ≠ 0 y el sistema es compatible determinado por Cramer; en cada caso se sustituye y se discute lo que queda, que ya depende de una sola letra. Sobre una curva se comprueba el rango en un punto suyo que no esté en las otras.</p>
   <h2>Interpretación geométrica y mínimos cuadrados</h2>
-  <p>Con dos incógnitas cada ecuación es una recta: compatible determinado es que se cortan en un punto, indeterminado que coinciden e incompatible que no tienen ningún punto común. Con tres incógnitas son planos, que pueden cortarse en un punto, en una recta (un haz de planos) o no tener ningún punto común (planos paralelos o un prisma). Cuando un sistema con más ecuaciones que incógnitas es incompatible, la solución por mínimos cuadrados es la que hace más pequeña la suma de los cuadrados de los errores: sale de A<sup>t</sup>A x = A<sup>t</sup>b, como la recta de regresión.</p>
+  <p>Con dos incógnitas cada ecuación es una recta: compatible determinado es que se cortan en un punto, indeterminado que coinciden e incompatible que no tienen ningún punto común. Con tres incógnitas son planos (se dibujan recortados por una caja y se pueden girar arrastrando), que pueden cortarse en un punto, en una recta (un haz de planos) o no tener ningún punto común (planos paralelos o un prisma). Cuando un sistema con más ecuaciones que incógnitas es incompatible, la solución por mínimos cuadrados es la que hace más pequeña la suma de los cuadrados de los errores: sale de A<sup>t</sup>A x = A<sup>t</sup>b, como la recta de regresión.</p>
   <h2>Reducción, igualación y sustitución</h2>
   <p>Son los métodos de siempre para sistemas de 2 o 3 ecuaciones. <b>Reducción</b>: se multiplican dos ecuaciones por los números adecuados y se restan para que desaparezca una incógnita. <b>Igualación</b>: se despeja la misma incógnita en todas las ecuaciones y se igualan las expresiones. <b>Sustitución</b>: se despeja una incógnita en una ecuación y se sustituye en las demás. Cada paso deja un sistema con una incógnita menos; al final se vuelve hacia atrás para calcular las que se apartaron.</p>
   <h2>Con números complejos</h2>

@@ -24,6 +24,21 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
     // ventana fija con pi; automática para la cúbica: incluye ±18 (f(±3)) recortado al percentil
     cerca(t.x[0], -Math.PI, 1e-12, 'x mínimo −pi'); cerca(t.x[1], 2 * Math.PI, 1e-12, 'x máximo 2pi');
     const c = ej('cubica'); if (!(c.y[0] < -10 && c.y[1] > 10)) mal(`${N}: la altura automática de la cúbica es ${c.y}`);
+    // GR-2: funciones a trozos: valores, intervalos, saltos, extremos y errores
+    {
+      const T = ej('a-trozos'), e1 = T.fun[0].ev;
+      cerca(e1(0), 0, 1e-12, 'x² en x = 0'); cerca(e1(1), 2, 1e-12, '3 − x en x = 1 (el tramo que incluye x = 1)'); cerca(e1(3), 0, 1e-12, '3 − x en x = 3'); cerca(e1(-2), 4, 1e-12, 'x² en x = −2');
+      const c1 = T.fun[0].trozos.cont;
+      if (c1.length !== 1 || c1[0].tipo !== 'salto' || Math.abs(c1[0].L - 1) > 1e-6 || Math.abs(c1[0].R - 2) > 1e-6) mal(`${N}: el salto de x² / 3 − x en x = 1: ${JSON.stringify(c1)}`);
+      cerca(T.est.cortesX[0], 3, 1e-6, 'corte de 3 − x'); if (T.est.extremos.length !== 1 || T.est.extremos[0].tipo !== 'mínimo' || Math.abs(T.est.extremos[0].x) > 1e-6) mal(`${N}: extremos del trozo x²: ${JSON.stringify(T.est.extremos)}`);
+      const E2 = ej('escalonada'), c2 = E2.fun[0].trozos.cont;
+      if (c2.map((q) => q.tipo).join() !== 'salto,continua') mal(`${N}: puntos de cambio de −1, x, 2: ${c2.map((q) => q.tipo)}`);
+      cerca(E2.fun[0].ev(-1), -1, 1e-12, 'primer tramo'); cerca(E2.fun[0].ev(1.5), 1.5, 1e-12, 'tramo de en medio'); cerca(E2.fun[0].ev(3.5), 2, 1e-12, 'último tramo'); cerca(E2.fun[0].ev(2), 2, 1e-12, 'x = 2 incluido');
+      // evitable: x en todas partes menos x = 1, donde vale 5; con «y» y con coma decimal
+      const ev = C.resolver({ f: 'si(x=1; 5; x)', xmin: '-2', xmax: '3' }).fun[0].trozos.cont[0]; if (ev.tipo !== 'evitable') mal(`${N}: si(x=1; 5; x) es ${ev.tipo}`);
+      const rect = C.resolver({ f: 'si(x>-1,5 y x<2; 3; 0)', xmin: '-3', xmax: '4' }).fun[0]; cerca(rect.ev(0), 3, 1e-12, 'dentro de (−1,5; 2)'); cerca(rect.ev(-1.2), 3, 1e-12, 'dentro, cerca de −1,5'); cerca(rect.ev(-1.7), 0, 1e-12, 'fuera por la izquierda');
+      for (const mala of ['si(x<0, 1)', '2 + si(x<0, 1, 2)', 'si(x<a, 1, 2)', 'si(x<0 o x>2, 1, 2)']) { let ok = false; try { C.resolver({ f: mala }); } catch (e) { ok = true; } if (!ok) mal(`${N}: ${mala} debería dar error`); }
+    }
     // GR-1: |x| baja hasta 0 y sube después, con un mínimo sin derivada en (0, 0) y sin curvatura de ruido; |x² − 1| tiene mínimos en ±1 y máximo en (0, 1)
     {
       const eA = C.resolver({ f: 'abs(x)', xmin: '-3', xmax: '3' }).est;

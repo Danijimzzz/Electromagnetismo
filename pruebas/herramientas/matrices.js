@@ -36,6 +36,18 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
       const A = Al.leerMatriz(Matrices.ejemplos.find((e) => e.clave === k).sc.A);
       for (const v of R[k].valor) { const N = Al.nucleo(Al.restaM(A, Al.escalar(v.valor, Al.identidad(A.length)))); for (const b of N.base) { const Av = Al.producto(A, b.map((x) => [x])), lv = b.map((x) => [Al.mul(v.valor, x)]); if (!Al.iguales(Av, lv)) mal(`Matrices · ${k}: A v ≠ λ v`); } }
     }
+    {
+      // valores propios con un parámetro: coinciden con los de la matriz numérica y los casos repetidos se clasifican bien
+      const txt = (h) => h.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;|&ensp;/g, ' ');
+      const p1 = txt(R['param-propios'].res), p2 = txt(R['param-propios2'].res);
+      if (!/λ1 = 2,\s+λ2 = k \(multiplicidad 2\)/.test(p1) || !p1.includes('k = 2: λ = 2 (multiplicidad 3)') || !p1.includes('no es diagonalizable')) mal('Matrices · param-propios: ' + p1);
+      if (!p2.includes('± √(4k)')) mal('Matrices · param-propios2: falta ± √(4k) en ' + p2);
+      for (const k of ['3', '5']) {
+        const num = Matrices.resolver({ op: 'propios', A: [['2', '0', '0'], ['0', k, '1'], ['0', '0', k]] }).valor.map((x) => Al.txt(x.valor)).join();
+        if (num !== ['2', k].join()) mal(`Matrices · param-propios con k = ${k}: ${num}`);
+      }
+      for (const [k, v] of [['4', '0,4']]) { const vals = Matrices.resolver({ op: 'propios', A: [['2', k], ['1', '2']] }).valor.map((x) => Al.txt(x.valor)).sort().join(); if (vals !== ['0', '4'].join()) mal(`Matrices · param-propios2 con k = ${k}: ${vals}`); }
+    }
     if (Matrices.resolver({ op: 'propios', A: [['2', '1'], ['0', '2']] }).diag !== false) mal('Matrices: [[2,1],[0,2]] no es diagonalizable');
     if (!Matrices.resolver({ op: 'propios', A: [['1', '2'], ['3', '4']] }).res.includes('(5 + √33)/2')) mal('Matrices: los valores propios de [[1,2],[3,4]] deberían salir con radicales');
     if (!Al.iguales(R.producto.valor, L('2 -1', '6 2')) || !Al.iguales(R.potencia.valor, L('1 5', '0 1'))) mal('Matrices: producto o potencia incorrectos');

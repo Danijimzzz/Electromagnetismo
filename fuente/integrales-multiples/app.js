@@ -46,6 +46,7 @@
     $('#campos').innerHTML = h;
     $('#nota').textContent = NOTAS[m];
   }
+  $('#resumen').addEventListener('click', (e) => { if (e.target.id === 'usar-otro-orden' && sol && sol.alternativa && sol.alternativa.sc) { sc = { ...copia(sc), ...copia(sol.alternativa.sc) }; formulario(); cambia(); } });
   const cambia = () => { $('#ejemplos').value = ''; calcula(); };
   $('#campos').addEventListener('input', (e) => { const t = e.target; if (t.tagName !== 'INPUT') return; sc[t.dataset.k] = t.value; cambia(); });
   $('#campos').addEventListener('change', (e) => {
@@ -113,6 +114,8 @@
     $('#resumen').innerHTML = dato(`${I} f ${sol.doble ? 'dA' : 'dV'}`, nx(sol.I), 'num')
       + (sol.medida > 1e-12 ? dato(sol.nombreMedida, nx(sol.medida), 'num') + dato('Valor medio de f', nx(sol.media), 'num') : '')
       + dato('Integral iterada', M(`${sol.itLinea}`), 'ancho');
+    // IM-1: si con el otro orden sale a mano y con este no, un botón para pasar a él
+    if (sol.alternativa && sol.alternativa.mejor && sol.alternativa.sc) $('#resumen').insertAdjacentHTML('beforeend', '<div class="dato ancho"><button type="button" class="btn" id="usar-otro-orden">Cambiar al otro orden</button></div>');
     $('#pasos').innerHTML = sol.pasos.map((p) => `<li><strong>${Mates.html(p.t)}</strong>${Mates.html(p.html)}</li>`).join('');
     $('#leyenda').textContent = sol.doble
       ? 'La región de integración (sombreada) y, en trazos finos, el barrido de la integral interior: por cada valor de la variable de fuera se recorre la variable de dentro entre sus dos límites.'

@@ -349,10 +349,87 @@ const Matrices = (() => {
 
   /* ---------- Con un parámetro (k, a, m…) ---------- */
   const P_ = typeof Parametro !== 'undefined' ? Parametro : typeof require !== 'undefined' ? require('../matematicas/parametro.js') : null;
+  const P2 = typeof Parametro2 !== 'undefined' ? Parametro2 : typeof require !== 'undefined' ? require('../matematicas/parametro2.js') : null;
   // «si k = 1: …; si k = −2: …; para los demás valores: …»
   const valoresTxt = (rs) => rs.map(P_.raizHtml).join(', ');
+  /* ---------- Valores propios con un parámetro (MX-2) ---------- */
+  // |λI − A| con dos letras (λ y el parámetro): los factores λ = αk + β, los valores constantes y, si queda un segundo grado, su fórmula con √Δ(k)
+  function propiosParam(sc, op, O, letra) {
+    const A = P_.leeMatriz(sc.A, letra), n = A.length;
+    if (!n || A[0].length !== n) throw new Error(`${O.nombre}: la matriz tiene que ser cuadrada (es ${dims(A)})`);
+    if (n > 4) throw new Error('Con un parámetro, los valores propios se calculan hasta 4 × 4: dale un valor al parámetro');
+    const lam = letra === 'λ' ? 'μ' : 'λ', mh = (M, o) => P_.matHtml(M, letra, o), fh = (q) => P_.factorHtml(q, letra), vh = P_.raizHtml;
+    const pasos = [{ t: 'Matriz con el parámetro ' + letra, html: `A = ${mh(A)}` }];
+    const C = P2.det(A.map((f, i) => f.map((q, j) => P2.presta(i === j ? P2.X : P2.cte(A_.c0), P2.deY(q))))), sg = n % 2 ? '−' : '';
+    const F = P2.factoriza(C), G = P2.agrupa(F.fs, lam, letra);
+    pasos.push({ t: 'Polinomio característico', html: `|A − ${lam}I| = ${sg}|${lam}I − A| = ${sg}(${P2.html(C, lam, letra)})${G.length && !(G.length === 1 && G[0].f.eje === 'resto' && G[0].e === 1) ? ` = <b>${sg}${P2.productoHtml(G, lam, letra)}</b>` : ''}` });
+    const vals = [], notas = [], raicesU = (q) => P_.raices(q).filter((r, i, xs) => !xs.slice(0, i).some((o) => Math.abs(o.num - r.num) < 1e-9));
+    let sinResolver = false;
+    for (const g of G) {
+      const f = g.f;
+      if (f.eje === 'x') for (const r of raicesU(f.u)) vals.push({ tipo: 'cte', r, e: g.e, h: vh(r) });
+      else if (f.eje === 'lin') vals.push({ tipo: 'lin', f, e: g.e, h: P2.html(P2.deY([f.be, f.al]), lam, letra) });
+      else if (f.eje === 'resto' && P2.gradoX(f.p) === 2) {
+        const b = P_.limpia(f.p[1] || [A_.c0]), c = P_.limpia(f.p[0] || [A_.c0]), D = P_.presta(P_.pmul(b, b), P_.pesc(A_.ent(4), c));
+        vals.push({ tipo: 'cuad', f, e: g.e, b, c, D });
+        const mb = P_.pneg(b);
+        pasos.push({ t: 'Un factor de segundo grado', html: `${P2.html(f.p, lam, letra)} = 0 &ensp;⇒&ensp; ${lam} = (−b ± √Δ) / 2, con b = ${P_.html(b, letra)} y Δ = b<sup>2</sup> − 4c = <b>${fh(D)}</b> &ensp;⇒&ensp; <b>${lam} = ${P_.nulo(mb) ? '' : `(${P_.html(mb, letra)} `}± √(${fh(D)})${P_.nulo(mb) ? '' : ')'} / 2</b>` });
+      } else sinResolver = true;
+    }
+    if (sinResolver) throw new Error(`El polinomio característico no se descompone en factores de primer grado ni de segundo grado en ${lam}: dale un valor a ${letra} para calcular los valores propios`);
+    const etq = (v, i) => `${lam}<sub>${i + 1}</sub> = ${v.tipo === 'cuad' ? `${P_.nulo(v.b) ? '' : `(${P_.html(P_.pneg(v.b), letra)} `}± √(${fh(v.D)})${P_.nulo(v.b) ? '' : ')'} / 2` : v.h}${v.e > 1 ? ` (multiplicidad ${v.e})` : ''}`;
+    const lista = vals.map(etq);
+    pasos.push({ t: 'Valores propios', html: lista.join('<br>') });
+    // valores del parámetro en los que coinciden dos valores propios (o los dos de un segundo grado)
+    const esp = [], pon = (r, motivo) => { if (r.exacta && !esp.some((o) => o.exacta && A_.igual(o.valor, r.valor)) || !r.exacta && !esp.some((o) => !o.exacta && Math.abs(o.num - r.num) < 1e-9)) esp.push({ ...r, motivo }); };
+    const raicesDe = (q) => (P_.nulo(q) || P_.constante(q) ? [] : raicesU(q));
+    const polisEn = (v) => (v.tipo === 'cte' && v.r.exacta ? { cte: v.r.valor } : v.tipo === 'lin' ? { lin: [v.f.be, v.f.al] } : null);
+    for (let i = 0; i < vals.length; i++) {
+      const v = vals[i];
+      if (v.tipo === 'cuad') for (const r of raicesDe(v.D)) pon(r, 'Δ = 0');
+      for (let j = i + 1; j < vals.length; j++) {
+        const w = vals[j], pa = polisEn(v), pb = polisEn(w);
+        if (v.tipo === 'cuad' || w.tipo === 'cuad') {
+          const q = v.tipo === 'cuad' ? v : w, o = q === v ? w : v, po = polisEn(o);
+          if (po) for (const r of raicesDe(P2.sustX(q.f.p, po.cte ? P_.cte(po.cte) : po.lin))) pon(r, 'coinciden');
+        } else if (pa && pb) {
+          const fa = pa.cte ? [pa.cte, A_.c0] : pa.lin, fb = pb.cte ? [pb.cte, A_.c0] : pb.lin;
+          const d = P_.presta(P_.limpia(fa), P_.limpia(fb));
+          for (const r of raicesDe(d)) pon(r, 'coinciden');
+        }
+      }
+    }
+    esp.sort((a, b) => a.num - b.num);
+    const repetidoSiempre = vals.some((v) => v.e > 1);
+    const casos = esp.map((r) => {
+      if (!r.exacta) return { r, txt: `${letra} = ${vh(r)}: dos valores propios coinciden; dale ese valor a ${letra} para ver si es diagonalizable` };
+      const Av = A.map((f) => f.map((q) => P_.pval(q, r.valor))), pr = propios(Av);
+      const lv = pr.valor.map((x) => `${x.exacto ? html(x.valor) : '≈ ' + A_.decimalC(x.valor, 5)}${x.mult > 1 ? ` (multiplicidad ${x.mult})` : ''}`).join(', ');
+      return { r, diag: pr.diag, txt: `${letra} = ${vh(r)}: ${lam} = ${lv}${pr.diag === true ? ' &ensp;⇒&ensp; <b>sí es diagonalizable</b>' : pr.diag === false ? ' &ensp;⇒&ensp; <b>no es diagonalizable</b>' : ''}` };
+    });
+    if (esp.length) pasos.push({ t: 'Valores repetidos', html: `Dos valores propios coinciden solo para ${letra} = ${esp.map(vh).join(', ')}. Se sustituye y se estudia cada caso:<br>${casos.map((c) => c.txt).join('<br>')}` });
+    else if (!repetidoSiempre) pasos.push({ t: 'Valores repetidos', html: `Ningún valor de ${letra} hace coincidir dos valores propios.` });
+    // reales cuando Δ ≥ 0
+    const reales = [];
+    for (const v of vals.filter((x) => x.tipo === 'cuad')) {
+      const rs = raicesDe(v.D);
+      if (P_.constante(v.D)) { reales.push(`${v.D[0].re && A_.qnum(v.D[0].re) >= 0 ? 'siempre' : 'nunca'} reales`); continue; }
+      const pts = rs.map((r) => r.num), tramos = [], ext = [pts[0] - 1, ...pts.slice(0, -1).map((x, k) => (x + pts[k + 1]) / 2), pts[pts.length - 1] + 1];
+      if (!pts.length) { reales.push(P_.pvalF(v.D, 0) >= 0 ? 'siempre reales' : 'nunca reales'); continue; }
+      ext.forEach((x, k) => { if (P_.pvalF(v.D, x) >= 0) tramos.push(k === 0 ? `${letra} ≤ ${vh(rs[0])}` : k === pts.length ? `${letra} ≥ ${vh(rs[k - 1])}` : `${vh(rs[k - 1])} ≤ ${letra} ≤ ${vh(rs[k])}`); });
+      reales.push(tramos.length ? `reales si ${tramos.join(' o ')}` : 'nunca reales');
+    }
+    if (reales.length) pasos.push({ t: 'Cuándo son reales', html: `Los valores propios del factor de segundo grado son ${reales.join('; ')} (según el signo de Δ).` });
+    if (!esp.length && !repetidoSiempre) pasos.push({ t: 'Diagonalización', html: `Para todo ${letra} los ${n} valores propios son distintos, así que A es diagonalizable (en ℂ).` });
+    else if (esp.length && !repetidoSiempre) pasos.push({ t: 'Diagonalización', html: `Para los demás valores de ${letra} los valores propios son distintos y A es diagonalizable (en ℂ).` });
+    else pasos.push({ t: 'Diagonalización', html: `Hay un valor propio repetido para todo ${letra}: para saber si es diagonalizable dale un valor a ${letra}.` });
+    const res = `${lista.join(', &nbsp;')}${casos.length ? `<br>${casos.map((c) => `Si ${c.txt}`).join('<br>')}` : ''}`;
+    pasos.push({ t: 'Resultado', html: res });
+    return { op, metodo: null, letra, A: sc.A, valor: { valores: vals.length, especiales: esp.map((r) => r.num) }, discusion: esp.map((r) => r.num), res, pasos };
+  }
   function resolverParam(sc, op, O, letra) {
-    const sinParam = { gauss: 'escalonar', reducida: 'la escalonada reducida', propios: 'los valores propios' };
+    const sinParam = { gauss: 'escalonar', reducida: 'la escalonada reducida' };
+    if (op === 'propios') return propiosParam(sc, op, O, letra);
     if (sinParam[op]) throw new Error(`Con el parámetro ${letra} se pueden calcular el determinante, el rango, la inversa y las operaciones, pero no ${sinParam[op]}: dale un valor a ${letra}`);
     const A = P_.leeMatriz(sc.A, letra), mh = (M, o) => P_.matHtml(M, letra, o), ph = (q) => P_.html(q, letra), fh = (q) => P_.factorHtml(q, letra);
     if (!A.length || !A[0].length) throw new Error('La matriz está vacía');
@@ -517,6 +594,8 @@ const Matrices = (() => {
   const M = (...filas) => filas.map((f) => f.split(' '));
   const ejemplos = [
     { clave: 'param-rango', nombre: 'Rango según el parámetro k', sc: { op: 'rango', A: M('1 1 k', '1 k 1', 'k 1 1') } },
+    { clave: 'param-propios', nombre: 'Valores propios según el parámetro k', sc: { op: 'propios', A: M('2 0 0', '0 k 1', '0 0 k') } },
+    { clave: 'param-propios2', nombre: 'Valores propios con raíz y Δ(k)', sc: { op: 'propios', A: M('2 k', '1 2') } },
     { clave: 'param-inversa', nombre: 'Inversa según el valor de a', sc: { op: 'inversa', metodo: 'adjuntos', A: M('1 0 -1', '0 a 3', '4 1 -a') } },
     { clave: 'jordan', nombre: 'Forma de Jordan 3×3', sc: { op: 'jordan', A: M('2 1 0', '0 2 0', '0 0 3') } },
     { clave: 'ortogonal', nombre: 'Diagonalización ortogonal', sc: { op: 'ortogonal', A: M('2 1 1', '1 2 1', '1 1 2') } },
