@@ -57,6 +57,8 @@ module.exports = {
   lagrange: [
     ['¿Cómo se usan los multiplicadores de Lagrange?', 'Para optimizar f con la restricción g = c se resuelve ∇f = λ∇g junto con g = c. Para f = x² + y² con x + y = 2: 2x = λ, 2y = λ y x + y = 2 dan x = y = 1, λ = 2 y f = 2, que es el mínimo.'],
     ['¿Cómo se sabe si el punto es máximo o mínimo?', 'Se mira el hessiano de L = f − λg en la dirección tangente a la restricción: q > 0 es mínimo y q < 0 máximo (en dos variables, el signo contrario al del hessiano orlado). Para x y con 2x + 2y = 20 sale x = y = 5, f = 25 y es un máximo.'],
+    ['¿Cómo se halla el máximo absoluto en una región cerrada?', 'Se elige «Extremos absolutos en la región g ≤ c»: se resuelve ∇f = 0 en el interior y Lagrange en la frontera g = c, y se comparan todos los valores. Para f = x² + 2y² − x en x² + y² ≤ 1: el interior da (1/2, 0) con f = −1/4 (mínimo absoluto) y la frontera da f = 9/4 en (−1/2, ±√3/2) (máximo absoluto).'],
+    ['¿Y con dos restricciones?', 'Se elige «Dos restricciones» y se resuelve ∇f = λ∇g₁ + μ∇g₂ con g₁ = c₁ y g₂ = c₂. Para f = x + 2y + 3z en x² + y² = 1 con x + y + z = 1: salen dos puntos, con f = 3 + √5 (máximo) y f = 3 − √5 (mínimo).'],
   ],
   graficador: [
     ['¿Cómo se calculan el dominio, los cortes y las asíntotas de una función?', 'El dominio excluye los puntos donde se anula un denominador, hay una raíz par de un negativo o un logaritmo de algo no positivo. Los cortes son f(0) con el eje y y las soluciones de f(x) = 0 con el eje x. Para f = 1/(x − 2): dominio x ≠ 2, asíntota vertical x = 2, horizontal y = 0 y corte con el eje y en −1/2.'],
