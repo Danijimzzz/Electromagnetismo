@@ -5,7 +5,7 @@
 (() => {
   const { $, esc, copia, txt } = Herramienta;
   const F = Fluidos, f = F.f, CLAVE = 'fluidos-v1';
-  const MODOS = [['presion', 'Presión a una profundidad'], ['tuboU', 'Tubo en U con dos líquidos'], ['prensa', 'Prensa hidráulica (Pascal)'], ['empuje', 'Empuje (Arquímedes)'], ['bernoulli', 'Tubería: continuidad y Bernoulli'], ['torricelli', 'Chorro de un depósito (Torricelli)'], ['viscosidad', 'Viscosidad (Poiseuille y Stokes)'], ['medidor', 'Tubo de Pitot y medidor de Venturi'], ['pared', 'Fuerza sobre una pared o compuerta'], ['capilar', 'Capilaridad (ley de Jurin)']];
+  const MODOS = [['presion', 'Presión a una profundidad'], ['tuboU', 'Tubo en U con dos líquidos'], ['prensa', 'Prensa hidráulica (Pascal)'], ['empuje', 'Empuje (Arquímedes)'], ['bernoulli', 'Tubería: continuidad y Bernoulli'], ['torricelli', 'Chorro de un depósito (Torricelli)'], ['tuberia', 'Pérdidas de carga en una tubería (Darcy-Weisbach)'], ['viscosidad', 'Viscosidad (Poiseuille y Stokes)'], ['medidor', 'Tubo de Pitot y medidor de Venturi'], ['pared', 'Fuerza sobre una pared o compuerta'], ['capilar', 'Capilaridad (ley de Jurin)']];
 
   let sc = copia(F.ejemplos[0].sc);
   try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g && MODOS.some(([k]) => k === g.modo)) sc = g; } catch (e) { /* sin almacenamiento */ }
@@ -26,6 +26,7 @@
     viscosidad: 'Viscosidad del agua 10⁻³ Pa·s, de la sangre unos 4·10⁻³ Pa·s, de la glicerina 1,5 Pa·s. En Poiseuille el diámetro interior va en mm y el caudal en mL/s; en Stokes, el radio de la esfera en mm.',
     medidor: 'El desnivel del manómetro va en cm. En el Venturi, deja vacía la densidad del manómetro si son dos tubos verticales abiertos con el mismo fluido.',
     pared: 'Para una presa o la pared de un depósito deja vacía la profundidad del borde de arriba: la pared está mojada desde la superficie. Para una compuerta sumergida, da a qué profundidad empieza.',
+    tuberia: 'Elige el fluido y el material para rellenar la densidad, la viscosidad y la rugosidad, o escríbelas tú. Valores de tablas (CRC Handbook, Moody); la viscosidad va en Pa·s, el diámetro en cm y el caudal en L/s. Con Re entre 2000 y 4000 el régimen es incierto.',
     capilar: 'Tensión superficial del agua 0,073 N/m (ángulo 0°), del mercurio 0,49 N/m (unos 140°). El radio del tubo va en mm.',
     torricelli: 'H es la altura del líquido por encima del agujero. El resto es opcional: con la altura del agujero sale el alcance, con su diámetro el caudal y con el del depósito el tiempo de vaciado.',
   };
@@ -46,6 +47,9 @@
     } else if (sc.modo === 'bernoulli') {
       h += elige('datos', 'Datos', [['v1', 'Conozco la velocidad en 1'], ['Q', 'Conozco el caudal']]);
       h += fila('rho', 'Densidad del fluido', 'kg/m³') + fila('d1', 'Diámetro en 1', 'cm') + fila('d2', 'Diámetro en 2', 'cm') + (sc.datos === 'Q' ? fila('Q', 'Caudal', 'L/s') : fila('v1', 'Velocidad en 1', 'm/s')) + fila('p1', 'Presión en 1', 'Pa') + sep('Opcional') + fila('h1', 'Altura de 1', 'm') + fila('h2', 'Altura de 2', 'm') + fila('g', 'Gravedad', 'm/s²');
+    } else if (sc.modo === 'tuberia') {
+      h += sep('Fluido') + elige('fluido', 'Fluido (ρ y η de la tabla)', [['', 'Otro (escribo ρ y η)'], ...F.FLUIDOS.map((x) => [x.clave, `${x.nombre} a ${x.T} °C`])]) + fila('rho', 'Densidad ρ', 'kg/m³') + fila('eta', 'Viscosidad dinámica η', 'Pa·s')
+        + sep('Tubería') + elige('material', 'Material (rugosidad de la tabla)', [['', 'Otro (escribo ε)'], ...F.MATERIALES_TUBO.map(([k, n, e]) => [k, `${n}: ε = ${String(e).replace('.', ',')} mm`])]) + fila('eps', 'Rugosidad ε', 'mm') + fila('d', 'Diámetro interior', 'cm') + fila('L', 'Longitud', 'm') + fila('Q', 'Caudal', 'L/s') + gr;
     } else if (sc.modo === 'viscosidad') {
       h += elige('tipo', 'Caso', [['poiseuille', 'Un fluido por un tubo (Poiseuille)'], ['stokes', 'Una esfera que cae (Stokes)']]);
       if (sc.tipo === 'stokes') h += elige('datos', 'Qué buscas', [['eta', 'La velocidad límite'], ['v', 'La viscosidad (mido la velocidad)']]) + fila('r', 'Radio de la esfera', 'mm') + fila('rhoE', 'Densidad de la esfera', 'kg/m³') + fila('rhoF', 'Densidad del fluido', 'kg/m³') + (sc.datos === 'v' ? fila('v', 'Velocidad límite medida', 'm/s') : fila('eta', 'Viscosidad η', 'Pa·s')) + gr;
@@ -70,7 +74,10 @@
     if (t.tagName !== 'SELECT') return;
     sc[t.dataset.k] = t.value;
     if (t.dataset.k === 'modo') sc = copia(F.ejemplos.find((x) => x.sc.modo === t.value).sc);
-    else { const ej = F.ejemplos.find((x) => x.sc.modo === sc.modo && x.sc[t.dataset.k] === t.value); if (ej) for (const [k, v] of Object.entries(ej.sc)) if (vacioC(sc[k])) sc[k] = v; }
+    else if (t.dataset.k === 'fluido' || t.dataset.k === 'material') {
+      const fl = F.FLUIDOS.find((x) => x.clave === sc.fluido), ma = F.MATERIALES_TUBO.find((x) => x[0] === sc.material), c = (x) => String(+x.toPrecision(6)).replace('.', ',');
+      if (t.dataset.k === 'fluido' && fl) { sc.rho = c(fl.rho); sc.eta = c(fl.eta); } if (t.dataset.k === 'material' && ma) sc.eps = c(ma[2]);
+    } else { const ej = F.ejemplos.find((x) => x.sc.modo === sc.modo && x.sc[t.dataset.k] === t.value); if (ej) for (const [k, v] of Object.entries(ej.sc)) if (vacioC(sc[k])) sc[k] = v; }
     $('#ejemplos').value = ''; formulario(); calcula();
   });
 
@@ -116,6 +123,10 @@
     } else if (sol.modo === 'bernoulli') {
       h = dato('Velocidad en 2', `v₂ = ${f(sol.v2)} m/s`) + dato('Presión en 2', `p₂ = ${f(sol.p2)} Pa`) + dato('Caudal', `Q = ${f(sol.Q * 1000)} L/s`) + (sol.datos === 'Q' ? dato('Velocidad en 1', `v₁ = ${f(sol.v1)} m/s`) : '');
       ley = 'Cada punto es una gota de fluido: va más deprisa donde el tubo es estrecho. La altura de los tubos de arriba indica la presión.';
+    } else if (sol.modo === 'tuberia') {
+      h = dato('Velocidad media', `v = ${f(sol.v)} m/s`) + dato('Número de Reynolds', `Re = ${f(sol.Re)} (${sol.lam ? 'laminar' : sol.zona ? 'crítico' : 'turbulento'})`) + dato('Factor de fricción', `f = ${f(sol.fr)}`)
+        + dato('Pérdida de carga', `h<sub>f</sub> = ${f(sol.hf)} m (${f(sol.gradiente * 100)} m por cada 100 m)`) + dato('Caída de presión', `Δp = ${f(sol.dp)} Pa = ${f(sol.dp / 1e5)} bar`) + dato('Potencia de bombeo mínima', `P = ${f(sol.W)} W`);
+      ley = sol.lam ? 'Régimen laminar: el perfil de velocidades es una parábola (el centro va al doble de la media) y la pérdida es proporcional al caudal.' : 'Régimen turbulento: el perfil es más plano y la pérdida crece casi con el cuadrado de la velocidad. La línea de arriba es la presión a lo largo de la tubería.';
     } else if (sol.modo === 'viscosidad') {
       if (sol.tipo === 'stokes') { h = (sol.datos === 'v' ? dato('Viscosidad', `η = ${f(sol.eta)} Pa·s`) : dato('Velocidad límite', `v = ${f(sol.v)} m/s`)) + dato('Número de Reynolds', `Re = ${f(sol.Re)}`) + dato('Tiempo característico', `τ = ${f(sol.tau)} s`); ley = 'La esfera acelera y se frena hasta su velocidad límite: en rojo el peso, en verde el empuje y en naranja el rozamiento viscoso, que crece con la velocidad.'; }
       else { h = (sol.datos === 'Q' ? dato('Diferencia de presión', `Δp = ${f(sol.dp)} Pa`) : dato('Caudal', `Q = ${f(sol.Q * 1e6)} mL/s`)) + dato('Velocidad media', `v̄ = ${f(sol.vm)} m/s`) + dato('Velocidad en el centro', `v<sub>máx</sub> = ${f(sol.vmax)} m/s`) + dato('Número de Reynolds', `Re = ${f(sol.Re)}`); ley = 'Perfil parabólico: el fluido va más deprisa en el centro y está quieto junto a la pared. Las flechas son la velocidad de cada capa.'; }
@@ -185,6 +196,25 @@
       texto(g, x2 + 22, ySup - 10, sol.p0 ? `p₀ = ${txt(f(sol.p0))} Pa` : 'vacío (p₀ = 0)', col['--muted'], 'left');
       texto(g, 14, 16, `p = ${txt(f(sol.pa))} Pa · manométrica ${txt(f(sol.pm))} Pa`, col['--ink'], 'left', '600 ');
       if (sol.A) texto(g, xp, yF - 30, `F = ${txt(f(sol.F))} N sobre el fondo`, col['--ink'], 'center', '600 ');
+    } else if (sol.modo === 'tuberia') {
+      const x1 = 30, x2 = w - 140, yc = h * 0.58, R = Math.min(h * 0.2, 48), n = 7, umax = sol.lam ? 2 : (2 * n + 1) * (n + 1) / (2 * n * n), perfil = (u) => (sol.lam ? 1 - u * u : (1 - Math.abs(u)) ** (1 / n)) * umax; // u = r/R, en unidades de la velocidad media
+      g.fillStyle = col['--suelo']; g.fillRect(x1, yc - R - 7, x2 - x1, 7); g.fillRect(x1, yc + R, x2 - x1, 7);
+      g.globalAlpha = 0.35; g.fillStyle = col['--agua']; g.fillRect(x1, yc - R, x2 - x1, 2 * R); g.globalAlpha = 1;
+      // partículas: cada una avanza con la velocidad que le toca según su altura
+      const N = 26, vis = (x2 - x1) * 0.18;
+      for (let k = 0; k < N; k++) {
+        const u = ((k * 0.618) % 1) * 2 - 1, y = yc + u * R * 0.93, ancho = x2 - x1, x = x1 + ((k * 97.3) % ancho + t * vis * perfil(u * 0.93)) % ancho;
+        punto(g, x, y, 2.6, col['--accent']);
+      }
+      // perfiles de velocidad en tres puntos
+      for (const fx of [0.2, 0.5, 0.8]) { const xp = x1 + (x2 - x1) * fx; g.strokeStyle = col['--peso']; g.lineWidth = 1.6; g.beginPath(); for (let k = 0; k <= 24; k++) { const u = -1 + k / 12, xx = xp + (perfil(u) / umax) * 40; k ? g.lineTo(xx, yc + u * R) : g.moveTo(xx, yc + u * R); } g.stroke(); g.strokeStyle = col['--muted']; g.lineWidth = 1; g.beginPath(); g.moveTo(xp, yc - R); g.lineTo(xp, yc + R); g.stroke(); }
+      // presión a lo largo del tubo: baja de forma lineal
+      const yP0 = h * 0.2, yP1 = h * 0.2 + Math.min(h * 0.18, 12 + 60 * (1 - Math.exp(-sol.hf / (sol.L * 0.05 + 1))));
+      g.strokeStyle = col['--ink']; g.lineWidth = 2; g.beginPath(); g.moveTo(x1, yP0); g.lineTo(x2, yP1); g.stroke(); g.setLineDash([4, 4]); g.lineWidth = 1; g.strokeStyle = col['--muted']; g.beginPath(); g.moveTo(x1, yP0); g.lineTo(x2, yP0); g.stroke(); g.setLineDash([]);
+      cota(g, x2 + 14, yP0, yP1, `Δp = ${txt(f(sol.dp))} Pa`, col['--ink']);
+      texto(g, x1, yP0 - 14, 'presión', col['--muted'], 'left');
+      texto(g, 14, 16, `${sol.lam ? 'Laminar' : sol.zona ? 'Crítico' : 'Turbulento'} · Re = ${txt(f(sol.Re))} · f = ${txt(f(sol.fr))} · hf = ${txt(f(sol.hf))} m`, col['--ink'], 'left', '600 ');
+      texto(g, (x1 + x2) / 2, yc + R + 24, `d = ${txt(f(sol.d * 100))} cm · L = ${txt(f(sol.L))} m`, col['--muted'], 'center');
     } else if (sol.modo === 'tuboU') {
       // echa el líquido ligero poco a poco, espera y vuelve a empezar
       const ciclo = 6, s = suave((t % ciclo) / 2.5);
@@ -395,6 +425,7 @@
       () => ({ modo: 'medidor', tipo: 'pitot', rhoF: '1,2', rhoM: '1000', dh: String(ent(2, 30)), d1: '', d2: '', g: '9,8' }),
       () => ({ modo: 'medidor', tipo: 'venturi', rhoF: '1000', rhoM: '13600', dh: String(ent(1, 10)), d1: String(ent(8, 15)), d2: String(ent(3, 6)), g: '9,8' }),
       () => ({ modo: 'pared', rho: '1000', b: String(ent(2, 60)), hc: String(ent(2, 30)), h0: '', g: '9,8' }),
+      () => { const fl = de(['agua20', 'agua20', 'agua60', 'aceite20', 'aire20']), x = F.FLUIDOS.find((q) => q.clave === fl), c1 = (n) => String(+n.toPrecision(5)).replace('.', ','), mat = fl === 'aire20' || fl === 'aceite20' ? 'liso' : de(['acero', 'pvc', 'fundido']); return { modo: 'tuberia', fluido: fl, material: mat, rho: c1(x.rho), eta: c1(x.eta), Q: fl === 'aceite20' ? c(de([0.1, 0.2, 0.5])) : fl === 'aire20' ? String(ent(100, 400)) : String(ent(2, 30)), d: String(de([5, 8, 10, 15, 20])), L: String(ent(2, 20) * 10), eps: c1(F.MATERIALES_TUBO.find((q) => q[0] === mat)[2]), g: '9,8' }; },
       () => ({ modo: 'capilar', gamma: '0,073', r: c(de([0.1, 0.2, 0.5, 1])), rho: '1000', theta: '0', g: '9,8' }),
     ];
     sc = de(tipos)();
@@ -413,6 +444,7 @@
       case 'viscosidad': return sc.tipo === 'stokes' ? `Una esfera de ${e(sc.r)} mm de radio y ${e(sc.rhoE)} kg/m³ cae en un líquido de ${e(sc.rhoF)} kg/m³ y viscosidad ${e(sc.eta)} Pa·s. Calcula su velocidad límite y comprueba si vale la ley de Stokes.` : `Un fluido de viscosidad ${e(sc.eta)} Pa·s circula por un tubo de ${e(sc.d)} mm de diámetro interior y ${e(sc.L)} m de largo con una diferencia de presión de ${e(sc.dp)} Pa. Calcula el caudal, las velocidades media y máxima y el número de Reynolds.`;
       case 'medidor': return sc.tipo === 'venturi' ? `Un medidor de Venturi en una tubería de agua de ${e(sc.d1)} cm se estrecha hasta ${e(sc.d2)} cm. Su manómetro de mercurio marca ${e(sc.dh)} cm de desnivel. Calcula la velocidad del agua y el caudal.` : `El tubo de Pitot de una avioneta (aire de ${e(sc.rhoF)} kg/m³) tiene un manómetro de agua que marca ${e(sc.dh)} cm. ¿A qué velocidad vuela respecto al aire?`;
       case 'pared': return `Una presa de ${e(sc.b)} m de anchura retiene agua hasta ${e(sc.hc)} m de altura. Calcula la fuerza del agua, a qué profundidad actúa y el momento respecto a la base.`;
+      case 'tuberia': return `Por una tubería de ${e(sc.d)} cm de diámetro interior, ${e(sc.L)} m de longitud y rugosidad ${e(sc.eps)} mm circula un fluido de ${e(sc.rho)} kg/m³ y viscosidad ${e(sc.eta)} Pa·s con un caudal de ${e(sc.Q)} L/s. Calcula el número de Reynolds, el factor de fricción, la pérdida de carga y la caída de presión.`;
       case 'capilar': return `¿Cuánto sube el agua (γ = ${e(sc.gamma)} N/m, ángulo de contacto ${e(sc.theta)}°) por un tubo capilar de ${e(sc.r)} mm de radio?`;
       default: return 'Resuelve el problema.';
     }

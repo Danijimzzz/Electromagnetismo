@@ -11,6 +11,7 @@ module.exports = {
   calorimetria: [
     ['¿Cómo se calcula la temperatura de equilibrio?', 'Se impone que el calor ganado y el cedido suman cero, Σ m·c·(T_eq − Tᵢ) = 0. Al mezclar 200 g de agua a 20 °C con 100 g a 80 °C, T_eq = (200 · 20 + 100 · 80)/300 = 40 °C.'],
     ['¿Cómo se calcula el calor de un cambio de fase?', 'Q = m·L, con L_fusión del hielo ≈ 334 kJ/kg y L_vaporización del agua ≈ 2257 kJ/kg. Fundir 100 g de hielo a 0 °C necesita 0,1 · 334 = 33,4 kJ; sin cambio de fase, Q = m·c·ΔT.'],
+    ['¿Cómo se calcula el calor de sublimación del hielo seco?', 'Q = m·Ls, con Ls ≈ 571 kJ/kg para el CO₂ a −78,5 °C. Para 20 g: 11,4 kJ. Si caen en 300 g de agua a 25 °C, la mezcla se queda a unos 14,6 °C una vez sublimado y calentado el gas.'],
   ],
   dinamica: [
     ['¿Cómo se calcula la aceleración en un plano inclinado con rozamiento?', 'Bajando, a = g(sen θ − μ·cos θ). Con θ = 30° y μ = 0,2, a = 9,8 · (0,5 − 0,2 · 0,866) ≈ 3,2 m/s². Solo desliza si tan θ > μ.'],
@@ -39,6 +40,8 @@ module.exports = {
   fluidos: [
     ['¿Cómo se calcula la presión a una profundidad y el empuje de Arquímedes?', 'p = p₀ + ρ·g·h y E = ρ_fluido·V_sumergido·g. A 10 m de profundidad en agua la presión aumenta ρgh = 1000 · 9,8 · 10 = 98 kPa, casi 1 atm más.'],
     ['¿Cómo se aplican Bernoulli y Torricelli?', 'p + ½ρv² + ρgh es constante a lo largo de una línea de corriente, y la continuidad dice A₁v₁ = A₂v₂. Un depósito que vierte por un orificio a 2 m bajo la superficie lo hace a v = √(2gh) = √(2 · 9,8 · 2) ≈ 6,3 m/s.'],
+    ['¿Cómo se calcula la pérdida de carga en una tubería?', 'Con Darcy-Weisbach: h_f = f·(L/d)·v²/(2g). Agua a 20 °C, 10 L/s por 100 m de tubo de acero de 10 cm: v = 1,27 m/s, Re ≈ 1,27·10⁵ (turbulento), f ≈ 0,0195 (Colebrook), h_f ≈ 1,61 m y Δp ≈ 15,8 kPa.'],
+    ['¿Cuándo el flujo es laminar y cuándo turbulento?', 'Lo dice el número de Reynolds, Re = ρvd/η: laminar por debajo de 2000 (entonces f = 64/Re, la ley de Poiseuille) y turbulento por encima de 4000. En medio es inestable. Aceite de oliva (η = 0,084 Pa·s) a 0,10 m/s en un tubo de 5 cm: Re ≈ 55, laminar.'],
   ],
   gases: [
     ['¿Cómo se usa la ecuación de los gases ideales?', 'pV = nRT, con R = 8,314 J/(mol·K) = 0,082 atm·L/(mol·K). Un mol a 273,15 K y 1 atm ocupa V = 0,082 · 273,15 / 1 ≈ 22,4 L.'],
