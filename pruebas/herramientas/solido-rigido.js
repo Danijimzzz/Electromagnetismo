@@ -28,6 +28,30 @@ module.exports = ({ fs, path, fuente, publico, args, mal: avisa, pagina }) => {
       let ok = false; try { Solido.resolver(sc); } catch (e) { ok = true; }
       if (!ok) mal(`Sólido rígido: ${q} no da error`);
     }
+    // SR-1: cuerpos nuevos y ejes girados, contrastados con una integración numérica del cuerpo entero (I = ∫ρ |r × û|² dV)
+    {
+      const rc = (a, b, tol, q) => { if (!(Math.abs(a - b) <= tol * Math.max(1e-12, Math.abs(b)))) mal(`Sólido rígido · ${q}: ${a} en vez de ${b}`); };
+      // muestras en rejilla de cada cuerpo (masa M repartida uniformemente), centradas en su centro de masas
+      const rejilla = (dentro, [x0, x1, y0, y1, z0, z1], n = 70) => { const P = []; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) { const x = x0 + (x1 - x0) * (i + 0.5) / n, y = y0 + (y1 - y0) * (j + 0.5) / n, z = z0 + (z1 - z0) * (k + 0.5) / n; if (dentro(x, y, z)) P.push([x, y, z]); } return P; };
+      const momento = (P, M, u, d = 0) => { const cm = [0, 1, 2].map((q) => P.reduce((s, p) => s + p[q], 0) / P.length), m = M / P.length; let I = 0; for (const p of P) { const r = [p[0] - cm[0], p[1] - cm[1], p[2] - cm[2]], c = [r[1] * u[2] - r[2] * u[1], r[2] * u[0] - r[0] * u[2], r[0] * u[1] - r[1] * u[0]]; I += m * (c[0] ** 2 + c[1] ** 2 + c[2] ** 2); } return I; };
+      const u = (th, ph) => [Math.sin(th * Math.PI / 180) * Math.cos(ph * Math.PI / 180), Math.sin(th * Math.PI / 180) * Math.sin(ph * Math.PI / 180), Math.cos(th * Math.PI / 180)];
+      // cono (eje z, base en z = 0, vértice en z = h): I_z = 3/10 M R²; respecto a su CM, I_x = 3M(R²/20 + h²/80)
+      { const R = 0.3, h = 0.5, P = rejilla((x, y, z) => Math.hypot(x, y) <= R * (1 - z / h), [-R, R, -R, R, 0, h], 90); rc(momento(P, 2, u(0, 0)), 0.3 * 2 * R * R, 0.02, 'cono: I_z = 3/10 M R² (numérico)'); rc(momento(P, 2, u(90, 0)), 3 * 2 * (R * R / 20 + h * h / 80), 0.02, 'cono: I_x respecto al CM (numérico)');
+        rc(Solido.ejes({ cuerpo: 'cono', M: '2', L: '0,3', b: '0,5', th: '90', ph: '0' }).I, momento(P, 2, u(90, 0)), 0.02, 'ejes: cono, eje x'); rc(Solido.ejes({ cuerpo: 'cono', M: '2', L: '0,3', b: '0,5', th: '30', ph: '0' }).I, momento(P, 2, u(30, 0)), 0.02, 'ejes: cono a 30°'); }
+      // elipsoide por su tercer semieje: 1/5 M(a² + b²)
+      { const a = 0.4, b = 0.2, c = 0.1, P = rejilla((x, y, z) => (x / a) ** 2 + (y / b) ** 2 + (z / c) ** 2 <= 1, [-a, a, -b, b, -c, c], 90); rc(Solido.resolver({ modo: 'inercia', cuerpo: 'elipsoide', M: '5', L: '0,4', b: '0,2', d: '' }).I, momento(P, 5, u(0, 0)), 0.02, 'elipsoide: I_z (numérico)');
+        rc(Solido.ejes({ cuerpo: 'elipsoide', M: '5', L: '0,4', b: '0,2', c: '0,1', th: '50', ph: '35' }).I, momento(P, 5, u(50, 35)), 0.02, 'ejes: elipsoide a 50°/35°'); }
+      // cilindro y paralelepípedo y placa por un eje girado
+      { const R = 0.1, h = 0.5, P = rejilla((x, y, z) => Math.hypot(x, y) <= R, [-R, R, -R, R, -h / 2, h / 2], 90); rc(Solido.resolver(Solido.ejemplos.find((e) => e.clave === 'eje-girado-cilindro').sc).I, 2 * (3 * R * R + h * h) / 12 * 0.75 + 0.5 * 2 * R * R * 0.25, 1e-12, 'eje girado 60° del cilindro (a mano: 0,0375)'); rc(Solido.ejes({ cuerpo: 'cilindro', M: '2', L: '0,1', b: '0,5', th: '60', ph: '0' }).I, momento(P, 2, u(60, 0)), 0.02, 'ejes: cilindro a 60° (numérico)'); }
+      { const P = rejilla((x, y, z) => true, [-0.2, 0.2, -0.15, 0.15, -0.1, 0.1], 60); rc(Solido.ejes({ cuerpo: 'paralelepipedo', M: '3', L: '0,4', b: '0,3', c: '0,2', th: '55', ph: '20' }).I, momento(P, 3, u(55, 20)), 0.02, 'ejes: paralelepípedo (numérico)'); }
+      { const ej = Solido.ejes({ cuerpo: 'placa', M: '3', L: '0,4', b: '0,3', th: '40', ph: '0' }); rc(ej.I, (3 * 0.09 / 12) * Math.sin(40 * Math.PI / 180) ** 2 + (3 * 0.25 / 12) * Math.cos(40 * Math.PI / 180) ** 2, 1e-12, 'ejes: placa a 40° con φ = 0 (I = I_x l² + I_z n²)'); }
+      // un eje principal da L ∥ ω; con θ = 0 es I_z; con Steiner suma M d²
+      rc(Solido.ejes({ cuerpo: 'placa', M: '3', L: '0,4', b: '0,3', th: '0', ph: '0' }).gam, 0, 1e-9, 'eje principal: L ∥ ω'); rc(Solido.ejes({ cuerpo: 'placa', M: '3', L: '0,4', b: '0,3', th: '0', ph: '0', d: '0,2' }).I, 3 * 0.25 / 12 + 3 * 0.04, 1e-12, 'ejes: Steiner');
+      for (const [sc, q] of [[{ modo: 'ejes', cuerpo: 'placa', M: '3', L: '0,4', b: '0,3', th: '200', ph: '0' }, 'θ fuera de 0°–180°'], [{ modo: 'ejes', cuerpo: 'placa', M: '3', L: '0,4', th: '40', ph: '0' }, 'falta una medida'], [{ modo: 'inercia', cuerpo: 'placa-agujero', M: '6', L: '0,6', b: '0,4', r: '0,3', e: '0,1' }, 'agujero que no cabe'], [{ modo: 'inercia', cuerpo: 'placa-agujero', M: '6', L: '0,6', b: '0,4', r: '0,1', e: '0,28' }, 'agujero que sale por el borde'], [{ modo: 'compuesto', piezas: 'placa-agujero 1 0,4 0 0,3' }, 'placa con agujero dentro de un compuesto']]) { let ok = false; try { Solido.resolver(sc); } catch (e) { ok = true; } if (!ok) mal(`Sólido rígido: ${q} no da error`); }
+      // placa con agujero: se contrasta el CM y el I respecto a él con la rejilla de la placa menos el disco
+      { const a = 0.6, b = 0.4, r = 0.1, e = 0.15, P = rejilla((x, y) => !(Math.hypot(x - e, y) <= r), [-a / 2, a / 2, -b / 2, b / 2, 0, 0.001], 200), cm = P.reduce((s, p) => s + p[0], 0) / P.length, ag = Solido.resolver(Solido.ejemplos.find((q) => q.clave === 'placa-agujero').sc);
+        const Mq = 6 * (1 - Math.PI * r * r / (a * b)); rc(ag.M, Mq, 1e-12, 'placa con agujero: masa que queda'); rc(ag.agujero.xcm, -cm, 0.02, 'placa con agujero: el CM está al lado contrario'); rc(ag.Icm, momento(P, Mq, [0, 0, 1]), 0.02, 'placa con agujero: I respecto al CM (numérico)'); }
+    }
     // compuesto, choques, péndulo y equilibrio
     cerca(r('pendulo-compuesto').I, 0.64 / 3 + 0.4 * 2 * 0.01 + 2 * 0.81, 1e-12, 'varilla por un extremo + esfera a 0,9 m');
     cerca(r('mancuerna').I, 2 * 0.0625 + (0.2 * 0.25) / 12, 1e-12, 'mancuerna');

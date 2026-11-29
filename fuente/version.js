@@ -12,6 +12,21 @@
 const Version = (() => {
   const registros = {
     web: [
+      { v: '1.31', fecha: '2026-11-29', titulo: 'Más Física: rozamiento en rizos, potenciales, rebotes y sólidos nuevos', subtitulo: 'Cuántas vueltas da un rizo o un péndulo con rozamiento, la curva de energía potencial, planos inclinados y rebotes, choques con radios y ejes de giro girados.', secciones: [
+        { icono: '🔭', titulo: 'Física general', puntos: [
+          '#fisica/trabajo-y-energia',
+          '**Trabajo y energía:** rozamiento en el rizo (cuántas vueltas daría en un anillo cerrado) y en el péndulo (cuántas vueltas completas da), y una curva de energía potencial U(x) con la energía total, los puntos de retorno, los equilibrios y el periodo (muelle, doble pozo y Lennard-Jones).',
+          '#fisica/tiro-parabolico',
+          '**Tiro parabólico:** lanzamiento sobre un plano inclinado (alcance sobre el plano, altura y ángulo óptimo) y rebotes con coeficiente de restitución, con tiempos, alturas y distancia total.',
+          '#fisica/choques',
+          '**Choques:** choque en 2D dando los radios y el parámetro de impacto; la herramienta calcula el ángulo de la normal.',
+          '#fisica/solido-rigido',
+          '**Sólido rígido:** cono, elipsoide y placa con un agujero circular (con el desplazamiento del centro de masas), y el momento de inercia respecto a un eje girado, con el ángulo entre el momento angular y la velocidad angular.',
+        ] },
+        { icono: '🌍', titulo: 'Idiomas', puntos: [
+          'Todo lo nuevo sale también en **inglés, francés y alemán**.',
+        ] },
+      ] },
       { v: '1.30', fecha: '2026-11-29', titulo: 'Más Matemáticas', subtitulo: 'Series de potencias, Lagrange con dos restricciones y extremos absolutos, la fase de Fourier y Laplace con √t, f(t)/t y funciones periódicas.', secciones: [
         { icono: '∑', titulo: 'Series y Lagrange', puntos: [
           '**Series de potencias:** radio e intervalo de convergencia, con el estudio de cada extremo (@matematicas).',
@@ -1034,6 +1049,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: curvas IS y LM, renta y tipo de interés de equilibrio, y el efecto de subir el gasto, bajar impuestos o aumentar el dinero (multiplicadores y efecto expulsión), con la gráfica y el desarrollo paso a paso.'] },
     ],
     choques: [
+      { v: '0.3', fecha: '2026-11-29', cambios: ['Choque en 2D con radios: da los radios de los dos cuerpos y el parámetro de impacto (la distancia entre la trayectoria de uno y el centro del otro) y la herramienta calcula el ángulo de la normal; los círculos del dibujo se dibujan a escala de sus radios.'] },
       { v: '0.2', fecha: '2026-11-29', cambios: ['Nuevo modo «Péndulo balístico»: la velocidad de la bala a partir de lo que sube el bloque (altura o ángulo) o hasta dónde sube con una velocidad dada, con la energía que se pierde al incrustarse.', 'Nuevo modo «Explosión en dos fragmentos»: la velocidad del otro fragmento y la energía liberada, dando la velocidad de uno o la energía y una dirección.'] },
       { v: '0.1', fecha: '2026-11-01', cambios: ['Primera versión: choques elásticos, inelásticos (con coeficiente de restitución) y perfectamente inelásticos de dos cuerpos, en una dimensión o en dos con la normal del choque.', 'Velocidades finales, momento lineal total y energía cinética perdida, con el desarrollo paso a paso.', 'Dibujo de los dos cuerpos antes y después, con sus velocidades.', 'Ejemplos de choque elástico, coches pegados, inelástico y billar, y modo práctica con enunciado escrito.'] },
     ],
@@ -1210,6 +1226,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-10-23', cambios: ['Primera versión: cada elemento tiene su ficha con la masa atómica y molar, el grupo, el periodo, el bloque, la configuración electrónica (abreviada, completa y por capas), la electronegatividad, la energía de ionización, el radio y el estado.', 'La tabla se puede colorear por categoría, electronegatividad, energía de ionización, radio, masa, bloque o estado, y tiene un buscador por nombre, símbolo o número atómico.'] },
     ],
     'trabajo-y-energia': [
+      { v: '0.4', fecha: '2026-11-29', cambios: ['Rozamiento en el rizo: con un μ en toda la pista se calcula la velocidad abajo, dónde se despega, la altura mínima y cuántas vueltas daría si el rizo fuera un anillo cerrado.', 'Rozamiento en el péndulo: con una fuerza de rozamiento constante se cuentan las vueltas completas que da un péndulo lanzado.', 'Nuevo problema «Curva de potencial»: U(x) de un muelle, un doble pozo o Lennard-Jones, con la energía total, los puntos de retorno, las regiones permitidas, los equilibrios, la velocidad máxima y el periodo.'] },
       { v: '0.3', fecha: '2026-11-15', cambios: ['Interruptor de la gravedad: elige 9,8, 9,81 o 9,80665 m/s² y se pone en el campo «Gravedad» de esta herramienta y de las demás de Física; por defecto cada una conserva su valor.'] },
       { v: '0.2', fecha: '2026-10-26', cambios: ['Nuevos problemas: rizo (altura mínima para dar la vuelta, velocidad y normal arriba, o dónde se despega), péndulo (velocidad y tensión en cada ángulo, si da la vuelta o se afloja el hilo), montaña rusa sin rozamiento por varios puntos y trabajo de una fuerza variable con la gráfica F(x), su área y la potencia.', 'En la rampa, los problemas al revés: altura mínima para llegar al muelle, rozamiento del llano para que se pare justo antes y constante del muelle para una compresión dada.', 'Modo práctica con enunciado escrito para cada tipo de problema.'] },
       { v: '0.1.3', fecha: '2026-10-25', cambios: ['Arreglo: en el móvil, las fórmulas largas del desarrollo se cortaban por la derecha; ahora bajan de línea en cada igual.'] },
@@ -1234,6 +1251,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-10-23', cambios: ['Primera versión: condensadores planos, cilíndricos y esféricos con capas de dieléctrico en serie o, en el plano, ocupando parte del área. Capacidad, carga, tensión y energía; campos E, D y P en cada capa y cargas de polarización, con el desarrollo paso a paso.', 'Compara con el condensador vacío: qué pasa al meter el dieléctrico con la batería conectada o con el condensador aislado.', 'Dibujo del corte con las líneas de campo y gráfica de E a lo largo del condensador.'] },
     ],
     'tiro-parabolico': [
+      { v: '0.5', fecha: '2026-11-29', cambios: ['Nueva pestaña «Plano inclinado y rebotes»: lanzamiento sobre un plano que sube o baja (tiempo de vuelo, alcance sobre el plano, altura máxima sobre el plano y ángulo de alcance máximo) y rebotes con coeficiente de restitución (velocidad del primer impacto, impacto n-ésimo, alturas, tiempo y distancia totales).'] },
       { v: '0.4', fecha: '2026-11-15', cambios: ['Interruptor de la gravedad: elige 9,8, 9,81 o 9,80665 m/s² y se pone en el campo «Gravedad» de esta herramienta y de las demás de Física; por defecto cada una conserva su valor.'] },
       { v: '0.3', fecha: '2026-11-11', cambios: ['Botón «Usar en…» para comprobar por energía, en Trabajo y energía, la velocidad con la que cae el proyectil (sin rozamiento).'] },
       { v: '0.2', fecha: '2026-10-26', cambios: ['Ángulo de alcance máximo cuando se lanza desde otra altura, con su desarrollo.', 'Blanco: además de los ángulos para acertar, la velocidad que hace falta con el ángulo dado.', 'Opción para dibujar varios tiros con la misma velocidad y la parábola de seguridad.', 'Movimiento rectilíneo con un segundo móvil: cuándo y dónde se encuentran (persecuciones y cruces).', 'Nueva pestaña de movimiento circular (MCU y MCUA): velocidad angular, periodo, aceleraciones normal y tangencial, cuándo se para o da n vueltas, con animación y gráficas θ(t) y ω(t).', 'Modo práctica con enunciado: tiros, blancos, frenadas, encuentros y giros.'] },
@@ -1355,6 +1373,7 @@ const Version = (() => {
       { v: '0.1', fecha: '2026-10-23', cambios: ['Primera versión: bloque en un plano horizontal o inclinado con rozamiento estático y dinámico, una fuerza aplicada con ángulo y, si quieres, una masa colgando de una polea. Dice si el bloque se mueve o el rozamiento lo sujeta y da la normal, el rozamiento, la aceleración y la tensión, con el desarrollo paso a paso.', 'Máquina de Atwood, también con una polea con masa.', 'Dibujo con el diagrama de fuerzas a escala y la aceleración, y la velocidad y el tiempo al recorrer una distancia.'] },
     ],
     'solido-rigido': [
+      { v: '0.4', fecha: '2026-11-29', cambios: ['Más cuerpos: cono macizo, elipsoide y placa rectangular con un agujero circular (masa que queda, centro de masas desplazado y momento de inercia respecto a él).', 'Nuevo modo «Eje girado»: momento de inercia de una placa, un paralelepípedo, un cilindro, una varilla, un elipsoide o un cono respecto a un eje inclinado cualquiera por el centro de masas, y el ángulo entre el momento angular y la velocidad angular.'] },
       { v: '0.3', fecha: '2026-11-15', cambios: ['Interruptor de la gravedad: elige 9,8, 9,81 o 9,80665 m/s² y se pone en el campo «Gravedad» de esta herramienta y de las demás de Física; por defecto cada una conserva su valor.'] },
       { v: '0.2', fecha: '2026-10-26', cambios: ['Rodadura, polea y péndulo animados: se ve la rueda girar mientras baja.', 'Momento de inercia de un cuerpo compuesto: varias piezas (varillas, discos, esferas, masas puntuales…) cada una a su distancia del eje.', 'Choques que hacen girar: bala que se incrusta en una varilla colgada (y hasta dónde sube) y persona que salta a una plataforma.', 'Péndulo físico (periodo y longitud equivalente) y varilla que cae girando por su base.', 'Equilibrio estático: escalera apoyada en una pared (¿resbala?, ¿hasta dónde se puede subir?) y viga sobre dos apoyos con cargas.', 'Fórmulas del desarrollo bien escritas y ejemplos con coma decimal.', 'Modo práctica con enunciado.'] },
       { v: '0.1.1', fecha: '2026-10-24', cambios: ['Las fórmulas de la teoría se ven como en los libros: fracciones, raíces, exponentes y subíndices de verdad.'] },
