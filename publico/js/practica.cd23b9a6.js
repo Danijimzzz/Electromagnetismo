@@ -56,16 +56,16 @@ const Practica = (() => {
     complejos: { datos: null, genera: () => window.ComplejosApp?.azar(), enunciado: () => window.ComplejosApp?.enunciado() },
     sistemas: { items: '#res', valido: () => !/[λμ]|incompatible|no tiene/i.test(document.querySelector('#res')?.textContent + document.querySelector('#tipo')?.textContent) },
     estadistica: { datos: null, items: '#res', genera: () => window.EstadisticaApp?.azar(), enunciado: () => window.EstadisticaApp?.enunciado() },
-    regresion: { datos: null, genera: () => window.RegresionApp?.azar(), enunciado: () => 'Berechne mit den Daten der Tabelle die Regressionsgerade von Y auf X, die von X auf Y, den Korrelationskoeffizienten, die Mittelwerte, die Kovarianz und den gesuchten Schätzwert von y.' },
-    resistencias: { datos: null, genera: () => window.ResistenciasApp?.azar(), enunciado: () => `Welchen Wert hat ein Widerstand mit den Farbringen <b>${esc(window.ResistenciasApp?.colores() || '')}</b>? Schreibe den Wert und den Toleranzbereich in denselben Einheiten.` },
+    regresion: { datos: null, genera: () => window.RegresionApp?.azar(), enunciado: () => 'Con los datos de la tabla, calcula la recta de regresión de Y sobre X, la de X sobre Y, el coeficiente de correlación, las medias, la covarianza y la estimación de y que se pide.' },
+    resistencias: { datos: null, genera: () => window.ResistenciasApp?.azar(), enunciado: () => `¿Cuánto vale una resistencia con las bandas <b>${esc(window.ResistenciasApp?.colores() || '')}</b>? Escribe el valor y el margen en el que puede estar en las mismas unidades.` },
     magnetostatica: { items: '[data-res]', tapa: '[data-res], [data-steps], .cvwrap', datos: '#fuentes',
-      despues: () => pon(document.querySelector('#enunciado'), 'Übungsaufgabe: Berechne das Magnetfeld an den Punkten der Fragen mit den Quellen links.'),
+      despues: () => pon(document.querySelector('#enunciado'), 'Ejercicio de práctica: calcula el campo magnético en los puntos de las preguntas con las fuentes de la izquierda.'),
       antes: () => { const m = document.querySelector('#modo'); if (m && m.value !== 'si') { m.value = 'si'; m.dispatchEvent(new Event('change', { bubbles: true })); } } },
     'masa-molar': {
       items: '#res-masa .grande, #resumen-este > div, #resumen-emp > div', quitar: '', datos: null,
       tapa: '#res-masa, #conv-card, #tabla-este td.n, #tabla-este td.m, #tabla-este td.s, #resumen-este, #este .pasos, #resumen-emp, #emp .pasos',
       genera: () => window.MasaApp?.azar(), enunciado: () => window.MasaApp?.enunciado(),
-      get textos() { return document.querySelector('#tab-emp')?.getAttribute('aria-selected') === 'true' ? [{ et: 'Summenformel', sel: '#resumen-emp .formula' }] : []; },
+      get textos() { return document.querySelector('#tab-emp')?.getAttribute('aria-selected') === 'true' ? [{ et: 'Fórmula empírica', sel: '#resumen-emp .formula' }] : []; },
     },
     graficador: { datos: null, genera: () => window.GraficadorApp?.azar(), enunciado: () => window.GraficadorApp?.enunciado() },
     errores: { datos: null, genera: () => window.ErroresApp?.azar(), enunciado: () => window.ErroresApp?.enunciado() },
@@ -108,24 +108,24 @@ const Practica = (() => {
     ajustador: { datos: null, items: '#coefs > div', genera: () => window.AjustadorApp?.azar(), enunciado: () => window.AjustadorApp?.enunciado() },
     formulacion: {
       datos: null, items: null, genera: () => window.FormulacionApp?.azar(), enunciado: () => window.FormulacionApp?.enunciado(),
-      textos: [{ et: 'Tu respuesta', sel: '#ac0', otros: Array.from({ length: 59 }, (_, i) => `#ac${i + 1}`), ph: 'Schreibe den Namen oder die Formel' }],
+      textos: [{ et: 'Tu respuesta', sel: '#ac0', otros: Array.from({ length: 59 }, (_, i) => `#ac${i + 1}`), ph: 'Escribe el nombre o la fórmula' }],
     },
     redox: { datos: null, items: '#coefs > div', genera: () => window.RedoxApp?.azar(), enunciado: () => window.RedoxApp?.enunciado() },
     vsepr: {
       datos: null, items: '#resumen > div.num', genera: () => window.VseprApp?.azar(), enunciado: () => window.VseprApp?.enunciado(),
-      textos: [{ et: 'Molekülgeometrie', sel: '#r-geo', ph: 'tetraedrisch …' }, { et: 'Hybridisierung', sel: '#r-hib', ph: 'sp3…' }, { et: 'Polarität', sel: '#r-pol', ph: 'polar o apolar' }],
+      textos: [{ et: 'Geometría molecular', sel: '#r-geo', ph: 'tetraédrica…' }, { et: 'Hibridación', sel: '#r-hib', ph: 'sp3…' }, { et: 'Polaridad', sel: '#r-pol', ph: 'polar o apolar' }],
     },
     organica: {
       datos: null, items: null, genera: () => window.OrganicaApp?.azar(), enunciado: () => window.OrganicaApp?.enunciado(),
-      textos: [{ et: 'IUPAC-Name', sel: '#titulo-mol', ph: 'butan-2-ol…' }],
-      numeros: [{ et: 'Chirale Zentren', sel: '#r-nc' }, { et: 'Stereoisomere', sel: '#r-ne' }],
+      textos: [{ et: 'Nombre IUPAC', sel: '#titulo-mol', ph: 'butan-2-ol…' }],
+      numeros: [{ et: 'Centros quirales', sel: '#r-nc' }, { et: 'Estereoisómeros', sel: '#r-ne' }],
     },
     'configuracion-electronica': {
       items: null, tapa: '#res', datos: null,
       genera: () => { window.ConfigApp?.pestana('el'); pon(document.querySelector('#entrada'), String(entero(1, 56))); },
-      enunciado: () => { const g = (s) => document.querySelector(s)?.textContent.trim() || ''; return `Schreibe die Elektronenkonfiguration von <b>${esc(g('#nombre').toLowerCase())}</b> (${esc(g('#sim'))}, Z = ${esc(g('#z'))}) in der Auffüllreihenfolge und wie viele ungepaarte Elektronen es hat.`; },
-      textos: [{ et: 'Elektronenkonfiguration', sel: '#llenado', otros: ['#abreviada', '#capas-txt'] }],
-      numeros: [{ et: 'Ungepaarte Elektronen', sel: '#desap' }],
+      enunciado: () => { const g = (s) => document.querySelector(s)?.textContent.trim() || ''; return `Escribe la configuración electrónica del <b>${esc(g('#nombre').toLowerCase())}</b> (${esc(g('#sim'))}, Z = ${esc(g('#z'))}) en orden de llenado y cuántos electrones desapareados tiene.`; },
+      textos: [{ et: 'Configuración electrónica', sel: '#llenado', otros: ['#abreviada', '#capas-txt'] }],
+      numeros: [{ et: 'Electrones desapareados', sel: '#desap' }],
     },
   };
 
@@ -167,14 +167,18 @@ const Practica = (() => {
       RE.lastIndex = 0;
       while ((m = RE.exec(t))) {
         let texto = m[1], v = texto.includes('/') ? texto.replace('−', '-').split('/').map((x) => parseFloat(x.replace(',', '.'))).reduce((a, b) => a / b) : parseFloat(texto.replace('−', '-').replace(',', '.')), exp = 0, fin = m.index + m[0].length;
+        let resto = t.slice(fin), pegado = n.nextSibling;
         if (m[2]) {
           const sup = n.nextSibling;
-          if (fin === t.length && sup && sup.nodeName === 'SUP' && /^[−-]?\d+$/.test(sup.textContent.trim())) { exp = parseInt(sup.textContent.trim().replace('−', '-'), 10); v *= 10 ** exp; sup.remove(); } else fin = m.index + m[1].length;
+          if (fin === t.length && sup && sup.nodeName === 'SUP' && /^[−-]?\d+$/.test(sup.textContent.trim())) { exp = parseInt(sup.textContent.trim().replace('−', '-'), 10); v *= 10 ** exp; resto = sup.nextSibling?.nodeType === 3 ? sup.nextSibling.nodeValue : ''; pegado = sup.nextSibling?.nextSibling; sup.remove(); } else { fin = m.index + m[1].length; resto = t.slice(fin); }
         }
         if (!Number.isFinite(v)) continue;
         frag.append(t.slice(i, m.index));
         const h = document.createElement('span'); h.dataset.hueco = String(vals.length); frag.append(h);
-        vals.push({ t: texto + (exp ? `·10^${exp}` : ''), v, dec: (texto.split('/')[0].split(/[.,]/)[1] || '').length, exp, frac: texto.includes('/') });
+        const mu = /^\s?([A-Za-zµμΩ°%‰][A-Za-zµμΩ°%‰·/*^()⁻⁰¹²³⁴⁵⁶⁷⁸⁹]*)/.exec(resto);
+        let u = mu ? mu[1].replace(/\)$/, (c) => (mu[1].includes('(') ? c : '')) : '';
+        if (mu && mu[0].length === resto.length && pegado && pegado.nodeName === 'SUP' && /^[−-]?\d+$/.test(pegado.textContent.trim())) u += pegado.textContent.trim();
+        vals.push({ t: texto + (exp ? `·10^${exp}` : ''), v, dec: (texto.split('/')[0].split(/[.,]/)[1] || '').length, exp, frac: texto.includes('/'), u });
         i = fin;
       }
       if (vals.length && i) { frag.append(t.slice(i)); n.replaceWith(frag); }
@@ -210,12 +214,17 @@ const Practica = (() => {
 .prac-in.bien { border-color: #1d8a5b; box-shadow: 0 0 0 1px #1d8a5b } .prac-in.mal { border-color: #c0392b; box-shadow: 0 0 0 1px #c0392b }
 .prac-sol { font: 12.5px var(--f-mono, ui-monospace, monospace); color: var(--accent); margin-left: 2px }
 .prac-acc { display: flex; flex-wrap: wrap; gap: 8px }
-.prac-acc button { font: 500 13px var(--f-ui, system-ui); border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 6px 12px; cursor: pointer }
-.prac-acc button.si { background: var(--accent); border-color: var(--accent); color: var(--panel) }
+.prac-acc button, .comp-fila button { font: 500 13px var(--f-ui, system-ui); border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 6px 12px; cursor: pointer }
+.prac-acc button.si, .comp-fila button.si { background: var(--accent); border-color: var(--accent); color: var(--panel) }
 .prac-cod { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 10px 0 0; font-size: 13px; color: var(--muted) }
 .prac-cod select { font: 13px var(--f-ui, system-ui); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px }
 .prac-codigo { font: 13.5px var(--f-mono, ui-monospace, monospace); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; width: 6.5em; text-transform: uppercase }
 .prac-codigo.mal { border-color: #c0392b }
+.comp-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px }
+.comp-fila label { color: var(--muted); font-size: 13px; display: inline-flex; align-items: center; gap: 6px }
+.comp-in { width: min(100%, 20em) }
+.comp-tapa { margin: 0 0 4px }
+@media (max-width: 560px) { .comp-btn .largo { display: none } }
 .prac-nota { margin: 10px 0 0; font-weight: 600 } .prac-nota.bien { color: #1d8a5b } .prac-nota.mal { color: #c0392b }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .prac-nota.bien { color: #4cc48e } :root:not([data-theme="light"]) .prac-nota.mal { color: #ef6a5a } }
 :root[data-theme="dark"] .prac-nota.bien { color: #4cc48e } :root[data-theme="dark"] .prac-nota.mal { color: #ef6a5a }
@@ -228,8 +237,8 @@ const Practica = (() => {
     const K_ANTES = `simu-practica:${herramienta}`;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'prac-btn'; btn.setAttribute('aria-pressed', 'false'); btn.title = 'Aufgaben mit Zufallsdaten: Schreibe deine Ergebnisse und prüfe sie, bevor du die Herleitung ansiehst';
-    btn.innerHTML = '<span aria-hidden="true">✎</span> Übungsmodus';
+    btn.type = 'button'; btn.className = 'prac-btn'; btn.setAttribute('aria-pressed', 'false'); btn.title = 'Ejercicios con datos al azar: escribe tus resultados y compruébalos antes de ver el desarrollo';
+    btn.innerHTML = '<span aria-hidden="true">✎</span> Modo práctica';
     const der = document.querySelector('.miga-der'), tras = cab.querySelector('.bib-btn') || cab.querySelector('.a-inicio');
     if (der) der.append(btn); else (tras ? tras.after(btn) : cab.prepend(btn));
 
@@ -295,21 +304,21 @@ const Practica = (() => {
       for (const e of tapados) { e.classList.add('prac-tapa'); e.setAttribute('aria-hidden', 'true'); }
     }
     function pinta() {
-      if (!card) { card = document.createElement('section'); card.className = 'prac'; card.setAttribute('aria-label', 'Übungsmodus'); card.addEventListener('click', clic); card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('prac-codigo')) { e.preventDefault(); if (!abreCodigo(e.target.value)) e.target.classList.add('mal'); } else if (e.key === 'Enter' && e.target.classList.contains('prac-in')) { e.preventDefault(); comprueba(); } }); card.addEventListener('change', (e) => { if (e.target.dataset.a === 'nivel') { nivel = e.target.value; try { localStorage.setItem('simu-practica-nivel', nivel); } catch (x) { /* sin almacenamiento */ } nuevo(); } }); }
+      if (!card) { card = document.createElement('section'); card.className = 'prac'; card.setAttribute('aria-label', 'Modo práctica'); card.addEventListener('click', clic); card.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('prac-codigo')) { e.preventDefault(); if (!abreCodigo(e.target.value)) e.target.classList.add('mal'); } else if (e.key === 'Enter' && e.target.classList.contains('prac-in')) { e.preventDefault(); comprueba(); } }); card.addEventListener('change', (e) => { if (e.target.dataset.a === 'nivel') { nivel = e.target.value; try { localStorage.setItem('simu-practica-nivel', nivel); } catch (x) { /* sin almacenamiento */ } nuevo(); } }); }
       tapa(!resuelto);
       const z = zonaTapa()[0] || tapados[0]; if (z && card.nextElementSibling !== z) z.before(card);
       let n = 0;
       const filas = preguntas.map((p, i) => {
         if (p.tipo === 'texto') return `<div><span class="et">${esc(p.et)}</span><span class="val"><input class="prac-in ancha" data-p="${i}" aria-label="${esc(p.et)}" autocomplete="off" spellcheck="false" placeholder="${esc(p.ph ?? '1s2 2s2 2p6…')}"></span></div>`;
         if (p.tipo === 'texto') return `<div><span class="et">${esc(p.et)}</span><span class="val"><input class="prac-in ancha" data-p="${i}" aria-label="${esc(p.et)}" autocomplete="off" spellcheck="false" placeholder="${esc(p.ph || '1s2 2s2 2p6…')}"></span></div>`;
-        const tpl = p.plantilla ? p.plantilla.replace(/<span data-hueco="(\d+)"><\/span>/g, (_, k) => `<input class="prac-in" data-p="${i}" data-k="${k}" inputmode="decimal" autocomplete="off" aria-label="${esc(p.et || 'Ergebnis')} (${+k + 1})">`) : `<input class="prac-in" data-p="${i}" data-k="0" inputmode="decimal" autocomplete="off" aria-label="${esc(p.et)}">`;
-        n++; return `<div><span class="et">${esc(p.et || (preguntas.length > 1 ? `Frage ${n}` : 'Ergebnis'))}</span><span class="val">${tpl}</span></div>`;
+        const tpl = p.plantilla ? p.plantilla.replace(/<span data-hueco="(\d+)"><\/span>/g, (_, k) => `<input class="prac-in" data-p="${i}" data-k="${k}" inputmode="decimal" autocomplete="off" aria-label="${esc(p.et || 'Resultado')} (${+k + 1})">`) : `<input class="prac-in" data-p="${i}" data-k="0" inputmode="decimal" autocomplete="off" aria-label="${esc(p.et)}">`;
+        n++; return `<div><span class="et">${esc(p.et || (preguntas.length > 1 ? `Pregunta ${n}` : 'Resultado'))}</span><span class="val">${tpl}</span></div>`;
       }).join('');
-      card.innerHTML = `<h2>Übungsmodus</h2>
-<p class="enun">${conf.enunciado ? conf.enunciado() : 'Löse die Aufgabe mit diesen Daten und schreibe deine Ergebnisse in denselben Einheiten. Du kannst Komma oder Punkt, 1,2·10^-3 und Brüche wie 3/4 verwenden.'}</p>
-${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>Mit diesen Daten gibt es keine numerischen Ergebnisse zum Abfragen: Versuche es mit einer anderen Aufgabe.</p>'}
-<div class="prac-acc"><button class="si" data-a="comprobar"${preguntas.length ? '' : ' disabled'}>Prüfen</button><button data-a="solucion">${resuelto ? 'Lösung ausblenden' : 'Lösung anzeigen'}</button><button data-a="otro">Andere Aufgabe erfinden</button></div>
-<div class="prac-cod"><label>Stufe <select data-a="nivel">${[['facil', 'Leicht'], ['medio', 'Mittel'], ['dificil', 'Schwer']].map(([v, t]) => `<option value="${v}"${v === nivel ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label>Code <input class="prac-codigo" data-a="codigo" value="${codigoDe(nivel, semilla)}" aria-label="Code der Aufgabe" autocomplete="off" spellcheck="false"></label><span class="prac-pista">Gib einen Code ein und drücke die Eingabetaste, um eine Aufgabe zu wiederholen.</span></div>
+      card.innerHTML = `<h2>Modo práctica</h2>
+<p class="enun">${conf.enunciado ? conf.enunciado() : 'Resuelve el ejercicio con estos datos y escribe tus resultados en las mismas unidades. Puedes usar coma o punto, 1,2·10^-3 y fracciones como 3/4.'}</p>
+${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>Con estos datos no hay resultados numéricos que preguntar: prueba con otro ejercicio.</p>'}
+<div class="prac-acc"><button class="si" data-a="comprobar"${preguntas.length ? '' : ' disabled'}>Comprobar</button><button data-a="solucion">${resuelto ? 'Ocultar la solución' : 'Ver la solución'}</button><button data-a="otro">Inventar otro ejercicio</button></div>
+<div class="prac-cod"><label>Nivel <select data-a="nivel">${[['facil', 'Fácil'], ['medio', 'Medio'], ['dificil', 'Difícil']].map(([v, t]) => `<option value="${v}"${v === nivel ? ' selected' : ''}>${t}</option>`).join('')}</select></label><label>Código <input class="prac-codigo" data-a="codigo" value="${codigoDe(nivel, semilla)}" aria-label="Código del ejercicio" autocomplete="off" spellcheck="false"></label><span class="prac-pista">Escribe un código y pulsa Intro para repetir un ejercicio.</span></div>
 <p class="prac-nota" role="status" hidden></p>`;
     }
     function esperado(p) {
@@ -331,7 +340,7 @@ ${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>Mit diesen Daten
       }
       const nota = card.querySelector('.prac-nota'); nota.hidden = false;
       nota.className = 'prac-nota ' + (bien === total ? 'bien' : 'mal');
-      nota.textContent = mostrar ? (vacios === total ? 'Hier ist die Lösung, darunter die Herleitung.' : `${bien} von ${total} richtig. Die Lösung und die Herleitung stehen darunter.`) : bien === total ? 'Alles richtig! Sieh dir die Herleitung mit „Lösung anzeigen“ an oder versuche eine andere Aufgabe.' : vacios === total ? 'Schreibe zuerst deine Ergebnisse.' : `${bien} von ${total} richtig${vacios ? ` (${vacios} unbeantwortet)` : ''}. Prüfe die roten.`;
+      nota.textContent = mostrar ? (vacios === total ? 'Aquí tienes la solución, con el desarrollo debajo.' : `${bien} de ${total} bien. La solución y el desarrollo están debajo.`) : bien === total ? '¡Todo bien! Mira el desarrollo con «Ver la solución» o prueba con otro.' : vacios === total ? 'Escribe primero tus resultados.' : `${bien} de ${total} bien${vacios ? ` (${vacios} sin contestar)` : ''}. Revisa los que están en rojo.`;
     }
     function clic(e) {
       const a = e.target.closest('button[data-a]')?.dataset.a;
@@ -346,7 +355,7 @@ ${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>Mit diesen Daten
     }
     function activa(v) {
       if (v === activo) return;
-      activo = v; btn.setAttribute('aria-pressed', String(v));
+      activo = v; btn.setAttribute('aria-pressed', String(v)); btnC.hidden = v; if (v) cierraComp();
       if (v) {
         try { if (clave) sessionStorage.setItem(K_ANTES, localStorage.getItem(clave) ?? ''); } catch (e) { /* sin almacenamiento */ }
         nuevo(); card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -362,6 +371,104 @@ ${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>Mit diesen Daten
     }
     let recarga = false;
     try { const antes = clave ? sessionStorage.getItem(K_ANTES) : null; if (antes !== null) { recarga = true; sessionStorage.removeItem(K_ANTES); if (antes) localStorage.setItem(clave, antes); else localStorage.removeItem(clave); history.replaceState(null, '', location.pathname + location.search); location.reload(); } } catch (e) { /* sin almacenamiento */ }
+
+    const PREF = { p: 1e-12, n: 1e-9, µ: 1e-6, μ: 1e-6, u: 1e-6, m: 1e-3, c: 1e-2, k: 1e3, M: 1e6, G: 1e9, T: 1e12 };
+    const normaUni = (s) => String(s).replace(/\s+/g, '').replace(/[·*^]/g, '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).replace(/⁻/g, '-').replace(/[µμ]/g, 'u').replace(/Ω|ohmios?|ohms?/gi, 'Ω').replace(/[º˚]/g, '°');
+    const candU = (u) => { const c = [{ f: 1, b: u }]; if (u.length > 1 && PREF[u[0]]) c.push({ f: PREF[u[0]], b: u.slice(1) }); return c; };
+    function leeRespuesta(s) {
+      const sola = leeAlumno(s); if (sola !== null) return { a: sola, u: '' };
+      const m = /^\s*([−+-]?\s*(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:\/\d+(?:[.,]\d+)?)?(?:\s*(?:[eE][+−-]?\d+|(?:·|\*|x|×)\s*10\s*\^?\s*\(?\s*[−+-]?\d+\s*\)?))?)\s*(\S.*?)?\s*$/.exec(String(s));
+      const a = m ? leeAlumno(m[1]) : null;
+      return a === null ? null : { a, u: normaUni(m[2] || '') };
+    }
+    function candidatos() {
+      const out = [];
+      for (const el of items()) {
+        const et = conEtiqueta(el) ? el.firstElementChild.textContent.trim() : '', resumen = et || el.textContent.replace(/\s+/g, ' ').trim().slice(0, 40);
+        for (const x of numeros(el, conf.quitar).vals.slice(0, 40)) out.push({ et: resumen, x });
+      }
+      for (const t of conf.numeros || []) { const el = document.querySelector(t.sel); if (el) for (const x of numeros(el).vals.slice(0, 3)) out.push({ et: t.et, x }); }
+      return out;
+    }
+    const textosValidos = () => (conf.textos || []).map((t) => ({ et: t.et, vale: [document.querySelector(t.sel), ...(t.otros || []).map((s) => document.querySelector(s))].filter(Boolean).map((e) => e.textContent) }));
+    function compara(texto) {
+      if (!String(texto).trim()) return { tipo: 'vacio' };
+      const cands = candidatos(), r = leeRespuesta(texto);
+      if (!r) {
+        const t = textosValidos().find((x) => x.vale.some((v) => normaConf(v) === normaConf(texto)));
+        if (t) return { tipo: 'bien', et: t.et };
+        return textosValidos().length ? { tipo: 'no' } : { tipo: 'ilegible' };
+      }
+      if (!cands.length) return { tipo: 'nada' };
+      const orden = ['bien', 'unidad', 'signo', 'potencia', 'cerca'];
+      let mejor = null;
+      const pon = (o) => { if (!mejor || orden.indexOf(o.tipo) < orden.indexOf(mejor.tipo)) mejor = o; };
+      for (const c of cands) {
+        const x = c.x, tol = tolerancia(x);
+        let a2 = r.a, unidadMal = false, otraEscala = false;
+        if (r.u && x.u) {
+          const par = candU(r.u).flatMap((cs) => candU(normaUni(x.u)).filter((cr) => cs.b === cr.b).map((cr) => ({ cs, cr })))[0];
+          if (par) { a2 = r.a * par.cs.f / par.cr.f; otraEscala = par.cs.f !== par.cr.f; } else unidadMal = true;
+        }
+        const d = Math.abs(a2 - x.v);
+        if (d <= tol) pon(unidadMal ? { tipo: 'unidad', et: c.et, u: x.u } : { tipo: 'bien', et: c.et, otraEscala });
+        else if (Math.abs(a2 + x.v) <= tol && x.v !== 0) pon({ tipo: 'signo', et: c.et });
+        else if (x.v !== 0 && a2 !== 0 && Math.sign(a2) === Math.sign(x.v)) {
+          const k = Math.round(Math.log10(Math.abs(a2 / x.v)));
+          if (k !== 0 && Math.abs(k) <= 12 && Math.abs(Math.abs(a2) / 10 ** k - Math.abs(x.v)) <= tol) pon({ tipo: 'potencia', et: c.et, k });
+          else if (d <= 0.05 * Math.abs(x.v)) pon({ tipo: 'cerca', et: c.et, pct: (100 * d / Math.abs(x.v)).toFixed(1).replace('.', ',') });
+        }
+      }
+      return mejor || { tipo: 'no' };
+    }
+    const MENSAJES = {
+      bien: (m) => (m.otraEscala ? `Coincide con «${m.et}»: está bien, aunque lo has dado en otra escala de la unidad que la herramienta.` : `Coincide con «${m.et}».`),
+      unidad: (m) => `El valor coincide con «${m.et}», pero la unidad no: la herramienta lo da en ${m.u}.`,
+      cerca: (m) => `Casi: te quedas a un ${m.pct} % de «${m.et}». Revisa el redondeo o las constantes que has usado.`,
+      potencia: (m) => `Tiene las mismas cifras que «${m.et}», pero con un factor 10^${m.k}: revisa la potencia de 10 o el prefijo de la unidad (m, k, M, µ…).`,
+      signo: (m) => `Es el valor de «${m.et}» con el signo contrario: revisa el sentido o el criterio de signos.`,
+      no: () => 'No coincide con ningún resultado de esta herramienta. Revisa tus pasos y vuelve a probar, o destapa los resultados para compararlos.',
+      vacio: () => 'Escribe primero tu resultado.',
+      ilegible: () => 'No lo entiendo: escribe un número, como 12,5 o 1,2·10^-3, y si quieres su unidad (12,5 N).',
+      nada: () => 'Ahora mismo la herramienta no muestra resultados numéricos que comparar.',
+    };
+    let cc = null, ccTapa = true;
+    try { ccTapa = localStorage.getItem('simu-comprueba-tapa') !== '0'; } catch (e) { /* sin almacenamiento */ }
+    const btnC = document.createElement('button');
+    btnC.type = 'button'; btnC.className = 'prac-btn comp-btn'; btnC.setAttribute('aria-pressed', 'false'); btnC.title = 'Escribe el resultado que has obtenido y mira si coincide con el de la herramienta, sin ver la solución';
+    btnC.innerHTML = '<span aria-hidden="true">✓</span> Comprobar<span class="largo"> mi resultado</span>';
+    if (!window.name) btn.after(btnC);
+    function cierraComp() {
+      if (!cc) return;
+      tapa(false); cc.remove(); cc = null; btnC.setAttribute('aria-pressed', 'false');
+    }
+    function abreComp() {
+      if (cc || activo) return;
+      cc = document.createElement('section'); cc.className = 'prac comp'; cc.setAttribute('aria-label', 'Comprueba tu resultado');
+      cc.innerHTML = `<h2>Comprueba tu resultado</h2>
+<p>Resuelve el ejercicio con los datos de la herramienta, escribe aquí tu resultado (con su unidad si quieres, como 12,5 N o 3,2·10^5 V/m) y mira si coincide, sin ver la solución.</p>
+<div class="comp-fila"><input class="prac-in ancha comp-in" aria-label="Tu resultado" autocomplete="off" spellcheck="false" placeholder="Tu resultado, p. ej. 12,5 N"><button type="button" class="si" data-c="comprobar">Comprobar</button><button type="button" data-c="cerrar">Cerrar</button></div>
+<div class="comp-fila comp-tapa"><label><input type="checkbox" data-c="tapa"${ccTapa ? ' checked' : ''}> Tapar los resultados mientras compruebo</label></div>
+<p class="prac-nota" role="status" hidden></p>`;
+      cc.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-c]')?.dataset.c;
+        if (a === 'comprobar') compruebaComp(); else if (a === 'cerrar') cierraComp();
+        else if (a === 'tapa') { ccTapa = e.target.checked; try { localStorage.setItem('simu-comprueba-tapa', ccTapa ? '1' : '0'); } catch (x) { /* sin almacenamiento */ } tapa(ccTapa); }
+      });
+      cc.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('comp-in')) { e.preventDefault(); compruebaComp(); } else if (e.key === 'Escape') { cierraComp(); btnC.focus(); } });
+      const z = zonaTapa()[0]; if (z) z.before(cc); else (layout() || document.querySelector('.wrap'))?.before(cc);
+      tapa(ccTapa); btnC.setAttribute('aria-pressed', 'true'); cc.querySelector('.comp-in').focus();
+    }
+    function compruebaComp(texto) {
+      if (!cc) abreComp();
+      const inp = cc.querySelector('.comp-in'); if (texto !== undefined) inp.value = texto;
+      const m = compara(inp.value), nota = cc.querySelector('.prac-nota');
+      inp.classList.remove('bien', 'mal'); if (m.tipo !== 'vacio') inp.classList.add(m.tipo === 'bien' ? 'bien' : 'mal');
+      nota.hidden = false; nota.className = 'prac-nota ' + (m.tipo === 'bien' ? 'bien' : 'mal'); nota.textContent = MENSAJES[m.tipo](m);
+      return m;
+    }
+    btnC.addEventListener('click', () => (cc ? cierraComp() : abreComp()));
+    window.ComprobarApp = { abre: abreComp, cierra: cierraComp, comprueba: compruebaComp, compara, candidatos, get abierto() { return !!cc; } };
     btn.addEventListener('click', () => activa(!activo));
     const hash = /[#&]practica=([^&]+)/.exec(location.hash);
     if (hash && !recarga && !window.name) { history.replaceState(null, '', location.pathname + location.search); activa(true); if (!abreCodigo(decodeURIComponent(hash[1]))) nuevo(); }
@@ -375,7 +482,7 @@ ${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>Mit diesen Daten
         const n = nombre(x); filas.push(x.tagName === 'TEXTAREA' || v.includes('\n') ? `<li>${n ? esc(n) + ':' : ''}<pre>${esc(v)}</pre></li>` : `<li>${n ? esc(n) + ' = ' : ''}<b>${esc(v)}</b></li>`);
         if (filas.length >= 16) break;
       }
-      return filas.length ? `Berechne mit diesen Daten, was verlangt wird:<ul class="ex-datos">${filas.join('')}</ul>` : '';
+      return filas.length ? `Con estos datos, calcula lo que se pide:<ul class="ex-datos">${filas.join('')}</ul>` : '';
     }
     const exporta = (c) => {
       if (!abreCodigo(c)) return null;
@@ -385,6 +492,6 @@ ${preguntas.length ? `<div class="prac-q">${filas}</div>` : '<p>Mit diesen Daten
     const respuestas = () => [...(card?.querySelectorAll('.prac-in') || [])].map((inp) => { const p = preguntas[+inp.dataset.p], e = esperado(p); return p.tipo === 'texto' ? e[0] : e[+inp.dataset.k].t; });
     return (window.PracticaApp = { activa, nuevo, abreCodigo, exporta, respuestas, get codigo() { return codigoDe(nivel, semilla); }, get nivel() { return nivel; }, get activo() { return activo; }, get preguntas() { return preguntas; } });
   }
-  return { monta, CONF, numeros, leeAlumno, otroValor, rngDe, codigoDe, leeCodigo, get nivel() { return nivelAhora; } };
+  return { monta, CONF, numeros, leeAlumno, tolerancia, otroValor, rngDe, codigoDe, leeCodigo, get nivel() { return nivelAhora; } };
 })();
 

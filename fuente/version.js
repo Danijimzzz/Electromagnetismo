@@ -12,6 +12,14 @@
 const Version = (() => {
   const registros = {
     web: [
+      { v: '1.32', fecha: '2026-11-29', titulo: 'Comprueba tu resultado', subtitulo: 'Escribe lo que te ha salido en cualquier herramienta y la web te dice si coincide, con tolerancia y unidades, sin enseñarte la solución hasta que quieras.', secciones: [
+        { icono: '✓', titulo: 'Estudiar mejor', puntos: [
+          '**Comprobar mi resultado:** nuevo botón junto a «Modo práctica» en las herramientas con resultados numéricos. Resuelve el ejercicio con los datos de la herramienta, escribe tu resultado y mira si coincide; los resultados se tapan mientras compruebas y los destapas cuando quieras.',
+          '**Con unidades:** puedes escribir «12,5 N», «3,2·10^5 V/m» o «160 mA»; si lo das en otra escala de la misma unidad (cm en vez de m, kHz en vez de Hz) también vale.',
+          '**Te dice qué falla:** si te quedas cerca, si es el mismo valor con otro signo, si solo cambia una potencia de 10 (el típico error de prefijos) o si la unidad no es la que usa la herramienta.',
+          '**En todos los idiomas:** disponible en español, inglés, francés y alemán.',
+        ] },
+      ] },
       { v: '1.31', fecha: '2026-11-29', titulo: 'Más Física: rozamiento en rizos, potenciales, rebotes y sólidos nuevos', subtitulo: 'Cuántas vueltas da un rizo o un péndulo con rozamiento, la curva de energía potencial, planos inclinados y rebotes, choques con radios y ejes de giro girados.', secciones: [
         { icono: '🔭', titulo: 'Física general', puntos: [
           '#fisica/trabajo-y-energia',
