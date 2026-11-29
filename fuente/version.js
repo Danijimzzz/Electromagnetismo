@@ -25,6 +25,8 @@ const Version = (() => {
         ] },
         { icono: '🌍', titulo: 'Idiomas', puntos: [
           'Todo lo nuevo sale también en **inglés, francés y alemán**.',
+        ] },
+      ] },
       { v: '1.28', fecha: '2026-11-29', titulo: 'Modo examen', subtitulo: 'Un examen de verdad para practicar: ejercicios inventados, con tiempo, sin ver la solución y con nota al entregar.', secciones: [
         { icono: '✎', titulo: 'Un examen a tu medida', puntos: [
           '#examen',

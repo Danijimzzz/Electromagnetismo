@@ -21,7 +21,14 @@ const Calor = (() => {
     plata: { nombre: 'Plata', cs: 235, cl: 310, Tf: 961.8, Lf: 105e3 },
     oro: { nombre: 'Oro', cs: 129, cl: 150, Tf: 1064, Lf: 64.5e3 },
     mercurio: { nombre: 'Mercurio', cs: 135, cl: 140, cg: 104, Tf: -38.8, Tv: 356.7, Lf: 11.3e3, Lv: 295e3 },
+    zinc: { nombre: 'Zinc', cs: 388, cl: 480, Tf: 419.5, Lf: 112e3 },
+    nitrogeno: { nombre: 'Nitrógeno', cs: 1900, cl: 2040, cg: 1040, Tf: -210, Tv: -195.8, Lf: 25.7e3, Lv: 199e3 },
+    co2: { nombre: 'CO₂ (hielo seco, sublima)', cs: 1200, cg: 850, Ts: -78.5, Ls: 571e3, fases: ['hielo seco', '', 'CO₂ gas'] },
     laton: { nombre: 'Latón', cs: 380 },
+    acero: { nombre: 'Acero', cs: 490 },
+    hormigon: { nombre: 'Hormigón', cs: 880 },
+    madera: { nombre: 'Madera', cs: 1700 },
+    aire: { nombre: 'Aire', cl: 1005 },
     vidrio: { nombre: 'Vidrio', cs: 840 },
     aceite: { nombre: 'Aceite de oliva', cl: 1970 },
     calorimetro: { nombre: 'Calorímetro' },
@@ -52,9 +59,19 @@ const Calor = (() => {
     }
     const p = c.sustancia === 'otra'
       ? { nombre: vacio(c.nombre) ? `Cuerpo ${i + 1}` : String(c.nombre), cs: n('cs', 'el calor específico del sólido', { opcional: true }), cl: n('cl', 'el calor específico del líquido', { opcional: true }), cg: n('cg', 'el calor específico del gas', { opcional: true }),
+        Ts: n('Ts', 'la temperatura de sublimación', { opcional: true }), Ls: n('Ls', 'el calor latente de sublimación', { opcional: true }),
         Tf: n('Tf', 'la temperatura de fusión', { opcional: true }), Tv: n('Tv', 'la temperatura de ebullición', { opcional: true }), Lf: n('Lf', 'el calor latente de fusión', { opcional: true }), Lv: n('Lv', 'el calor latente de vaporización', { opcional: true }) }
       : { ...S };
     const m = n('m', 'la masa', { positivo: true }) / 1000;
+    if (p.Ts != null && isFinite(p.Ts)) {
+      if (p.Ls == null || p.Ls < 0) throw new Error(`${quien}: falta el calor latente de sublimación`);
+      if (p.cs == null || p.cg == null || p.cs <= 0 || p.cg <= 0) throw new Error(`${quien}: faltan los calores específicos del sólido y del gas`);
+      if (T0 < -273.15) throw new Error(`${quien}: la temperatura no puede bajar del cero absoluto (−273,15 °C)`);
+      const pedidoS = { solido: 0, gas: 2 }[c.estado];
+      const eS = T0 < p.Ts ? 0 : T0 > p.Ts ? 2 : pedidoS !== undefined ? pedidoS : 0;
+      if ((T0 < p.Ts && pedidoS === 2) || (T0 > p.Ts && pedidoS === 0)) throw new Error(`${quien}: a ${f(T0)} °C no puede estar en estado ${FASES[pedidoS]}`);
+      return { i, clave: c.sustancia, ...p, Tf: -Infinity, Tv: Infinity, Lf: 0, Lv: 0, m, T0, e0: eS };
+    }
     if (p.Tf === null || p.Tf === undefined) { p.Tf = -Infinity; p.Lf = 0; }
     if (p.Tv === null || p.Tv === undefined) { p.Tv = Infinity; p.Lv = 0; }
     if (p.Tv <= p.Tf) throw new Error(`${quien}: la ebullición debe estar por encima de la fusión`);
@@ -76,6 +93,12 @@ const Calor = (() => {
     const { m, Tf, Tv, Lf, Lv } = b;
     const cs = b.cs ?? b.cl ?? b.cg, cl = b.cl ?? b.cs ?? b.cg, cg = b.cg ?? b.cl ?? b.cs;
     const t = [];
+    if (b.Ts != null && isFinite(b.Ts)) {
+      t.push({ tipo: 'sensible', fase: 0, Ta: T0K, Tb: b.Ts, k: m * cs }, { tipo: 'latente', fase: 0, T: b.Ts, L: b.Ls, m, sublima: true }, { tipo: 'sensible', fase: 2, Ta: b.Ts, Tb: Infinity, k: m * cg });
+      let Hs = 0;
+      for (const x of t) { x.Ha = Hs; x.Hb = x.tipo === 'latente' ? Hs + x.m * x.L : isFinite(x.Tb) ? Hs + x.k * (x.Tb - x.Ta) : Infinity; Hs = x.Hb; }
+      return t;
+    }
     if (isFinite(Tf)) t.push({ tipo: 'sensible', fase: 0, Ta: T0K, Tb: Tf, k: m * cs }, { tipo: 'latente', fase: 0, T: Tf, L: Lf, m });
     t.push({ tipo: 'sensible', fase: 1, Ta: isFinite(Tf) ? Tf : T0K, Tb: Tv, k: m * cl });
     if (isFinite(Tv)) t.push({ tipo: 'latente', fase: 1, T: Tv, L: Lv, m }, { tipo: 'sensible', fase: 2, Ta: Tv, Tb: Infinity, k: m * cg });
@@ -91,7 +114,7 @@ const Calor = (() => {
     const s = tramos(b).find((x) => x.tipo === 'sensible' && x.fase === e && T >= x.Ta - 1e-9 && T <= x.Tb + 1e-9);
     return s ? s.Ha + s.k * (T - s.Ta) : NaN;
   }
-  const faseEn = (b, T, alto) => (b.C !== undefined ? 0 : T < b.Tf || (T === b.Tf && !alto) ? 0 : T < b.Tv || (T === b.Tv && !alto) ? 1 : 2);
+  const faseEn = (b, T, alto) => (b.C !== undefined ? 0 : b.Ts != null && isFinite(b.Ts) ? (T < b.Ts || (T === b.Ts && !alto) ? 0 : 2) : T < b.Tf || (T === b.Tf && !alto) ? 0 : T < b.Tv || (T === b.Tv && !alto) ? 1 : 2);
   const Hbajo = (b, T) => H(b, T, faseEn(b, T, false)), Halto = (b, T) => H(b, T, faseEn(b, T, true));
 
   function equilibrio(sc) {
@@ -107,7 +130,7 @@ const Calor = (() => {
     let Tmin = Math.min(...B.map((b) => b.T0)), Tmax = Math.max(...B.map((b) => b.T0));
     if (Qext < 0) { Tmin = -273.15; if (total(Tmin, false) > 0) throw new Error('El calentador quita más calor del que tienen los cuerpos'); }
     if (Qext > 0) { let k = 0; while (total(Tmax, true) < 0 && k++ < 60) Tmax = Tmax + Math.max(100, Math.abs(Tmax)); }
-    const cortes = [...new Set(B.flatMap((b) => (b.C !== undefined ? [] : [b.Tf, b.Tv])).filter((T) => isFinite(T) && T >= Tmin && T <= Tmax))].sort((a, b) => a - b);
+    const cortes = [...new Set(B.flatMap((b) => (b.C !== undefined ? [] : [b.Tf, b.Tv, b.Ts ?? NaN])).filter((T) => isFinite(T) && T >= Tmin && T <= Tmax))].sort((a, b) => a - b);
     const nodos = [...new Set([Tmin, ...cortes, Tmax])].sort((a, b) => a - b);
     let Te = null, enCambio = null;
     for (const T of nodos) {
@@ -160,7 +183,7 @@ const Calor = (() => {
     return { Te, cuerpos, cedido, absorbido, enCambio: !!enCambio, pasos };
   }
   const cEn = (b, T) => { const e = faseEn(b, T, false); return e === 0 ? b.cs : e === 1 ? b.cl : b.cg; };
-  const nombreFase = (b, e) => (b.fases ? b.fases[e] : !isFinite(b.Tf) && !isFinite(b.Tv) ? b.nombre.toLowerCase() : `${b.nombre.toLowerCase()} ${FASES[e]}`);
+  const nombreFase = (b, e) => (b.fases && b.fases[e] ? b.fases[e] : !isFinite(b.Tf) && !isFinite(b.Tv) ? b.nombre.toLowerCase() : `${b.nombre.toLowerCase()} ${FASES[e]}`);
 
   function camino(b, H0, Hf) {
     const sube = Hf >= H0, lo = Math.min(H0, Hf), hi = Math.max(H0, Hf), out = [];
@@ -170,7 +193,7 @@ const Calor = (() => {
     for (const s of lista) {
       const a = Math.max(lo, s.Ha), z = Math.min(hi, s.Hb), Q = (z - a) * (sube ? 1 : -1);
       if (s.tipo === 'latente') {
-        const dm = (z - a) / s.L, nom = s.fase === 0 ? (sube ? 'Fusión' : 'Solidificación') : sube ? 'Vaporización' : 'Condensación';
+        const dm = (z - a) / s.L, nom = s.sublima ? (sube ? 'Sublimación' : 'Deposición') : s.fase === 0 ? (sube ? 'Fusión' : 'Solidificación') : sube ? 'Vaporización' : 'Condensación';
         out.push({ tipo: 'latente', Q, T: s.T, dm, html: `${nom} a ${f(s.T)} °C: $Q = ${sube ? '' : '−'}m L = ${sube ? '' : '−'}${f(dm)} "kg" · ${f(s.L)} "J/kg"$ = <b>${f(Q)} J</b>` });
       } else {
         const Tde = (Hx) => s.Ta + (Hx - s.Ha) / s.k;
@@ -265,6 +288,8 @@ const Calor = (() => {
   }
 
   const ejemplos = [
+    { clave: 'hielo-seco', nombre: 'Hielo seco en agua: sublima (valores del CO₂ aproximados)', cuerpos: [{ sustancia: 'co2', m: '20', T0: '-78,5', estado: 'solido' }, { sustancia: 'agua', m: '300', T0: '25' }] },
+    { clave: 'nitrogeno-cobre', nombre: 'Cobre en nitrógeno líquido: lo hierve', cuerpos: [{ sustancia: 'nitrogeno', m: '100', T0: '-196', estado: 'liquido' }, { sustancia: 'cobre', m: '200', T0: '20' }] },
     { clave: 'hielo-agua', nombre: 'Hielo a −10 °C en agua templada: se funde todo', cuerpos: [{ sustancia: 'agua', m: '50', T0: '-10' }, { sustancia: 'agua', m: '200', T0: '40' }] },
     { clave: 'sobra-hielo', nombre: 'Mucho hielo: el equilibrio se queda a 0 °C', cuerpos: [{ sustancia: 'agua', m: '100', T0: '0', estado: 'solido' }, { sustancia: 'agua', m: '100', T0: '20' }] },
     { clave: 'cobre-agua', nombre: 'Cobre caliente en agua', cuerpos: [{ sustancia: 'cobre', m: '200', T0: '100' }, { sustancia: 'agua', m: '300', T0: '20' }] },

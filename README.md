@@ -31,7 +31,7 @@ Ciencify es una colección de herramientas interactivas para estudiar ciencias: 
 | --- | --- |
 | **111** herramientas | repartidas en 7 asignaturas |
 | **29** fenómenos de «Física en la vida real» | animaciones que explican cosas cotidianas |
-| **Web 1.28** | última versión (29 nov 2026) |
+| **Web 1.29** | última versión (29 nov 2026) |
 <!-- cifras:fin -->
 
 ## 🗂️ Asignaturas
