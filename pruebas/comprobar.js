@@ -45,8 +45,8 @@ const PUBLICABLES = ['index.html', 'novedades/index.html', 'examen/index.html', 
   ...Object.keys(Catalogo.redirecciones).map((v) => `${v}index.html`), '_redirects',
   // archivo de verificación de Google Search Console (catalogo.js → googleArchivo)
   ...(Catalogo.googleArchivo ? [`${Catalogo.googleArchivo}.html`] : []),
-  // ads.txt solo con los anuncios activos (fuente/anuncios.js)
-  ...(require(path.join(fuente, 'anuncios.js')).activos ? ['ads.txt'] : [])];
+  // ads.txt lo pone Dani a mano y debe seguir ahí aunque los anuncios estén apagados (fuente/anuncios.js)
+  'ads.txt'];
 const listar = (dir, pre = '') => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listar(path.join(dir, e.name), pre + e.name + '/') : [pre + e.name]));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'emsim-'));
 const juegos = [
