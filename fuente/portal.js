@@ -461,9 +461,8 @@ for (const [vieja, nueva] of Object.entries(redir)) {
 const legal = path.join(__dirname, 'legal'), quita = Anuncios.activos ? 'data-sin-anuncios' : 'data-con-anuncios';
 for (const f of fs.readdirSync(legal)) archivos[f] = fs.readFileSync(path.join(legal, f), 'utf8').split('\n').filter((l) => !l.includes(quita)).join('\n').replace(/ data-(sin|con)-anuncios/g, ''); // el pie de las páginas legales también lleva la licencia
 for (const f of Object.keys(archivos)) if (/^(aviso-legal|privacidad|cookies|contacto)\.html$/.test(f)) archivos[f] = Licencia.pie(archivos[f]);
-// ads.txt de AdSense, solo con anuncios.js activo (si no, se borra el que hubiera)
+// ads.txt de AdSense: con anuncios.js activo se genera; apagado, el que haya en publico/ se conserva (lo puso Dani a mano y debe seguir ahí)
 if (Anuncios.adsTxt()) archivos['ads.txt'] = Anuncios.adsTxt();
-else fs.rmSync(path.join(publico, 'ads.txt'), { force: true });
 // archivo de verificación de Google Search Console (catalogo.js → googleArchivo)
 if (Catalogo.googleArchivo) archivos[`${Catalogo.googleArchivo}.html`] = `google-site-verification: ${Catalogo.googleArchivo}.html`;
 // Cloudflare (Workers con assets) lee publico/_redirects; Vercel, vercel.json
